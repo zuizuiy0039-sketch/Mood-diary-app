@@ -282,6 +282,35 @@ async function sendPushToAll(entry) {
 }
 
 // ---------- 心情 ----------
+
+// ---------- 视频链接解析（b23.tv 短链 → 真实视频页） ----------
+async function resolveVideoUrl(url) {
+  if (!url || !/b23\.tv/i.test(url)) return url;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 12000);
+    const r = await fetch(url, {
+      redirect: 'follow',
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' },
+    });
+    clearTimeout(t);
+    const finalUrl = r.url || url;
+    // 跳转后地址里一般带有 BV 号或 av 号，拼成干净的视频页链接（去掉一长串分享参数）
+    const m = finalUrl.match(/(BV[0-9A-Za-z]+)/) || finalUrl.match(/av(\d+)/i);
+    if (m) return 'https://www.bilibili.com/video/' + (m[1].startsWith('BV') ? m[1] : 'av' + m[1]);
+    return url;
+  } catch (e) {
+    return url;
+  }
+}
+
+app.get('/api/resolve-video', async (req, res) => {
+  const url = String(req.query.url || '').trim().slice(0, 500);
+  if (!url || !/^https?:\/\//i.test(url)) return res.status(400).json({ error: 'bad_url' });
+  res.json({ url: await resolveVideoUrl(url) });
+});
+
 app.get('/api/entries', async (req, res) => {
   try {
     const cached = cacheGet('entries');
@@ -306,7 +335,7 @@ app.post('/api/entries', async (req, res) => {
   const weather = String(b.weather || '').slice(0, 20);
   const sleep = String(b.sleep || '').slice(0, 20);
   const fun = String(b.fun || '').trim().slice(0, 200);
-  const videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
+  let videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
   if (!MOODS.includes(mood)) return res.status(400).json({ error: 'bad_mood' });
   if (text.length > 500) return res.status(400).json({ error: 'bad_text' });
   if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return res.status(400).json({ error: 'bad_video_url' });
@@ -314,6 +343,7 @@ app.post('/api/entries', async (req, res) => {
     let photoUrl = '';
     const photoRaw = String(b.photo || '');
     if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    if (videoUrl) videoUrl = await resolveVideoUrl(videoUrl);
     if (!text && !photoUrl && !videoUrl) return res.status(400).json({ error: 'bad_text' });
     const entry = await serializeWrite(async () => {
       const { data, sha } = await ghReadJson(ENTRIES_PATH, []);
@@ -368,7 +398,7 @@ app.post('/api/baby', async (req, res) => {
   if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
   const kind = String(b.kind || '');
   const text = String(b.text || '').trim();
-  const videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
+  let videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
   if (!BABY_KINDS.includes(kind)) return res.status(400).json({ error: 'bad_kind' });
   if (text.length > 500) return res.status(400).json({ error: 'bad_text' });
   if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return res.status(400).json({ error: 'bad_video_url' });
@@ -376,6 +406,7 @@ app.post('/api/baby', async (req, res) => {
     let photoUrl = '';
     const photoRaw = String(b.photo || '');
     if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    if (videoUrl) videoUrl = await resolveVideoUrl(videoUrl);
     if (!text && !photoUrl && !videoUrl) return res.status(400).json({ error: 'bad_text' });
     const entry = await serializeWrite(async () => {
       const { data, sha } = await ghReadJson(BABY_PATH, []);

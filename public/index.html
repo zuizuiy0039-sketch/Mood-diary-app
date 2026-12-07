@@ -2467,8 +2467,12 @@
               : 'https://player.bilibili.com/player.html?' + (bvid ? 'bvid=' + bvid : 'aid=' + aid) + '&page=1&high_quality=1';
             return '<div class="share-video"><div class="yt"><iframe src="' + esc(bsrc) + '" title="哔哩哔哩播放器" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
           }
+          if (/b23\.tv/i.test(url)) {
+            return '<div class="share-video" data-b23="' + esc(url) + '"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
+          }
           return '<div class="share-video"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
         }
+        window.__videoHtml = videoHtml;
         function renderEntry(e) {
           var dateText = fmtDate(e.date);
           var h = '<div class="share-entry"><div class="meta" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--ink-soft);">'
@@ -2650,8 +2654,12 @@
               : 'https://player.bilibili.com/player.html?' + (bvid ? 'bvid=' + bvid : 'aid=' + aid) + '&page=1&high_quality=1';
             return '<div class="share-video"><div class="yt"><iframe src="' + esc(bsrc) + '" title="哔哩哔哩播放器" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
           }
+          if (/b23\.tv/i.test(url)) {
+            return '<div class="share-video" data-b23="' + esc(url) + '"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
+          }
           return '<div class="share-video"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
         }
+        window.__videoHtml = videoHtml;
         function renderBabyEntry(e) {
           var h = '<div class="share-entry"><div class="meta" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--ink-soft);">'
             + '<span>' + esc(fmtDate(e.date)) + '</span>'
@@ -2897,6 +2905,40 @@
         });
       })();
 </script>
+
+      <script>
+        // b23.tv 短链解析：发帖时服务端已解析过；这里再兜底一次，已发过的短链也能直接显示播放器
+        (function () {
+          function resolveDiv(d) {
+            if (!d || d.dataset.done) return;
+            d.dataset.done = '1';
+            var u = d.getAttribute('data-b23');
+            if (!u) return;
+            fetch('/api/resolve-video?url=' + encodeURIComponent(u)).then(function (r) { return r.json(); }).then(function (j) {
+              if (j && j.url && window.__videoHtml) {
+                var h = window.__videoHtml(j.url);
+                if (h && (h.indexOf('<iframe') !== -1 || h.indexOf('<video') !== -1)) d.outerHTML = h;
+              }
+            }).catch(function () {});
+          }
+          function scan(root) {
+            (root || document).querySelectorAll('[data-b23]').forEach(resolveDiv);
+          }
+          scan(document);
+          if ('MutationObserver' in window && document.body) {
+            var mo = new MutationObserver(function (muts) {
+              muts.forEach(function (m) {
+                m.addedNodes.forEach(function (n) {
+                  if (!n || n.nodeType !== 1) return;
+                  if (n.hasAttribute && n.hasAttribute('data-b23')) resolveDiv(n);
+                  if (n.querySelectorAll) n.querySelectorAll('[data-b23]').forEach(resolveDiv);
+                });
+              });
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+          }
+        })();
+      </script>
 
   </body>
 </html>
