@@ -6,8 +6,8 @@ const express = require('express');
 const path = require('path');
 
 const app = express();
-// 图片上传是 base64 data URL，一张 2MB 的图约 2.8MB 文本，放宽到 4MB
-app.use(express.json({ limit: '4mb' }));
+// 图片上传是 base64 data URL，一张 5MB 的图约 6.7MB 文本，放宽到 10MB
+app.use(express.json({ limit: '10mb' }));
 
 const OWNER = 'zuizuiy0039-sketch';
 const REPO = 'mood-diary-app';
@@ -16,7 +16,7 @@ const ENTRIES_PATH = 'data/entries.json';
 const LIKES_PATH = 'data/likes.json';
 const PHOTOS_PATH = 'data/photos.json';
 const PHOTOS_DIR = 'photos';
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 解码后 2MB
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
 
 const MOODS = ['超开心', '很开心', '开心', '平静', '有点累', '困困的', '有点低落', '烦躁', '感动'];

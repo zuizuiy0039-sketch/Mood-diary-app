@@ -2334,14 +2334,14 @@
             var img = new Image();
             img.onerror = function () { submitBtn.disabled = false; fail("这张照片读不出来，换一张试试"); };
             img.onload = function () {
-              var maxSide = 1200;
+              var maxSide = 2400;
               var w = img.naturalWidth, h = img.naturalHeight;
               var scale = Math.min(1, maxSide / Math.max(w, h));
               var canvas = document.createElement("canvas");
               canvas.width = Math.max(1, Math.round(w * scale));
               canvas.height = Math.max(1, Math.round(h * scale));
               canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-              var dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+              var dataUrl = canvas.toDataURL("image/jpeg", 0.92);
               fetch("/api/photos", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
