@@ -869,7 +869,18 @@
         <div class="card share-card">
           <h2>🌿 我的心情分享</h2>
           <p class="hint">这是我从日记里挑出来、想分享给大家的几页。照片点一下可以看大图。</p>
-          <p class="hint">📡 想第一时间看到新心情？<a href="/rss.xml">订阅我的心情日记（RSS）</a>，把这个链接加到阅读器里就能关注啦。</p>
+          <div class="rss-box">
+            <style>
+              .rss-box { background: linear-gradient(135deg, var(--accent-soft), var(--card-soft)); border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px; margin: 12px 0 4px; text-align: center; }
+              .rss-box .rss-title { font-weight: 800; font-size: 16.5px; }
+              .rss-box .rss-desc { font-size: 13.5px; color: var(--ink-soft); margin: 6px 0 12px; line-height: 1.6; }
+              .rss-box .rss-btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 10px 24px; border-radius: 999px; text-decoration: none; box-shadow: 0 4px 12px rgba(232,131,122,.35); }
+              .rss-box .rss-btn:active { transform: scale(.97); }
+            </style>
+            <div class="rss-title">📡 订阅我的心情日记</div>
+            <p class="rss-desc">想第一时间看到新心情？点下面的按钮订阅，我发了新的，你的阅读器里就会出现。</p>
+            <a class="rss-btn" href="/rss.xml">💗 点我订阅</a>
+          </div>
           <style>
             #writeForm { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 12px 13px; margin: 10px 0 14px; }
             #writeForm .wf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
