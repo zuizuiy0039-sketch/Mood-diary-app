@@ -131,7 +131,7 @@
       .masthead-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; letter-spacing: .06em; }
       .masthead-hearts { font-size: 12px; color: var(--accent); opacity: .75; letter-spacing: 8px; margin-top: 6px; }
       /* 旧的写心情表单只在本次打开时有效，不会真的发出去，已由带密码的发布表单代替，这里先藏起来 */
-      #oldMoodForm, #oldMoodList { display: none; }
+      #oldMoodForm, #oldMoodList, #oldBabyForm, #oldBabyList { display: none; }
       .hello p { margin: 0; font-size: 14px; color: var(--ink-soft); }
       /* ---------- 预产期倒计时 ---------- */
       .countdown {
@@ -1025,6 +1025,13 @@
             #writeForm .wf-note { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; min-height: 1.2em; }
             #writeForm .wf-note.ok { color: #2e7d32; font-weight: 700; }
             #writeForm .wf-note.err { color: #c62828; font-weight: 700; }
+            .share-photo { margin-top: 12px; }
+            .share-photo img { width: 100%; max-height: 340px; object-fit: cover; border-radius: 12px; display: block; cursor: zoom-in; }
+            .share-video { margin-top: 10px; }
+            .share-video video { width: 100%; max-height: 340px; border-radius: 12px; display: block; background: #000; }
+            .share-video .yt { border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+            .share-video .yt iframe { width: 100%; height: 100%; border: 0; display: block; }
+            .share-video .ext-link { display: inline-block; font-size: 13.5px; color: var(--accent-deep); font-weight: 700; padding: 6px 2px; }
           </style>
           <div id="writeForm">
             <div class="group-label">✏️ 写心情（只有我能发，写完大家都能看到）</div>
@@ -1056,7 +1063,19 @@
               </select>
             </div>
             <div class="wf-row">
-              <textarea id="wfText" maxlength="500" placeholder="今天想写下来的话……（最多500字，纯文字）"></textarea>
+              <textarea id="wfText" maxlength="500" placeholder="今天想写下来的话……（最多500字）"></textarea>
+            </div>
+            <div class="photo-pick" style="margin-top:8px;">
+              <label class="photo-btn" for="wfPhoto">📷 加一张照片</label>
+              <input type="file" class="hidden-file" id="wfPhoto" accept="image/*" />
+              <span class="photo-preview" id="wfPhotoPreview">
+                <img id="wfPhotoImg" alt="已选的照片预览" />
+                <span>已选好啦</span>
+                <button type="button" id="wfPhotoRemove">移除</button>
+              </span>
+            </div>
+            <div class="wf-row" style="margin-top:8px;">
+              <input type="text" id="wfVideoUrl" maxlength="500" placeholder="视频链接：YouTube 或 .mp4 视频直链（可不填）" />
             </div>
             <div class="wf-row">
               <input type="text" id="wfFun" maxlength="200" placeholder="好玩的事（可不填）" />
@@ -1362,7 +1381,7 @@
 
       <!-- ============ 宝宝日记 ============ -->
       <section class="panel" id="panel-baby" role="tabpanel" hidden>
-        <div class="card">
+        <div class="card" id="oldBabyForm">
           <h2>宝宝的小日常</h2>
           <p class="hint">点一下就记好时间，也可以写一句日记，配上照片或一段小视频。</p>
           <div class="quick">
@@ -1394,9 +1413,58 @@
           <button class="btn" id="addBaby">记下来 🍼</button>
         </div>
 
-        <div class="card">
+        <div class="card" id="oldBabyList">
           <h2>宝宝记录</h2>
           <div id="babyList"></div>
+        </div>
+
+        <div class="card">
+          <h2>🍼 写宝宝日记</h2>
+          <p class="hint">只有我能发，写完大家都能看到。</p>
+          <style>
+            #babyForm .bf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+            #babyForm select, #babyForm input[type="text"], #babyForm input[type="password"] { flex: 1 1 120px; min-width: 0; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+            #babyForm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 64px; resize: vertical; }
+            #babyForm .bf-note { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; min-height: 1.2em; }
+            #babyForm .bf-note.ok { color: #2e7d32; font-weight: 700; }
+            #babyForm .bf-note.err { color: #c62828; font-weight: 700; }
+          </style>
+          <div id="babyForm">
+            <div class="bf-row">
+              <select id="bfKind" aria-label="宝宝记录类型">
+                <option value="日记">📝 日记</option>
+                <option value="喂奶">🍼 喂奶</option>
+                <option value="换尿布">🧷 换尿布</option>
+                <option value="睡觉">😴 睡觉</option>
+                <option value="玩耍">🧸 玩耍</option>
+                <option value="成长记录">🌱 成长记录</option>
+              </select>
+            </div>
+            <div class="bf-row">
+              <textarea id="bfText" maxlength="500" placeholder="比如：今天笑出声了，小手抓着我的手指不放……"></textarea>
+            </div>
+            <div class="photo-pick" style="margin-top:8px;">
+              <label class="photo-btn" for="bfPhoto">📷 加一张宝宝照片</label>
+              <input type="file" class="hidden-file" id="bfPhoto" accept="image/*" />
+              <span class="photo-preview" id="bfPhotoPreview">
+                <img id="bfPhotoImg" alt="已选的宝宝照片预览" />
+                <span>已选好啦</span>
+                <button type="button" id="bfPhotoRemove">移除</button>
+              </span>
+            </div>
+            <div class="bf-row" style="margin-top:8px;">
+              <input type="text" id="bfVideoUrl" maxlength="500" placeholder="视频链接：YouTube 或 .mp4 视频直链（可不填）" />
+              <input type="password" id="bfPassword" placeholder="发布密码" autocomplete="off" />
+            </div>
+            <button class="btn" id="bfSubmit" type="button">发布 🍼</button>
+            <p class="bf-note" id="bfNote"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>👶 宝宝的公开记录</h2>
+          <p class="hint">发出来的宝宝日常都在这里，大家都能看到。</p>
+          <div id="babyShareList"></div>
         </div>
       </section>
 
@@ -2377,6 +2445,21 @@
           var ph = el.querySelector(".share-photos");
           if (d && ph) photosByDate[d.textContent.trim()] = ph.outerHTML;
         });
+        function youtubeId(url) {
+          var m = String(url || "").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+          return m ? m[1] : "";
+        }
+        function videoHtml(url) {
+          if (!url) return "";
+          var yid = youtubeId(url);
+          if (yid) {
+            return '<div class="share-video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '" title="YouTube 播放器" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+          }
+          if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url)) {
+            return '<div class="share-video"><video controls playsinline preload="metadata" src="' + esc(url) + '"></video></div>';
+          }
+          return '<div class="share-video"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
+        }
         function renderEntry(e) {
           var dateText = fmtDate(e.date);
           var h = '<div class="share-entry"><div class="meta" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--ink-soft);">'
@@ -2386,6 +2469,8 @@
             + (e.sleep ? '<span class="tag s">睡眠 · ' + esc(e.sleep) + '</span>' : '')
             + '</div><p class="text" style="margin:7px 0 0; font-size:14.5px; white-space:pre-wrap; word-break:break-word;">' + esc(e.text) + '</p>'
             + (e.fun ? '<p class="fun"><span class="fun-label">好玩的事：</span>' + esc(e.fun) + '</p>' : '')
+            + (e.photo ? '<div class="share-photo"><img src="' + esc(e.photo) + '" data-lb="' + esc(e.photo) + '" alt="心情照片" loading="lazy" /></div>' : '')
+            + videoHtml(e.videoUrl || '')
             + (photosByDate[dateText] || '')
             + '</div>';
           return h;
@@ -2394,20 +2479,82 @@
           if (!entries || !entries.length) return;
           list.innerHTML = entries.map(renderEntry).join("");
         }).catch(function () {});
+        // 动态渲染的分享照片：点一下打开大图
+        list.addEventListener("click", function (ev) {
+          var img = ev.target && ev.target.closest ? ev.target.closest("img[data-lb]") : null;
+          if (!img) return;
+          var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+          if (!lb || !lbImg) return;
+          lbImg.src = img.getAttribute("data-lb") || img.src;
+          lbImg.alt = img.alt || "";
+          if (lbCap) lbCap.textContent = img.alt || "";
+          lb.classList.add("open");
+        });
 
         // ---------- 写心情表单 ----------
         var note = document.getElementById("wfNote");
         var btn = document.getElementById("wfSubmit");
         if (!btn) return;
+        // 发布表单的照片：选好后先压到最长边 2400px、JPEG 0.92 再发
+        var wfPhotoFile = null;
+        var wfPhotoInput = document.getElementById("wfPhoto");
+        function clearWfPhoto() {
+          wfPhotoFile = null;
+          if (wfPhotoInput) wfPhotoInput.value = "";
+          var im = document.getElementById("wfPhotoImg");
+          if (im) im.removeAttribute("src");
+          var pv = document.getElementById("wfPhotoPreview");
+          if (pv) pv.classList.remove("show");
+        }
+        if (wfPhotoInput) {
+          wfPhotoInput.addEventListener("change", function () {
+            var f = this.files && this.files[0];
+            if (!f) return;
+            wfPhotoFile = f;
+            var reader = new FileReader();
+            reader.onload = function () {
+              document.getElementById("wfPhotoImg").src = String(reader.result);
+              document.getElementById("wfPhotoPreview").classList.add("show");
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        var wfPhotoRemove = document.getElementById("wfPhotoRemove");
+        if (wfPhotoRemove) wfPhotoRemove.addEventListener("click", clearWfPhoto);
+        function compressImageFile(f) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onerror = function () { reject(new Error("bad_image")); };
+            reader.onload = function () {
+              var img = new Image();
+              img.onerror = function () { reject(new Error("bad_image")); };
+              img.onload = function () {
+                var maxSide = 2400;
+                var w = img.naturalWidth, h = img.naturalHeight;
+                var scale = Math.min(1, maxSide / Math.max(w, h));
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(w * scale));
+                canvas.height = Math.max(1, Math.round(h * scale));
+                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.92));
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(f);
+          });
+        }
         btn.addEventListener("click", function () {
           var text = document.getElementById("wfText").value.trim();
           var pw = document.getElementById("wfPassword").value;
-          if (!text) { note.textContent = "先写一句话再发布哦"; note.className = "wf-note err"; return; }
+          var videoUrl = document.getElementById("wfVideoUrl").value.trim();
+          if (!text && !wfPhotoFile && !videoUrl) { note.textContent = "写一句话、加一张照片或贴一个视频链接再发布哦"; note.className = "wf-note err"; return; }
           if (!pw) { note.textContent = "请输入发布密码"; note.className = "wf-note err"; return; }
           btn.disabled = true;
           note.textContent = "发布中……";
           note.className = "wf-note";
-          fetch("/api/entries", {
+          var photoP = wfPhotoFile ? compressImageFile(wfPhotoFile) : Promise.resolve("");
+          photoP.then(function (photoData) {
+            return fetch("/api/entries", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -2416,33 +2563,213 @@
               weather: document.getElementById("wfWeather").value,
               sleep: document.getElementById("wfSleep").value,
               text: text,
-              fun: document.getElementById("wfFun").value.trim()
+              fun: document.getElementById("wfFun").value.trim(),
+              photo: photoData,
+              videoUrl: videoUrl
             })
-          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+          }).then(function (res) {
             btn.disabled = false;
             if (res.ok && res.d && res.d.entry) {
               note.textContent = "发布成功啦 💗";
               note.className = "wf-note ok";
               document.getElementById("wfText").value = "";
               document.getElementById("wfFun").value = "";
+              document.getElementById("wfVideoUrl").value = "";
+              clearWfPhoto();
               var tmp = document.createElement("div");
               tmp.innerHTML = renderEntry(res.d.entry);
               list.insertBefore(tmp.firstChild, list.firstChild);
             } else if (res.d && res.d.error === "wrong_password") {
               note.textContent = "密码不对";
               note.className = "wf-note err";
+            } else if (res.d && res.d.error === "too_large") {
+              note.textContent = "照片太大了，换一张小一点的试试";
+              note.className = "wf-note err";
+            } else if (res.d && res.d.error === "bad_image") {
+              note.textContent = "这张照片读不出来，换一张试试";
+              note.className = "wf-note err";
+            } else if (res.d && res.d.error === "bad_video_url") {
+              note.textContent = "视频链接不对，要以 http:// 或 https:// 开头";
+              note.className = "wf-note err";
             } else {
               note.textContent = "发布失败，请稍后再试";
               note.className = "wf-note err";
             }
-          }).catch(function () {
+          }).catch(function (err) {
             btn.disabled = false;
-            note.textContent = "发布失败，请稍后再试";
+            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
+            else { note.textContent = "发布失败，请稍后再试"; }
             note.className = "wf-note err";
           });
         });
       })();
     
+      // ---------- 宝宝日记发布：真的保存到服务器，大家都能看到 ----------
+      (function () {
+        var list = document.getElementById("babyShareList");
+        if (!list) return;
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function fmtDate(d) {
+          var p = String(d).split("-");
+          if (p.length !== 3) return String(d);
+          return p[0] + "年" + (+p[1]) + "月" + (+p[2]) + "日";
+        }
+        function youtubeId(url) {
+          var m = String(url || "").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+          return m ? m[1] : "";
+        }
+        function videoHtml(url) {
+          if (!url) return "";
+          var yid = youtubeId(url);
+          if (yid) {
+            return '<div class="share-video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '" title="YouTube 播放器" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+          }
+          if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url)) {
+            return '<div class="share-video"><video controls playsinline preload="metadata" src="' + esc(url) + '"></video></div>';
+          }
+          return '<div class="share-video"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
+        }
+        function renderBabyEntry(e) {
+          var h = '<div class="share-entry"><div class="meta" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--ink-soft);">'
+            + '<span>' + esc(fmtDate(e.date)) + '</span>'
+            + '<span class="tag">' + esc(e.kind) + '</span>'
+            + '</div>'
+            + (e.text ? '<p class="text" style="margin:7px 0 0; font-size:14.5px; white-space:pre-wrap; word-break:break-word;">' + esc(e.text) + '</p>' : '')
+            + (e.photo ? '<div class="share-photo"><img src="' + esc(e.photo) + '" data-lb="' + esc(e.photo) + '" alt="宝宝照片" loading="lazy" /></div>' : '')
+            + videoHtml(e.videoUrl || '')
+            + '</div>';
+          return h;
+        }
+        fetch("/api/baby").then(function (r) { return r.json(); }).then(function (entries) {
+          if (!entries || !entries.length) {
+            list.innerHTML = '<div class="empty"><span class="big">🍼</span>还没有宝宝记录，先写下第一条吧</div>';
+            return;
+          }
+          list.innerHTML = entries.map(renderBabyEntry).join("");
+        }).catch(function () {});
+        // 动态渲染的宝宝照片：点一下打开大图
+        list.addEventListener("click", function (ev) {
+          var img = ev.target && ev.target.closest ? ev.target.closest("img[data-lb]") : null;
+          if (!img) return;
+          var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+          if (!lb || !lbImg) return;
+          lbImg.src = img.getAttribute("data-lb") || img.src;
+          lbImg.alt = img.alt || "";
+          if (lbCap) lbCap.textContent = img.alt || "";
+          lb.classList.add("open");
+        });
+
+        // ---------- 写宝宝日记表单 ----------
+        var note = document.getElementById("bfNote");
+        var btn = document.getElementById("bfSubmit");
+        if (!btn) return;
+        var bfPhotoFile = null;
+        var bfPhotoInput = document.getElementById("bfPhoto");
+        function clearBfPhoto() {
+          bfPhotoFile = null;
+          if (bfPhotoInput) bfPhotoInput.value = "";
+          var im = document.getElementById("bfPhotoImg");
+          if (im) im.removeAttribute("src");
+          var pv = document.getElementById("bfPhotoPreview");
+          if (pv) pv.classList.remove("show");
+        }
+        if (bfPhotoInput) {
+          bfPhotoInput.addEventListener("change", function () {
+            var f = this.files && this.files[0];
+            if (!f) return;
+            bfPhotoFile = f;
+            var reader = new FileReader();
+            reader.onload = function () {
+              document.getElementById("bfPhotoImg").src = String(reader.result);
+              document.getElementById("bfPhotoPreview").classList.add("show");
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        var bfPhotoRemove = document.getElementById("bfPhotoRemove");
+        if (bfPhotoRemove) bfPhotoRemove.addEventListener("click", clearBfPhoto);
+        function compressImageFile(f) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onerror = function () { reject(new Error("bad_image")); };
+            reader.onload = function () {
+              var img = new Image();
+              img.onerror = function () { reject(new Error("bad_image")); };
+              img.onload = function () {
+                var maxSide = 2400;
+                var w = img.naturalWidth, h = img.naturalHeight;
+                var scale = Math.min(1, maxSide / Math.max(w, h));
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(w * scale));
+                canvas.height = Math.max(1, Math.round(h * scale));
+                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.92));
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        btn.addEventListener("click", function () {
+          var text = document.getElementById("bfText").value.trim();
+          var pw = document.getElementById("bfPassword").value;
+          var videoUrl = document.getElementById("bfVideoUrl").value.trim();
+          if (!text && !bfPhotoFile && !videoUrl) { note.textContent = "写一句话、加一张照片或贴一个视频链接再发布哦"; note.className = "bf-note err"; return; }
+          if (!pw) { note.textContent = "请输入发布密码"; note.className = "bf-note err"; return; }
+          btn.disabled = true;
+          note.textContent = "发布中……";
+          note.className = "bf-note";
+          var photoP = bfPhotoFile ? compressImageFile(bfPhotoFile) : Promise.resolve("");
+          photoP.then(function (photoData) {
+            return fetch("/api/baby", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                password: pw,
+                kind: document.getElementById("bfKind").value,
+                text: text,
+                photo: photoData,
+                videoUrl: videoUrl
+              })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+          }).then(function (res) {
+            btn.disabled = false;
+            if (res.ok && res.d && res.d.entry) {
+              note.textContent = "发布成功啦 🍼";
+              note.className = "bf-note ok";
+              document.getElementById("bfText").value = "";
+              document.getElementById("bfVideoUrl").value = "";
+              clearBfPhoto();
+              var empty = list.querySelector(".empty");
+              if (empty) empty.remove();
+              var tmp = document.createElement("div");
+              tmp.innerHTML = renderBabyEntry(res.d.entry);
+              list.insertBefore(tmp.firstChild, list.firstChild);
+            } else if (res.d && res.d.error === "wrong_password") {
+              note.textContent = "密码不对"; note.className = "bf-note err";
+            } else if (res.d && res.d.error === "too_large") {
+              note.textContent = "照片太大了，换一张小一点的试试"; note.className = "bf-note err";
+            } else if (res.d && res.d.error === "bad_image") {
+              note.textContent = "这张照片读不出来，换一张试试"; note.className = "bf-note err";
+            } else if (res.d && res.d.error === "bad_video_url") {
+              note.textContent = "视频链接不对，要以 http:// 或 https:// 开头"; note.className = "bf-note err";
+            } else {
+              note.textContent = "发布失败，请稍后再试"; note.className = "bf-note err";
+            }
+          }).catch(function (err) {
+            btn.disabled = false;
+            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
+            else { note.textContent = "发布失败，请稍后再试"; }
+            note.className = "bf-note err";
+          });
+        });
+      })();
+
       // ---------- 合照上传：从服务器拉取新传的照片，失败时只显示原有 6 张 ----------
       (function () {
         var grid = document.querySelector(".couple-grid");

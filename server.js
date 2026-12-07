@@ -17,11 +17,13 @@ const BRANCH = 'main';
 const ENTRIES_PATH = 'data/entries.json';
 const LIKES_PATH = 'data/likes.json';
 const PHOTOS_PATH = 'data/photos.json';
+const BABY_PATH = 'data/baby.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
 
 const MOODS = ['超开心', '很开心', '开心', '平静', '有点累', '困困的', '有点低落', '烦躁', '感动'];
+const BABY_KINDS = ['喂奶', '换尿布', '睡觉', '玩耍', '日记', '成长记录'];
 
 // ---------- 浏览器推送（一点关注） ----------
 const SUBS_PATH = 'data/push-subscriptions.json';
@@ -99,6 +101,32 @@ async function ghWriteFile(filePath, buffer, message) {
   return res.json();
 }
 
+
+// 校验一张图片 data URL，解码后上传到仓库 photos/，返回公开 raw 地址
+// 图片不合法时抛错，err.code 为 bad_image 或 too_large；上传失败抛错不带 code
+async function saveImageDataUrl(dataUrl) {
+  const m = String(dataUrl || '').match(/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) { const e = new Error('bad_image'); e.code = 'bad_image'; throw e; }
+  const ext = m[1] === 'png' ? 'png' : 'jpg';
+  let buf;
+  try {
+    buf = Buffer.from(m[2], 'base64');
+  } catch (e) {
+    const err = new Error('bad_image');
+    err.code = 'bad_image';
+    throw err;
+  }
+  if (!buf.length || buf.length > MAX_IMAGE_BYTES) {
+    const err = new Error('too_large');
+    err.code = 'too_large';
+    throw err;
+  }
+  const fileName = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const filePath = PHOTOS_DIR + '/' + fileName;
+  await ghWriteFile(filePath, buf, '上传照片 ' + fileName);
+  return `https://raw.githubusercontent.com/${OWNER}/Mood-diary-app/${BRANCH}/${filePath}`;
+}
+
 // 简单串行写队列，避免两次写入抢同一个 SHA
 let writeQueue = Promise.resolve();
 function serializeWrite(fn) {
@@ -112,6 +140,7 @@ const cache = {
   entries: { data: null, at: 0 },
   likes: { data: null, at: 0 },
   photos: { data: null, at: 0 },
+  baby: { data: null, at: 0 },
 };
 function cacheGet(kind, fallback) {
   const c = cache[kind];
@@ -277,9 +306,15 @@ app.post('/api/entries', async (req, res) => {
   const weather = String(b.weather || '').slice(0, 20);
   const sleep = String(b.sleep || '').slice(0, 20);
   const fun = String(b.fun || '').trim().slice(0, 200);
+  const videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
   if (!MOODS.includes(mood)) return res.status(400).json({ error: 'bad_mood' });
-  if (!text || text.length > 500) return res.status(400).json({ error: 'bad_text' });
+  if (text.length > 500) return res.status(400).json({ error: 'bad_text' });
+  if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return res.status(400).json({ error: 'bad_video_url' });
   try {
+    let photoUrl = '';
+    const photoRaw = String(b.photo || '');
+    if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    if (!text && !photoUrl && !videoUrl) return res.status(400).json({ error: 'bad_text' });
     const entry = await serializeWrite(async () => {
       const { data, sha } = await ghReadJson(ENTRIES_PATH, []);
       const list = Array.isArray(data) ? data : [];
@@ -291,6 +326,8 @@ app.post('/api/entries', async (req, res) => {
         sleep,
         text,
         fun,
+        photo: photoUrl,
+        videoUrl,
       };
       list.unshift(item);
       await ghWriteJson(ENTRIES_PATH, list, sha, '新增心情 ' + item.date);
@@ -302,6 +339,65 @@ app.post('/api/entries', async (req, res) => {
     res.json({ entry });
   } catch (err) {
     console.error(err);
+    if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
+    if (err.code === 'too_large') return res.status(400).json({ error: 'too_large' });
+    res.status(500).json({ error: 'save_failed' });
+  }
+});
+
+
+// ---------- 宝宝日记 ----------
+app.get('/api/baby', async (req, res) => {
+  try {
+    const cached = cacheGet('baby');
+    if (cached) return res.json(cached);
+    if (!process.env.GITHUB_TOKEN) return res.json([]);
+    const { data } = await ghReadJson(BABY_PATH, []);
+    const list = sortEntries(Array.isArray(data) ? data : []);
+    cache.baby = { data: list, at: Date.now() };
+    res.json(list);
+  } catch (err) {
+    console.error(err);
+    res.json([]);
+  }
+});
+
+app.post('/api/baby', async (req, res) => {
+  if (!process.env.EDIT_PASSWORD) return res.status(503).json({ error: 'not_configured' });
+  const b = req.body || {};
+  if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
+  const kind = String(b.kind || '');
+  const text = String(b.text || '').trim();
+  const videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
+  if (!BABY_KINDS.includes(kind)) return res.status(400).json({ error: 'bad_kind' });
+  if (text.length > 500) return res.status(400).json({ error: 'bad_text' });
+  if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return res.status(400).json({ error: 'bad_video_url' });
+  try {
+    let photoUrl = '';
+    const photoRaw = String(b.photo || '');
+    if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    if (!text && !photoUrl && !videoUrl) return res.status(400).json({ error: 'bad_text' });
+    const entry = await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(BABY_PATH, []);
+      const list = Array.isArray(data) ? data : [];
+      const item = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        date: todayJST(),
+        kind,
+        text,
+        photo: photoUrl,
+        videoUrl,
+      };
+      list.unshift(item);
+      await ghWriteJson(BABY_PATH, list, sha, '新增宝宝日记 ' + item.date);
+      cache.baby = { data: sortEntries(list), at: Date.now() };
+      return item;
+    });
+    res.json({ entry });
+  } catch (err) {
+    console.error(err);
+    if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
+    if (err.code === 'too_large') return res.status(400).json({ error: 'too_large' });
     res.status(500).json({ error: 'save_failed' });
   }
 });
@@ -382,21 +478,16 @@ app.post('/api/photos', async (req, res) => {
   if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
   const caption = String(b.caption || '').trim().slice(0, 30);
   const image = String(b.image || '');
-  const m = image.match(/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/);
-  if (!m) return res.status(400).json({ error: 'bad_image' });
-  const ext = m[1] === 'png' ? 'png' : 'jpg';
-  let buf;
+  let url;
   try {
-    buf = Buffer.from(m[2], 'base64');
-  } catch (e) {
-    return res.status(400).json({ error: 'bad_image' });
+    url = await saveImageDataUrl(image);
+  } catch (err) {
+    if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
+    if (err.code === 'too_large') return res.status(400).json({ error: 'too_large' });
+    console.error(err);
+    return res.status(500).json({ error: 'save_failed' });
   }
-  if (!buf.length || buf.length > MAX_IMAGE_BYTES) return res.status(400).json({ error: 'too_large' });
   try {
-    const fileName = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-    const filePath = PHOTOS_DIR + '/' + fileName;
-    const url = `https://raw.githubusercontent.com/${OWNER}/Mood-diary-app/${BRANCH}/${filePath}`;
-    await ghWriteFile(filePath, buf, '上传合照 ' + fileName);
     const photo = await serializeWrite(async () => {
       const { data, sha } = await ghReadJson(PHOTOS_PATH, []);
       const list = Array.isArray(data) ? data : [];
