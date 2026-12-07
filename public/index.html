@@ -712,14 +712,28 @@
           .rss-box .rss-btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 10px 24px; border-radius: 999px; text-decoration: none; box-shadow: 0 4px 12px rgba(232,131,122,.35); border: 0; font: inherit; cursor: pointer; margin: 2px 3px; }
           .rss-box .rss-btn2 { background: var(--card); color: var(--accent-deep); border: 1px solid var(--line); box-shadow: none; }
           .rss-box .rss-tip { font-size: 12.5px; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.6; }
+          .rss-box .rss-steps { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.7; }
+          .rss-box .rss-steps-title { font-weight: 800; color: var(--ink); font-size: 13px; margin-bottom: 4px; }
+          .rss-box .rss-steps p { margin: 4px 0; }
+          .rss-box .rss-steps b { color: var(--ink); }
           .rss-box .rss-btn:active { transform: scale(.97); }
+          .rss-box.flash { animation: rssFlash 1.4s ease; }
+          @keyframes rssFlash { 0%,100% { box-shadow: 0 0 0 0 rgba(232,131,122,0); } 30% { box-shadow: 0 0 0 6px rgba(232,131,122,.45); } }
+          .follow-float { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 22px; font-size: 15px; font-weight: 700; box-shadow: 0 6px 18px rgba(232,131,122,.45); cursor: pointer; font: inherit; white-space: nowrap; }
+          .follow-float:active { transform: translateX(-50%) scale(.97); }
         </style>
         <div class="rss-title">📡 订阅我的心情日记</div>
-        <p class="rss-desc">想第一时间看到新心情？点下面关注，我发了新的，你的阅读器里就会出现。</p>
+        <p class="rss-desc">想第一时间看到新心情？点一下关注，我发了新的，你的手机就会提醒你。不用注册，也不用留邮箱。</p>
         <button class="rss-btn" id="followBtn" type="button">🔔 点一下关注</button>
         <button class="rss-btn rss-btn2" id="copyRss" type="button">📋 复制订阅链接</button>
         <p class="rss-tip" id="followTip">关注后，我发了新心情，你的手机就会提醒你。</p>
-        <p class="rss-tip">在微信里点不了提醒：点右上角 ···，选“在 Safari 中打开”，再点关注。订阅链接是给阅读器用的，复制后粘贴到阅读器里就行。</p>
+        <div class="rss-steps">
+          <div class="rss-steps-title">怎么关注 💡</div>
+          <p><b>iPhone / iPad：</b>① 用 Safari 打开这个页面 ② 点分享 → 添加到主屏幕 ③ 从主屏幕的图标打开 ④ 点“关注”，允许通知</p>
+          <p><b>在微信里打开：</b>点右上角 ··· → 在 Safari 中打开，再按上面 4 步</p>
+          <p><b>安卓手机：</b>用 Chrome 打开，直接点“关注”，允许通知</p>
+          <p><b>喜欢用阅读器：</b>点“复制订阅链接”，粘贴到阅读器里就行</p>
+        </div>
         <script>
           (function () {
             var b = document.getElementById('copyRss');
@@ -764,7 +778,7 @@
               reg = r;
               return r.pushManager.getSubscription();
             }).then(function (sub) {
-              if (sub) { btn.textContent = '✅ 已关注'; setTip('已关注，有新心情就会提醒你。'); }
+              if (sub) { btn.textContent = '✅ 已关注'; setTip('已关注，有新心情就会提醒你。'); if (window.__hideFollowFloat) window.__hideFollowFloat(); }
             }).catch(function () {});
             btn.addEventListener('click', function () {
               if (!reg) { setTip('正在准备，请稍后再点一次。'); return; }
@@ -783,7 +797,7 @@
                 }).then(function (s) {
                   return fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: s }) }).then(function (r) { return { ok: r.ok }; });
                 }).then(function (res) {
-                  if (res.ok) { btn.textContent = '✅ 已关注'; setTip('已关注，有新心情就会提醒你。'); }
+                  if (res.ok) { btn.textContent = '✅ 已关注'; setTip('已关注，有新心情就会提醒你。'); if (window.__hideFollowFloat) window.__hideFollowFloat(); }
                   else { setTip('关注失败，请稍后再试。'); }
                 }).catch(function (e) {
                   if (e && (e.message === 'no_key' || e.message === 'denied')) return;
@@ -794,6 +808,29 @@
           })();
         </script>
       </div>
+
+      <button class="follow-float" id="followFloat" type="button">🔔 关注我</button>
+      <script>
+        // 悬浮关注按钮：滑到页面下方时一直看得见，点一下回到顶部的关注卡片
+        (function () {
+          var f = document.getElementById('followFloat');
+          var box = document.querySelector('.rss-box');
+          if (!f || !box) return;
+          f.addEventListener('click', function () {
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            box.classList.remove('flash');
+            void box.offsetWidth;
+            box.classList.add('flash');
+          });
+          window.__hideFollowFloat = function () { f.style.display = 'none'; };
+          if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (es) {
+              if (f.style.display !== 'none') f.style.display = es[0].isIntersecting ? 'none' : '';
+            }, { threshold: 0.05 });
+            io.observe(box);
+          }
+        })();
+      </script>
 
       <div class="countdown" aria-label="预产期倒计时">
         <button type="button" class="baby-emo" id="babyKick" aria-label="摸摸宝宝，宝宝会回应你">👶</button>
