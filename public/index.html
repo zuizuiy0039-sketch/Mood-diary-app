@@ -222,13 +222,13 @@
 
       /* ---------- 页签 ---------- */
       .tabs {
-        display: flex; gap: 8px; margin: 20px 0 16px;
+        display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px;
         background: var(--card); border: 1px solid var(--line);
         border-radius: 999px; padding: 5px; box-shadow: var(--shadow);
         position: sticky; top: 10px; z-index: 5;
       }
       .tab {
-        flex: 1; border: 0; background: transparent; cursor: pointer;
+        flex: 1 1 30%; border: 0; background: transparent; cursor: pointer;
         border-radius: 999px; padding: 9px 4px;
         font: inherit; font-size: 14.5px; font-weight: 700; color: var(--ink-soft);
         min-height: 2.5rem;
@@ -956,6 +956,8 @@
         <button class="tab" role="tab" aria-selected="false" data-tab="baby">🍼 宝宝日记</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="song">🎵 喜欢的歌</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="goods">🛍️ 好物分享</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="food">🍜 美食</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="scenery">🌄 美景</button>
       </nav>
 
       <!-- ============ 心情日记 ============ -->
@@ -1550,6 +1552,88 @@
         </div>
       </section>
 
+      <!-- ============ 美食 ============ -->
+      <section class="panel" id="panel-food" role="tabpanel" hidden>
+        <div class="card">
+          <h2>🍜 分享一道美食</h2>
+          <p class="hint">好吃的、想留住的味道，拍下来写一句。</p>
+          <style>
+            #foodForm .pf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+            #foodForm input[type="text"], #foodForm input[type="password"] { flex: 1 1 120px; min-width: 0; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+            #foodForm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 64px; resize: vertical; }
+            #foodForm .pf-note { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; min-height: 1.2em; }
+            #foodForm .pf-note.ok { color: #2e7d32; font-weight: 700; }
+            #foodForm .pf-note.err { color: #c62828; font-weight: 700; }
+          </style>
+          <div id="foodForm">
+            <div class="pf-row">
+              <textarea id="fdText" maxlength="500" placeholder="比如：今天吃到了超好吃的拉面，汤很浓，面很筋道……"></textarea>
+            </div>
+            <div class="photo-pick" style="margin-top:8px;">
+              <label class="photo-btn" for="fdPhoto">📷 加一张美食照片</label>
+              <input type="file" class="hidden-file" id="fdPhoto" accept="image/*" />
+              <span class="photo-preview" id="fdPhotoPreview">
+                <img id="fdPhotoImg" alt="已选的美食照片预览" />
+                <span>已选好啦</span>
+                <button type="button" id="fdPhotoRemove">移除</button>
+              </span>
+            </div>
+            <div class="pf-row" style="margin-top:8px;">
+              <input type="password" id="fdPassword" placeholder="发布密码" autocomplete="off" />
+            </div>
+            <button class="btn" id="fdSubmit" type="button">发布 🍜</button>
+            <p class="pf-note" id="fdNote"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🍜 美食分享</h2>
+          <p class="hint">吃到的好吃的都在这里。</p>
+          <div id="foodShareList"></div>
+        </div>
+      </section>
+
+      <!-- ============ 美景 ============ -->
+      <section class="panel" id="panel-scenery" role="tabpanel" hidden>
+        <div class="card">
+          <h2>🌄 分享一处美景</h2>
+          <p class="hint">散步路上看到的好风景，拍下来写一句。</p>
+          <style>
+            #sceneryForm .pf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+            #sceneryForm input[type="text"], #sceneryForm input[type="password"] { flex: 1 1 120px; min-width: 0; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+            #sceneryForm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 64px; resize: vertical; }
+            #sceneryForm .pf-note { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; min-height: 1.2em; }
+            #sceneryForm .pf-note.ok { color: #2e7d32; font-weight: 700; }
+            #sceneryForm .pf-note.err { color: #c62828; font-weight: 700; }
+          </style>
+          <div id="sceneryForm">
+            <div class="pf-row">
+              <textarea id="scText" maxlength="500" placeholder="比如：今天散步看到的晚霞，整个天空都是粉色的……"></textarea>
+            </div>
+            <div class="photo-pick" style="margin-top:8px;">
+              <label class="photo-btn" for="scPhoto">📷 加一张美景照片</label>
+              <input type="file" class="hidden-file" id="scPhoto" accept="image/*" />
+              <span class="photo-preview" id="scPhotoPreview">
+                <img id="scPhotoImg" alt="已选的美景照片预览" />
+                <span>已选好啦</span>
+                <button type="button" id="scPhotoRemove">移除</button>
+              </span>
+            </div>
+            <div class="pf-row" style="margin-top:8px;">
+              <input type="password" id="scPassword" placeholder="发布密码" autocomplete="off" />
+            </div>
+            <button class="btn" id="scSubmit" type="button">发布 🌄</button>
+            <p class="pf-note" id="scNote"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🌄 美景分享</h2>
+          <p class="hint">走过的好风景都在这里。</p>
+          <div id="sceneryShareList"></div>
+        </div>
+      </section>
+
       <footer>慢慢写，不着急 · 今天的记录只属于今天的这个页面</footer>
     </div>
 
@@ -1916,7 +2000,7 @@
         t.addEventListener("click", function () {
           tabs.forEach(function (x) { x.setAttribute("aria-selected", "false"); });
           t.setAttribute("aria-selected", "true");
-          ["mood", "baby", "song", "goods"].forEach(function (k) {
+          ["mood", "baby", "song", "goods", "food", "scenery"].forEach(function (k) {
             $("panel-" + k).hidden = k !== t.getAttribute("data-tab");
           });
         });
@@ -3153,6 +3237,153 @@
           });
         });
       })();
+
+      // ---------- 美食 / 美景分享：照片加一句话，真的保存到服务器，大家都能看到 ----------
+      function setupPhotoShare(cfg) {
+        var list = document.getElementById(cfg.listId);
+        if (!list) return;
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function fmtDate(d) {
+          var p = String(d).split("-");
+          if (p.length !== 3) return String(d);
+          return p[0] + "年" + (+p[1]) + "月" + (+p[2]) + "日";
+        }
+        function renderEntry(e) {
+          var h = '<div class="share-entry"><div class="meta" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--ink-soft);">'
+            + '<span>' + esc(fmtDate(e.date)) + '</span></div>'
+            + (e.text ? '<p class="text" style="margin:7px 0 0; font-size:14.5px; white-space:pre-wrap; word-break:break-word;">' + esc(e.text) + '</p>' : '')
+            + (e.photo ? '<div class="share-photo"><img src="' + esc(e.photo) + '" data-lb="' + esc(e.photo) + '" alt="' + esc(cfg.photoAlt) + '" loading="lazy" /></div>' : '')
+            + '</div>';
+          return h;
+        }
+        fetch(cfg.api).then(function (r) { return r.json(); }).then(function (entries) {
+          if (!entries || !entries.length) {
+            list.innerHTML = '<div class="empty"><span class="big">' + cfg.emptyEmoji + '</span>' + esc(cfg.emptyText) + '</div>';
+            return;
+          }
+          list.innerHTML = entries.map(renderEntry).join("");
+        }).catch(function () {});
+        list.addEventListener("click", function (ev) {
+          var img = ev.target && ev.target.closest ? ev.target.closest("img[data-lb]") : null;
+          if (!img) return;
+          var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+          if (!lb || !lbImg) return;
+          lbImg.src = img.getAttribute("data-lb") || img.src;
+          lbImg.alt = img.alt || "";
+          if (lbCap) lbCap.textContent = img.alt || "";
+          lb.classList.add("open");
+        });
+
+        var note = document.getElementById(cfg.noteId);
+        var btn = document.getElementById(cfg.submitId);
+        if (!btn) return;
+        var photoFile = null;
+        var photoInput = document.getElementById(cfg.photoId);
+        function clearPhoto() {
+          photoFile = null;
+          if (photoInput) photoInput.value = "";
+          var im = document.getElementById(cfg.photoImgId);
+          if (im) im.removeAttribute("src");
+          var pv = document.getElementById(cfg.photoPreviewId);
+          if (pv) pv.classList.remove("show");
+        }
+        if (photoInput) {
+          photoInput.addEventListener("change", function () {
+            var f = this.files && this.files[0];
+            if (!f) return;
+            photoFile = f;
+            var reader = new FileReader();
+            reader.onload = function () {
+              document.getElementById(cfg.photoImgId).src = String(reader.result);
+              document.getElementById(cfg.photoPreviewId).classList.add("show");
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        var photoRemove = document.getElementById(cfg.photoRemoveId);
+        if (photoRemove) photoRemove.addEventListener("click", clearPhoto);
+        function compressImageFile(f) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onerror = function () { reject(new Error("bad_image")); };
+            reader.onload = function () {
+              var img = new Image();
+              img.onerror = function () { reject(new Error("bad_image")); };
+              img.onload = function () {
+                var maxSide = 2400;
+                var w = img.naturalWidth, h = img.naturalHeight;
+                var scale = Math.min(1, maxSide / Math.max(w, h));
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(w * scale));
+                canvas.height = Math.max(1, Math.round(h * scale));
+                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.92));
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        btn.addEventListener("click", function () {
+          var text = document.getElementById(cfg.textId).value.trim();
+          var pw = document.getElementById(cfg.passwordId).value;
+          if (!text && !photoFile) { note.textContent = "写一句话或加一张照片再发布哦"; note.className = "pf-note err"; return; }
+          if (!pw) { note.textContent = "请输入发布密码"; note.className = "pf-note err"; return; }
+          btn.disabled = true;
+          note.textContent = "发布中……";
+          note.className = "pf-note";
+          var photoP = photoFile ? compressImageFile(photoFile) : Promise.resolve("");
+          photoP.then(function (photoData) {
+            return fetch(cfg.api, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ password: pw, text: text, photo: photoData })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+          }).then(function (res) {
+            btn.disabled = false;
+            if (res.ok && res.d && res.d.entry) {
+              note.textContent = "发布成功啦 " + cfg.okEmoji;
+              note.className = "pf-note ok";
+              document.getElementById(cfg.textId).value = "";
+              clearPhoto();
+              var empty = list.querySelector(".empty");
+              if (empty) empty.remove();
+              var tmp = document.createElement("div");
+              tmp.innerHTML = renderEntry(res.d.entry);
+              list.insertBefore(tmp.firstChild, list.firstChild);
+            } else if (res.d && res.d.error === "wrong_password") {
+              note.textContent = "密码不对"; note.className = "pf-note err";
+            } else if (res.d && res.d.error === "too_large") {
+              note.textContent = "照片太大了，换一张小一点的试试"; note.className = "pf-note err";
+            } else if (res.d && res.d.error === "bad_image") {
+              note.textContent = "这张照片读不出来，换一张试试"; note.className = "pf-note err";
+            } else {
+              note.textContent = "发布失败，请稍后再试"; note.className = "pf-note err";
+            }
+          }).catch(function (err) {
+            btn.disabled = false;
+            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
+            else { note.textContent = "发布失败，请稍后再试"; }
+            note.className = "pf-note err";
+          });
+        });
+      }
+      setupPhotoShare({
+        api: "/api/food", listId: "foodShareList", textId: "fdText",
+        photoId: "fdPhoto", photoImgId: "fdPhotoImg", photoPreviewId: "fdPhotoPreview", photoRemoveId: "fdPhotoRemove",
+        passwordId: "fdPassword", submitId: "fdSubmit", noteId: "fdNote",
+        photoAlt: "美食照片", emptyEmoji: "🍜", emptyText: "还没有分享的美食，先发第一道吧", okEmoji: "🍜"
+      });
+      setupPhotoShare({
+        api: "/api/scenery", listId: "sceneryShareList", textId: "scText",
+        photoId: "scPhoto", photoImgId: "scPhotoImg", photoPreviewId: "scPhotoPreview", photoRemoveId: "scPhotoRemove",
+        passwordId: "scPassword", submitId: "scSubmit", noteId: "scNote",
+        photoAlt: "美景照片", emptyEmoji: "🌄", emptyText: "还没有分享的美景，先发第一处吧", okEmoji: "🌄"
+      });
 
       // ---------- 合照上传：从服务器拉取新传的照片，失败时只显示原有 6 张 ----------
       (function () {

@@ -19,6 +19,8 @@ const LIKES_PATH = 'data/likes.json';
 const PHOTOS_PATH = 'data/photos.json';
 const BABY_PATH = 'data/baby.json';
 const GOODS_PATH = 'data/goods.json';
+const FOOD_PATH = 'data/food.json';
+const SCENERY_PATH = 'data/scenery.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -143,6 +145,8 @@ const cache = {
   photos: { data: null, at: 0 },
   baby: { data: null, at: 0 },
   goods: { data: null, at: 0 },
+  food: { data: null, at: 0 },
+  scenery: { data: null, at: 0 },
 };
 function cacheGet(kind, fallback) {
   const c = cache[kind];
@@ -491,6 +495,58 @@ app.post('/api/goods', async (req, res) => {
     res.status(500).json({ error: 'save_failed' });
   }
 });
+
+// ---------- 美食分享 / 美景分享（只有照片和一句话，和好物分享一样的存法） ----------
+function makePhotoShareRoutes(apiBase, filePath, cacheKey, label) {
+  app.get(apiBase, async (req, res) => {
+    try {
+      const cached = cacheGet(cacheKey);
+      if (cached) return res.json(cached);
+      if (!process.env.GITHUB_TOKEN) return res.json([]);
+      const { data } = await ghReadJson(filePath, []);
+      const list = sortEntries(Array.isArray(data) ? data : []);
+      cache[cacheKey] = { data: list, at: Date.now() };
+      res.json(list);
+    } catch (err) {
+      console.error(err);
+      res.json([]);
+    }
+  });
+  app.post(apiBase, async (req, res) => {
+    if (!process.env.EDIT_PASSWORD) return res.status(503).json({ error: 'not_configured' });
+    const b = req.body || {};
+    if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
+    const text = String(b.text || '').trim().slice(0, 500);
+    try {
+      let photoUrl = '';
+      const photoRaw = String(b.photo || '');
+      if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+      if (!text && !photoUrl) return res.status(400).json({ error: 'bad_text' });
+      const entry = await serializeWrite(async () => {
+        const { data, sha } = await ghReadJson(filePath, []);
+        const list = Array.isArray(data) ? data : [];
+        const item = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          date: todayJST(),
+          text,
+          photo: photoUrl,
+        };
+        list.unshift(item);
+        await ghWriteJson(filePath, list, sha, '新增' + label + ' ' + item.date);
+        cache[cacheKey] = { data: sortEntries(list), at: Date.now() };
+        return item;
+      });
+      res.json({ entry });
+    } catch (err) {
+      console.error(err);
+      if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
+      if (err.code === 'too_large') return res.status(400).json({ error: 'too_large' });
+      res.status(500).json({ error: 'save_failed' });
+    }
+  });
+}
+makePhotoShareRoutes('/api/food', FOOD_PATH, 'food', '美食分享');
+makePhotoShareRoutes('/api/scenery', SCENERY_PATH, 'scenery', '美景分享');
 
 // ---------- 点赞 ----------
 app.get('/api/likes', async (req, res) => {
