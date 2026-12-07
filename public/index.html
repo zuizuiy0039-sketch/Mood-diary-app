@@ -2256,9 +2256,10 @@
         var fr = document.getElementById("ytSong" + continuousIdx);
         if (!fr) return;
         var first = order[0].yid;
-        var rest = order.slice(1).map(function (o) { return o.yid; }).join(",");
-        var src = "https://www.youtube-nocookie.com/embed/" + first + "?autoplay=1&enablejsapi=1&loop=1";
-        if (rest) src += "&playlist=" + rest;
+        // 播放列表里必须把第一首也放进去：实测发现只写后面的歌时，播放器会直接从列表第一首开始、跳过地址里那首；
+        // 而且 loop=1 要求地址里的视频必须在列表里，否则配置会出错。
+        var all = order.map(function (o) { return o.yid; }).join(",");
+        var src = "https://www.youtube-nocookie.com/embed/" + first + "?autoplay=1&enablejsapi=1&loop=1&playlist=" + all;
         continuousFrame = fr;
         continuousFrameSrc = fr.src;
         fr.src = src;
