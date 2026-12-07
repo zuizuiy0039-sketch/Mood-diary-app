@@ -955,6 +955,7 @@
         <button class="tab" role="tab" aria-selected="true" data-tab="mood">💗 心情日记</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="baby">🍼 宝宝日记</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="song">🎵 喜欢的歌</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="goods">🛍️ 好物分享</button>
       </nav>
 
       <!-- ============ 心情日记 ============ -->
@@ -1495,8 +1496,57 @@
         <div class="card">
           <h2>我的歌单</h2>
           <button class="btn" id="shuffleSong">🔀 随机播放</button>
-          <p class="hint" id="shuffleNote">点一下，随机放一首歌</p>
+          <button class="btn" id="continuousSong">▶️ 连续播放</button>
+          <p class="hint" id="shuffleNote">随机放一首，或连续轮着放</p>
           <div id="songList"></div>
+        </div>
+      </section>
+
+      <!-- ============ 好物分享 ============ -->
+      <section class="panel" id="panel-goods" role="tabpanel" hidden>
+        <div class="card">
+          <h2>🛍️ 分享一件好物</h2>
+          <p class="hint">买到好用的宝宝东西、自己喜欢的小东西，都可以推荐给大家。</p>
+          <style>
+            #goodsForm .gf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+            #goodsForm input[type="text"], #goodsForm input[type="password"] { flex: 1 1 120px; min-width: 0; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+            #goodsForm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 64px; resize: vertical; }
+            #goodsForm .gf-note { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; min-height: 1.2em; }
+            #goodsForm .gf-note.ok { color: #2e7d32; font-weight: 700; }
+            #goodsForm .gf-note.err { color: #c62828; font-weight: 700; }
+          </style>
+          <div id="goodsForm">
+            <div class="gf-row">
+              <input type="text" id="gfName" maxlength="100" placeholder="东西的名字，比如：贝亲奶瓶" />
+              <input type="text" id="gfPrice" maxlength="30" placeholder="价格（可不填），比如：约 2000 日元" />
+            </div>
+            <div class="gf-row">
+              <textarea id="gfReason" maxlength="500" placeholder="为什么推荐它？比如：很好洗，宝宝很喜欢……"></textarea>
+            </div>
+            <div class="gf-row">
+              <input type="text" id="gfLink" maxlength="500" placeholder="购买链接 https://…（可不填）" />
+            </div>
+            <div class="photo-pick" style="margin-top:8px;">
+              <label class="photo-btn" for="gfPhoto">📷 加一张照片</label>
+              <input type="file" class="hidden-file" id="gfPhoto" accept="image/*" />
+              <span class="photo-preview" id="gfPhotoPreview">
+                <img id="gfPhotoImg" alt="已选的好物照片预览" />
+                <span>已选好啦</span>
+                <button type="button" id="gfPhotoRemove">移除</button>
+              </span>
+            </div>
+            <div class="gf-row" style="margin-top:8px;">
+              <input type="password" id="gfPassword" placeholder="发布密码" autocomplete="off" />
+            </div>
+            <button class="btn" id="gfSubmit" type="button">发布 🛍️</button>
+            <p class="gf-note" id="gfNote"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🛍️ 我推荐的好物</h2>
+          <p class="hint">我用过、觉得好的东西都在这里。</p>
+          <div id="goodsShareList"></div>
         </div>
       </section>
 
@@ -1866,7 +1916,7 @@
         t.addEventListener("click", function () {
           tabs.forEach(function (x) { x.setAttribute("aria-selected", "false"); });
           t.setAttribute("aria-selected", "true");
-          ["mood", "baby", "song"].forEach(function (k) {
+          ["mood", "baby", "song", "goods"].forEach(function (k) {
             $("panel-" + k).hidden = k !== t.getAttribute("data-tab");
           });
         });
@@ -2083,10 +2133,10 @@
         var m = String(url).match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
         return m ? m[1] : "";
       }
-      function songPlayer(s) {
+      function songPlayer(s, i) {
         var yid = s.url ? youtubeId(s.url) : "";
         if (yid) {
-          return '<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid +
+          return '<div class="yt"><iframe id="ytSong' + i + '" src="https://www.youtube-nocookie.com/embed/' + yid + '?enablejsapi=1' +
             '" title="YouTube 播放器" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
         }
         if (s.audio) {
@@ -2107,7 +2157,7 @@
           return '<div class="song"><div class="disc">🎵</div><div class="info"><div class="name">' + esc(s.name) + "</div>" +
             (s.singer ? '<div class="singer">' + esc(s.singer) + "</div>" : "") + "</div>" +
             (s.builtin ? '' : '<button class="del" data-del-song="' + i + '">删除</button>') +
-            songPlayer(s) + "</div>";
+            songPlayer(s, i) + "</div>";
         }).join("");
         box.querySelectorAll("[data-del-song]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -2133,9 +2183,87 @@
         renderSongs();
       }
       $("addSong").addEventListener("click", addSong);
+      // ---------- 连续播放：按顺序轮着放，播完一首自动播下一首 ----------
+      var continuousOn = false;
+      var continuousIdx = -1;
+      var continuousPlayer = null;
+      function ensureYtApi(cb) {
+        if (window.YT && YT.Player) { cb(true); return; }
+        if (!window.__ytApiLoading) {
+          window.__ytApiLoading = true;
+          var tag = document.createElement("script");
+          tag.src = "https://www.youtube.com/iframe_api";
+          document.head.appendChild(tag);
+        }
+        var tries = 0;
+        var timer = setInterval(function () {
+          tries++;
+          if (window.YT && YT.Player) { clearInterval(timer); cb(true); }
+          else if (tries > 50) { clearInterval(timer); cb(false); }
+        }, 200);
+      }
+      function continuousPlay(i) {
+        if (!songs.length) return;
+        continuousIdx = ((i % songs.length) + songs.length) % songs.length;
+        var s = songs[continuousIdx];
+        var els = document.querySelectorAll("#songList .song");
+        var el = els[continuousIdx];
+        if (el) {
+          els.forEach(function (e) { e.classList.remove("shuffle-pick"); });
+          el.classList.add("shuffle-pick");
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        var note = $("shuffleNote");
+        if (note) note.textContent = "正在播：" + s.name + (s.singer ? " - " + s.singer : "");
+        var yid = s.url ? youtubeId(s.url) : "";
+        var fr = document.getElementById("ytSong" + continuousIdx);
+        if (fr && yid) {
+          ensureYtApi(function (ok) {
+            if (!ok || !continuousOn) return;
+            var cur = document.getElementById("ytSong" + continuousIdx);
+            if (!cur) return;
+            try { if (continuousPlayer && continuousPlayer.stopVideo) continuousPlayer.stopVideo(); } catch (e) {}
+            try {
+              continuousPlayer = new YT.Player(cur, { events: {
+                onReady: function (ev) { try { ev.target.playVideo(); } catch (e) {} },
+                onStateChange: function (ev) {
+                  if (ev.data === YT.PlayerState.ENDED && continuousOn) { continuousPlay(continuousIdx + 1); }
+                }
+              }});
+            } catch (e) {
+              cur.src = "https://www.youtube-nocookie.com/embed/" + yid + "?autoplay=1&enablejsapi=1";
+            }
+          });
+        } else if (el) {
+          var au = el.querySelector("audio");
+          if (au) {
+            au.onended = function () { if (continuousOn) continuousPlay(continuousIdx + 1); };
+            au.play().catch(function () {});
+          }
+        }
+      }
+      $("continuousSong").addEventListener("click", function () {
+        var btn = $("continuousSong");
+        if (continuousOn) {
+          continuousOn = false;
+          try { if (continuousPlayer && continuousPlayer.pauseVideo) continuousPlayer.pauseVideo(); } catch (e) {}
+          btn.textContent = "▶️ 连续播放";
+          var note = $("shuffleNote");
+          if (note) note.textContent = "已暂停连续播放";
+        } else {
+          continuousOn = true;
+          btn.textContent = "⏸ 停止连续播放";
+          continuousPlay(continuousIdx >= 0 ? continuousIdx : 0);
+        }
+      });
       var lastShuffleIdx = -1;
       $("shuffleSong").addEventListener("click", function () {
         if (!songs.length) return;
+        if (continuousOn) {
+          continuousOn = false;
+          var cb = $("continuousSong");
+          if (cb) cb.textContent = "▶️ 连续播放";
+        }
         var idx = Math.floor(Math.random() * songs.length);
         if (songs.length > 1) {
           while (idx === lastShuffleIdx) { idx = Math.floor(Math.random() * songs.length); }
@@ -2151,7 +2279,7 @@
           var yid = s.url ? youtubeId(s.url) : "";
           var fr = el.querySelector("iframe");
           if (fr && yid) {
-            fr.src = "https://www.youtube-nocookie.com/embed/" + yid + "?autoplay=1";
+            fr.src = "https://www.youtube-nocookie.com/embed/" + yid + "?autoplay=1&enablejsapi=1";
           }
           var au = el.querySelector("audio");
           if (au) { au.play().catch(function () {}); }
@@ -2827,6 +2955,155 @@
             if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
             else { note.textContent = "发布失败，请稍后再试"; }
             note.className = "bf-note err";
+          });
+        });
+      })();
+
+      // ---------- 好物分享发布：真的保存到服务器，大家都能看到 ----------
+      (function () {
+        var list = document.getElementById("goodsShareList");
+        if (!list) return;
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function fmtDate(d) {
+          var p = String(d).split("-");
+          if (p.length !== 3) return String(d);
+          return p[0] + "年" + (+p[1]) + "月" + (+p[2]) + "日";
+        }
+        function renderGoodsEntry(e) {
+          var h = '<div class="share-entry"><div class="meta" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--ink-soft);">'
+            + '<span>' + esc(fmtDate(e.date)) + '</span>'
+            + (e.price ? '<span class="tag">' + esc(e.price) + '</span>' : '')
+            + '</div>'
+            + '<p class="text" style="margin:7px 0 0; font-size:15px; font-weight:700;">' + esc(e.name) + '</p>'
+            + (e.reason ? '<p class="text" style="margin:7px 0 0; font-size:14.5px; white-space:pre-wrap; word-break:break-word;">' + esc(e.reason) + '</p>' : '')
+            + (e.photo ? '<div class="share-photo"><img src="' + esc(e.photo) + '" data-lb="' + esc(e.photo) + '" alt="' + esc(e.name) + '" loading="lazy" /></div>' : '')
+            + (e.link ? '<div><a class="ext-link" href="' + esc(e.link) + '" target="_blank" rel="noopener">去看看 ↗</a></div>' : '')
+            + '</div>';
+          return h;
+        }
+        fetch("/api/goods").then(function (r) { return r.json(); }).then(function (entries) {
+          if (!entries || !entries.length) {
+            list.innerHTML = '<div class="empty"><span class="big">🛍️</span>还没有推荐的好物，先分享第一件吧</div>';
+            return;
+          }
+          list.innerHTML = entries.map(renderGoodsEntry).join("");
+        }).catch(function () {});
+        list.addEventListener("click", function (ev) {
+          var img = ev.target && ev.target.closest ? ev.target.closest("img[data-lb]") : null;
+          if (!img) return;
+          var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+          if (!lb || !lbImg) return;
+          lbImg.src = img.getAttribute("data-lb") || img.src;
+          lbImg.alt = img.alt || "";
+          if (lbCap) lbCap.textContent = img.alt || "";
+          lb.classList.add("open");
+        });
+
+        var note = document.getElementById("gfNote");
+        var btn = document.getElementById("gfSubmit");
+        if (!btn) return;
+        var gfPhotoFile = null;
+        var gfPhotoInput = document.getElementById("gfPhoto");
+        function clearGfPhoto() {
+          gfPhotoFile = null;
+          if (gfPhotoInput) gfPhotoInput.value = "";
+          var im = document.getElementById("gfPhotoImg");
+          if (im) im.removeAttribute("src");
+          var pv = document.getElementById("gfPhotoPreview");
+          if (pv) pv.classList.remove("show");
+        }
+        if (gfPhotoInput) {
+          gfPhotoInput.addEventListener("change", function () {
+            var f = this.files && this.files[0];
+            if (!f) return;
+            gfPhotoFile = f;
+            var reader = new FileReader();
+            reader.onload = function () {
+              document.getElementById("gfPhotoImg").src = String(reader.result);
+              document.getElementById("gfPhotoPreview").classList.add("show");
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        var gfPhotoRemove = document.getElementById("gfPhotoRemove");
+        if (gfPhotoRemove) gfPhotoRemove.addEventListener("click", clearGfPhoto);
+        function compressImageFile(f) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onerror = function () { reject(new Error("bad_image")); };
+            reader.onload = function () {
+              var img = new Image();
+              img.onerror = function () { reject(new Error("bad_image")); };
+              img.onload = function () {
+                var maxSide = 2400;
+                var w = img.naturalWidth, h = img.naturalHeight;
+                var scale = Math.min(1, maxSide / Math.max(w, h));
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(w * scale));
+                canvas.height = Math.max(1, Math.round(h * scale));
+                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.92));
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        btn.addEventListener("click", function () {
+          var name = document.getElementById("gfName").value.trim();
+          var reason = document.getElementById("gfReason").value.trim();
+          var price = document.getElementById("gfPrice").value.trim();
+          var link = document.getElementById("gfLink").value.trim();
+          var pw = document.getElementById("gfPassword").value;
+          if (!name) { note.textContent = "先写一下东西的名字哦"; note.className = "gf-note err"; return; }
+          if (!pw) { note.textContent = "请输入发布密码"; note.className = "gf-note err"; return; }
+          btn.disabled = true;
+          note.textContent = "发布中……";
+          note.className = "gf-note";
+          var photoP = gfPhotoFile ? compressImageFile(gfPhotoFile) : Promise.resolve("");
+          photoP.then(function (photoData) {
+            return fetch("/api/goods", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ password: pw, name: name, reason: reason, price: price, link: link, photo: photoData })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+          }).then(function (res) {
+            btn.disabled = false;
+            if (res.ok && res.d && res.d.entry) {
+              note.textContent = "发布成功啦 🛍️";
+              note.className = "gf-note ok";
+              document.getElementById("gfName").value = "";
+              document.getElementById("gfReason").value = "";
+              document.getElementById("gfPrice").value = "";
+              document.getElementById("gfLink").value = "";
+              clearGfPhoto();
+              var empty = list.querySelector(".empty");
+              if (empty) empty.remove();
+              var tmp = document.createElement("div");
+              tmp.innerHTML = renderGoodsEntry(res.d.entry);
+              list.insertBefore(tmp.firstChild, list.firstChild);
+            } else if (res.d && res.d.error === "wrong_password") {
+              note.textContent = "密码不对"; note.className = "gf-note err";
+            } else if (res.d && res.d.error === "too_large") {
+              note.textContent = "照片太大了，换一张小一点的试试"; note.className = "gf-note err";
+            } else if (res.d && res.d.error === "bad_image") {
+              note.textContent = "这张照片读不出来，换一张试试"; note.className = "gf-note err";
+            } else if (res.d && res.d.error === "bad_link") {
+              note.textContent = "购买链接不对，要以 http:// 或 https:// 开头"; note.className = "gf-note err";
+            } else if (res.d && res.d.error === "bad_name") {
+              note.textContent = "先写一下东西的名字哦"; note.className = "gf-note err";
+            } else {
+              note.textContent = "发布失败，请稍后再试"; note.className = "gf-note err";
+            }
+          }).catch(function (err) {
+            btn.disabled = false;
+            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
+            else { note.textContent = "发布失败，请稍后再试"; }
+            note.className = "gf-note err";
           });
         });
       })();

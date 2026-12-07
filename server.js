@@ -18,6 +18,7 @@ const ENTRIES_PATH = 'data/entries.json';
 const LIKES_PATH = 'data/likes.json';
 const PHOTOS_PATH = 'data/photos.json';
 const BABY_PATH = 'data/baby.json';
+const GOODS_PATH = 'data/goods.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -141,6 +142,7 @@ const cache = {
   likes: { data: null, at: 0 },
   photos: { data: null, at: 0 },
   baby: { data: null, at: 0 },
+  goods: { data: null, at: 0 },
 };
 function cacheGet(kind, fallback) {
   const c = cache[kind];
@@ -422,6 +424,63 @@ app.post('/api/baby', async (req, res) => {
       list.unshift(item);
       await ghWriteJson(BABY_PATH, list, sha, '新增宝宝日记 ' + item.date);
       cache.baby = { data: sortEntries(list), at: Date.now() };
+      return item;
+    });
+    res.json({ entry });
+  } catch (err) {
+    console.error(err);
+    if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
+    if (err.code === 'too_large') return res.status(400).json({ error: 'too_large' });
+    res.status(500).json({ error: 'save_failed' });
+  }
+});
+
+// ---------- 好物分享 ----------
+app.get('/api/goods', async (req, res) => {
+  try {
+    const cached = cacheGet('goods');
+    if (cached) return res.json(cached);
+    if (!process.env.GITHUB_TOKEN) return res.json([]);
+    const { data } = await ghReadJson(GOODS_PATH, []);
+    const list = sortEntries(Array.isArray(data) ? data : []);
+    cache.goods = { data: list, at: Date.now() };
+    res.json(list);
+  } catch (err) {
+    console.error(err);
+    res.json([]);
+  }
+});
+
+app.post('/api/goods', async (req, res) => {
+  if (!process.env.EDIT_PASSWORD) return res.status(503).json({ error: 'not_configured' });
+  const b = req.body || {};
+  if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
+  const name = String(b.name || '').trim().slice(0, 100);
+  const reason = String(b.reason || '').trim().slice(0, 500);
+  const price = String(b.price || '').trim().slice(0, 30);
+  let link = String(b.link || '').trim().slice(0, 500);
+  if (!name) return res.status(400).json({ error: 'bad_name' });
+  if (link && !/^https?:\/\//i.test(link)) return res.status(400).json({ error: 'bad_link' });
+  try {
+    let photoUrl = '';
+    const photoRaw = String(b.photo || '');
+    if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    if (!reason && !photoUrl && !link) return res.status(400).json({ error: 'bad_text' });
+    const entry = await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(GOODS_PATH, []);
+      const list = Array.isArray(data) ? data : [];
+      const item = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        date: todayJST(),
+        name,
+        reason,
+        price,
+        link,
+        photo: photoUrl,
+      };
+      list.unshift(item);
+      await ghWriteJson(GOODS_PATH, list, sha, '新增好物分享 ' + item.date);
+      cache.goods = { data: sortEntries(list), at: Date.now() };
       return item;
     });
     res.json({ entry });
