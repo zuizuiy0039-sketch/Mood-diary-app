@@ -2103,7 +2103,7 @@
         box.innerHTML = songs.map(function (s, i) {
           return '<div class="song"><div class="disc">🎵</div><div class="info"><div class="name">' + esc(s.name) + "</div>" +
             (s.singer ? '<div class="singer">' + esc(s.singer) + "</div>" : "") + "</div>" +
-            (s.builtin ? '<span class="tag m">页面自带</span>' : '<button class="del" data-del-song="' + i + '">删除</button>') +
+            (s.builtin ? '' : '<button class="del" data-del-song="' + i + '">删除</button>') +
             songPlayer(s) + "</div>";
         }).join("");
         box.querySelectorAll("[data-del-song]").forEach(function (b) {
