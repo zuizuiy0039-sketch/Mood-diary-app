@@ -130,6 +130,8 @@
       }
       .masthead-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; letter-spacing: .06em; }
       .masthead-hearts { font-size: 12px; color: var(--accent); opacity: .75; letter-spacing: 8px; margin-top: 6px; }
+      /* 旧的写心情表单只在本次打开时有效，不会真的发出去，已由带密码的发布表单代替，这里先藏起来 */
+      #oldMoodForm, #oldMoodList { display: none; }
       .hello p { margin: 0; font-size: 14px; color: var(--ink-soft); }
       /* ---------- 预产期倒计时 ---------- */
       .countdown {
@@ -956,7 +958,7 @@
 
       <!-- ============ 心情日记 ============ -->
       <section class="panel" id="panel-mood" role="tabpanel">
-        <div class="card">
+        <div class="card" id="oldMoodForm">
           <h2>写今天的心情</h2>
           <p class="hint">选一选，写几句，还可以配上照片和小视频，就是今天的一页。</p>
 
@@ -1352,7 +1354,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="oldMoodList">
           <h2>心情记录</h2>
           <div id="moodList"></div>
         </div>
