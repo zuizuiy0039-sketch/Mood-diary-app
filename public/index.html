@@ -2014,7 +2014,7 @@
           var yid = youtubeId(v.url);
           if (yid) {
             return '<div class="video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid +
-              '" title="YouTube 播放器" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+              '" title="YouTube 播放器" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
           }
           if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(v.url)) {
             return '<div class="video"><video controls playsinline preload="metadata" src="' + esc(v.url) + '"></video></div>';
@@ -2137,7 +2137,7 @@
         var yid = s.url ? youtubeId(s.url) : "";
         if (yid) {
           return '<div class="yt"><iframe id="ytSong' + i + '" src="https://www.youtube-nocookie.com/embed/' + yid + '?enablejsapi=1' +
-            '" title="YouTube 播放器" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+            '" title="YouTube 播放器" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
         }
         if (s.audio) {
           return '<audio controls preload="metadata" src="' + s.audio + '"></audio>';
@@ -2661,7 +2661,7 @@
           if (!url) return "";
           var yid = youtubeId(url);
           if (yid) {
-            return '<div class="share-video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '" title="YouTube 播放器" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+            return '<div class="share-video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '" title="YouTube 播放器" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
           }
           if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url)) {
             return '<div class="share-video"><video controls playsinline preload="metadata" src="' + esc(url) + '"></video></div>';
@@ -2848,7 +2848,7 @@
           if (!url) return "";
           var yid = youtubeId(url);
           if (yid) {
-            return '<div class="share-video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '" title="YouTube 播放器" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+            return '<div class="share-video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/' + yid + '" title="YouTube 播放器" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
           }
           if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url)) {
             return '<div class="share-video"><video controls playsinline preload="metadata" src="' + esc(url) + '"></video></div>';
