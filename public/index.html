@@ -715,9 +715,10 @@
         </style>
         <div class="rss-title">📡 订阅我的心情日记</div>
         <p class="rss-desc">想第一时间看到新心情？点下面关注，我发了新的，你的阅读器里就会出现。</p>
-        <a class="rss-btn" href="https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2Fmood-diary-app.onrender.com%2Frss.xml" target="_blank" rel="noopener">💗 用 Feedly 关注</a>
+        <button class="rss-btn" id="followBtn" type="button">🔔 点一下关注</button>
         <button class="rss-btn rss-btn2" id="copyRss" type="button">📋 复制订阅链接</button>
-        <p class="rss-tip">在微信里直接点开会提示下载，复制链接后粘贴到阅读器里就行。</p>
+        <p class="rss-tip" id="followTip">关注后，我发了新心情，你的手机就会提醒你。</p>
+        <p class="rss-tip">在微信里点不了提醒：点右上角 ···，选“在 Safari 中打开”，再点关注。订阅链接是给阅读器用的，复制后粘贴到阅读器里就行。</p>
         <script>
           (function () {
             var b = document.getElementById('copyRss');
@@ -734,6 +735,60 @@
               if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(url).then(done, fallback);
               } else { fallback(); }
+            });
+          })();
+        </script>
+        <script>
+          // 一点关注：浏览器推送提醒（微信里不支持，要用 Safari/Chrome 打开）
+          (function () {
+            var btn = document.getElementById('followBtn');
+            var tip = document.getElementById('followTip');
+            if (!btn) return;
+            function setTip(t) { if (tip) tip.textContent = t; }
+            function urlBase64ToUint8Array(s) {
+              var padding = '='.repeat((4 - s.length % 4) % 4);
+              var b64 = (s + padding).replace(/-/g, '+').replace(/_/g, '/');
+              var raw = window.atob(b64);
+              var out = new Uint8Array(raw.length);
+              for (var i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+              return out;
+            }
+            if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+              btn.disabled = true;
+              setTip('这个浏览器点不了提醒：用 Safari 或 Chrome 打开这个页面，再点关注。微信里请点右上角 ···，选“在 Safari 中打开”。');
+              return;
+            }
+            var reg = null;
+            navigator.serviceWorker.register('/sw.js').then(function (r) {
+              reg = r;
+              return r.pushManager.getSubscription();
+            }).then(function (sub) {
+              if (sub) { btn.textContent = '✅ 已关注'; setTip('已关注，有新心情就会提醒你。'); }
+            }).catch(function () {});
+            btn.addEventListener('click', function () {
+              if (!reg) { setTip('正在准备，请稍后再点一次。'); return; }
+              reg.pushManager.getSubscription().then(function (sub) {
+                if (sub) {
+                  return sub.unsubscribe().then(function () {
+                    return fetch('/api/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(function () {});
+                  }).then(function () { btn.textContent = '🔔 点一下关注'; setTip('已取消关注。'); });
+                }
+                return fetch('/vapid-public-key').then(function (r) { return r.json(); }).then(function (d) {
+                  if (!d.publicKey) { setTip('关注还没设置好，请过一会儿再试。'); throw new Error('no_key'); }
+                  return Notification.requestPermission().then(function (perm) {
+                    if (perm !== 'granted') { setTip('要先允许通知，才能收到提醒哦。'); throw new Error('denied'); }
+                    return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(d.publicKey) });
+                  });
+                }).then(function (s) {
+                  return fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: s }) }).then(function (r) { return { ok: r.ok }; });
+                }).then(function (res) {
+                  if (res.ok) { btn.textContent = '✅ 已关注'; setTip('已关注，有新心情就会提醒你。'); }
+                  else { setTip('关注失败，请稍后再试。'); }
+                }).catch(function (e) {
+                  if (e && (e.message === 'no_key' || e.message === 'denied')) return;
+                  setTip('在 iPhone 上，要先把这个页面加到主屏幕（分享 → 添加到主屏幕），再打开点关注。');
+                });
+              }).catch(function () { setTip('关注失败，请稍后再试。'); });
             });
           })();
         </script>

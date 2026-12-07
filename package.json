@@ -1,1 +1,1 @@
-{"dependencies":{"express":"^4.21.2"},"description":"可以自己写心情的公开版心情日记","engines":{"node":"20"},"main":"server.js","name":"mood-diary-app","scripts":{"start":"node server.js"},"version":"1.0.0"}
+{"dependencies":{"express":"^4.21.2","web-push":"^4.0.0"},"description":"可以自己写心情的公开版心情日记","engines":{"node":"20"},"main":"server.js","name":"mood-diary-app","scripts":{"start":"node server.js"},"version":"1.0.0"}

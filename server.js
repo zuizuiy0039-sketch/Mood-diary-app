@@ -2,6 +2,8 @@
 // 静态页面在 public/；心情、点赞数和合照存在 GitHub 仓库的 data/*.json 里（通过 GitHub Contents API 读写）。
 // 合照图片文件存在仓库的 photos/ 目录下，公开地址为 raw.githubusercontent.com。
 // 需要两个环境变量：GITHUB_TOKEN（能写本仓库的 token）、EDIT_PASSWORD（发布密码）。
+// 一点关注（浏览器推送）还需要三个环境变量：VAPID_PUBLIC_KEY、VAPID_PRIVATE_KEY、VAPID_SUBJECT（mailto:你的邮箱）。
+// 密钥在 https://vapidkeys.com/ 生成，三个值都填到 Render 服务的 Environment 里。
 const express = require('express');
 const path = require('path');
 
@@ -20,6 +22,22 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
 
 const MOODS = ['超开心', '很开心', '开心', '平静', '有点累', '困困的', '有点低落', '烦躁', '感动'];
+
+// ---------- 浏览器推送（一点关注） ----------
+const SUBS_PATH = 'data/push-subscriptions.json';
+const webpush = (() => {
+  try {
+    const w = require('web-push');
+    const pub = process.env.VAPID_PUBLIC_KEY || '';
+    const prv = process.env.VAPID_PRIVATE_KEY || '';
+    const sub = process.env.VAPID_SUBJECT || '';
+    if (pub && prv && sub) {
+      w.setVapidDetails(sub, pub, prv);
+      return w;
+    }
+  } catch (e) { console.error('push init failed:', e.message); }
+  return null;
+})();
 
 // ---------- GitHub Contents API ----------
 function ghHeaders() {
@@ -147,6 +165,85 @@ app.get('/rss.xml', async (req, res) => {
   }
 });
 
+// ---------- 浏览器推送订阅 ----------
+app.get('/vapid-public-key', (req, res) => {
+  if (!webpush) return res.status(503).json({ error: 'push_not_configured' });
+  res.json({ publicKey: process.env.VAPID_PUBLIC_KEY });
+});
+
+app.post('/api/subscribe', async (req, res) => {
+  if (!webpush) return res.status(503).json({ error: 'push_not_configured' });
+  const sub = req.body && req.body.subscription;
+  if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
+    return res.status(400).json({ error: 'bad_subscription' });
+  }
+  try {
+    await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(SUBS_PATH, []);
+      const list = Array.isArray(data) ? data : [];
+      if (!list.some((s) => s && s.endpoint === sub.endpoint)) {
+        list.push({ endpoint: sub.endpoint, keys: sub.keys, created: todayJST() });
+        await ghWriteJson(SUBS_PATH, list, sha, '新增推送订阅');
+      }
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'save_failed' });
+  }
+});
+
+app.post('/api/unsubscribe', async (req, res) => {
+  if (!webpush) return res.status(503).json({ error: 'push_not_configured' });
+  const endpoint = req.body && req.body.endpoint;
+  if (!endpoint) return res.status(400).json({ error: 'bad_endpoint' });
+  try {
+    await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(SUBS_PATH, []);
+      const list = (Array.isArray(data) ? data : []).filter((s) => s && s.endpoint !== endpoint);
+      await ghWriteJson(SUBS_PATH, list, sha, '取消推送订阅');
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'save_failed' });
+  }
+});
+
+// 发新心情时，给所有关注的人推一条提醒；失效的订阅（404/410）顺手清理掉
+async function sendPushToAll(entry) {
+  if (!webpush) return;
+  let list = [];
+  try {
+    const { data } = await ghReadJson(SUBS_PATH, []);
+    list = Array.isArray(data) ? data : [];
+  } catch (e) { console.error('read subs failed:', e.message); return; }
+  if (!list.length) return;
+  const payload = JSON.stringify({
+    title: 'YANG 更新了心情 💗',
+    body: (entry.mood ? entry.mood + ' ' : '') + (entry.text || ''),
+    url: '/',
+  });
+  const dead = [];
+  await Promise.all(list.map(async (s) => {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: 7 * 24 * 3600 });
+    } catch (e) {
+      if (e.statusCode === 404 || e.statusCode === 410) dead.push(s.endpoint);
+      else console.error('push send failed:', e.statusCode, e.message);
+    }
+  }));
+  if (dead.length) {
+    try {
+      await serializeWrite(async () => {
+        const { data, sha } = await ghReadJson(SUBS_PATH, []);
+        const kept = (Array.isArray(data) ? data : []).filter((s) => s && !dead.includes(s.endpoint));
+        await ghWriteJson(SUBS_PATH, kept, sha, '清理失效推送订阅');
+      });
+    } catch (e) { console.error('prune subs failed:', e.message); }
+  }
+}
+
 // ---------- 心情 ----------
 app.get('/api/entries', async (req, res) => {
   try {
@@ -192,6 +289,8 @@ app.post('/api/entries', async (req, res) => {
       cache.entries = { data: sortEntries(list), at: Date.now() };
       return item;
     });
+    // 发完心情就推提醒（不阻塞返回，失败也不影响发帖）
+    sendPushToAll(entry).catch(() => {});
     res.json({ entry });
   } catch (err) {
     console.error(err);
