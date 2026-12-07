@@ -110,6 +110,43 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
+// ---------- RSS 订阅 ----------
+const SITE_URL = 'https://mood-diary-app.onrender.com';
+function escXml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+app.get('/rss.xml', async (req, res) => {
+  try {
+    let list = [];
+    const cached = cacheGet('entries');
+    if (cached) list = cached;
+    else if (process.env.GITHUB_TOKEN) {
+      const { data } = await ghReadJson(ENTRIES_PATH, []);
+      list = sortEntries(Array.isArray(data) ? data : []);
+      cache.entries = { data: list, at: Date.now() };
+    }
+    const items = list.slice(0, 30).map((e) => {
+      const d = new Date(e.date + 'T03:00:00Z'); // 日期是日本当天，正午 JST = 03:00 UTC
+      const desc = [
+        e.mood ? '心情：' + e.mood : '',
+        e.weather ? '天气：' + e.weather : '',
+        e.sleep ? '睡眠：' + e.sleep : '',
+        e.text || '',
+        e.fun ? '好玩的事：' + e.fun : '',
+      ].filter(Boolean).join('\n');
+      return '<item><title>' + escXml(e.date + ' ' + (e.mood || '心情')) + '</title><link>' + SITE_URL + '/</link><guid isPermaLink="false">' + escXml(e.id || e.date) + '</guid><pubDate>' + d.toUTCString() + '</pubDate><description>' + escXml(desc) + '</description></item>';
+    }).join('\n');
+    const last = list[0];
+    const lastBuild = last ? new Date(last.date + 'T03:00:00Z').toUTCString() : new Date().toUTCString();
+    const rss = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>YANG 的心情日记</title><link>' + SITE_URL + '/</link><description>YANG 每天的心情分享</description><language>zh-CN</language><lastBuildDate>' + lastBuild + '</lastBuildDate>\n' + items + '\n</channel></rss>';
+    res.set('Content-Type', 'application/rss+xml; charset=utf-8');
+    res.send(rss);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('RSS 生成失败');
+  }
+});
+
 // ---------- 心情 ----------
 app.get('/api/entries', async (req, res) => {
   try {
