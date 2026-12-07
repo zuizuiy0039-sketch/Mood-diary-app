@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: mood-diary-app
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: EDIT_PASSWORD
+        sync: false
