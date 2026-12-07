@@ -350,6 +350,7 @@
       .song .yt iframe { width: 100%; height: 100%; border: 0; display: block; }
       .song .ext-link { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent-deep); font-weight: 700; padding: 6px 2px; min-height: 2rem; }
       .song .info { min-width: 0; }
+      .song.shuffle-pick { background: rgba(244, 143, 177, 0.12); border-radius: 12px; outline: 2px solid #f48fb1; }
       .audio-note { font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; }
 
       /* ---------- 心情分享（只读） ---------- */
@@ -1493,6 +1494,8 @@
 
         <div class="card">
           <h2>我的歌单</h2>
+          <button class="btn" id="shuffleSong">🔀 随机播放</button>
+          <p class="hint" id="shuffleNote">点一下，随机放一首歌</p>
           <div id="songList"></div>
         </div>
       </section>
@@ -2130,6 +2133,32 @@
         renderSongs();
       }
       $("addSong").addEventListener("click", addSong);
+      var lastShuffleIdx = -1;
+      $("shuffleSong").addEventListener("click", function () {
+        if (!songs.length) return;
+        var idx = Math.floor(Math.random() * songs.length);
+        if (songs.length > 1) {
+          while (idx === lastShuffleIdx) { idx = Math.floor(Math.random() * songs.length); }
+        }
+        lastShuffleIdx = idx;
+        var s = songs[idx];
+        var els = document.querySelectorAll("#songList .song");
+        var el = els[idx];
+        if (el) {
+          els.forEach(function (e) { e.classList.remove("shuffle-pick"); });
+          el.classList.add("shuffle-pick");
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          var yid = s.url ? youtubeId(s.url) : "";
+          var fr = el.querySelector("iframe");
+          if (fr && yid) {
+            fr.src = "https://www.youtube-nocookie.com/embed/" + yid + "?autoplay=1";
+          }
+          var au = el.querySelector("audio");
+          if (au) { au.play().catch(function () {}); }
+        }
+        var note = $("shuffleNote");
+        if (note) note.textContent = "随机播：" + s.name + (s.singer ? " - " + s.singer : "");
+      });
       $("songUrl").addEventListener("keydown", function (e) { if (e.key === "Enter") addSong(); });
       renderSongs();
 
