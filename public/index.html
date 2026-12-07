@@ -1544,14 +1544,18 @@
       // 公开版：所有记录只存在内存里，不写入任何存储，关掉页面即清空。
       var moodEntries = [];
       var babyEntries = [];
-      // 《勇气》《昨天》《Love Is A Long Road》《下雨天》《First Love》和《我不难过》是做进页面里的自带歌曲，谁打开页面都能直接播放。
+      // 《勇气》《昨天》《Love Is A Long Road》《下雨天》《First Love》《我不难过》《演员》《丑八怪》《刚刚好》和《你还要我怎样》是做进页面里的自带歌曲，谁打开页面都能直接播放。
       var songs = [
         { name: "勇气", singer: "梁静茹", url: "https://www.youtube.com/watch?v=nDchQNPuA0k", audio: "", builtin: true },
         { name: "昨天", singer: "梁静茹", url: "https://www.youtube.com/watch?v=LJe7s0z9Vj0", audio: "", builtin: true },
         { name: "Love Is A Long Road", singer: "Tom Petty", url: "https://www.youtube.com/watch?v=xAgUYyosqVM", audio: "", builtin: true },
         { name: "下雨天", singer: "南拳妈妈", url: "https://www.youtube.com/watch?v=uu0k4cQS7_8", audio: "", builtin: true },
         { name: "First Love", singer: "宇多田光", url: "https://www.youtube.com/watch?v=o1sUaVJUeB0", audio: "", builtin: true },
-        { name: "我不难过", singer: "李荣浩", url: "https://www.youtube.com/watch?v=Ss1rR8s6KeM", audio: "", builtin: true }
+        { name: "我不难过", singer: "李荣浩", url: "https://www.youtube.com/watch?v=Ss1rR8s6KeM", audio: "", builtin: true },
+        { name: "演员", singer: "薛之谦", url: "https://www.youtube.com/watch?v=XaN3kUz4KSw", audio: "", builtin: true },
+        { name: "丑八怪", singer: "薛之谦", url: "https://www.youtube.com/watch?v=mCdi-W2R_AY", audio: "", builtin: true },
+        { name: "刚刚好", singer: "薛之谦", url: "https://www.youtube.com/watch?v=rXRKupl-uLo", audio: "", builtin: true },
+        { name: "你还要我怎样", singer: "薛之谦", url: "https://www.youtube.com/watch?v=jwkd9wh59us", audio: "", builtin: true }
       ];
       var picked = { mood: "", weather: "", sleep: "" };
 
