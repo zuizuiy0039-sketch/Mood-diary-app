@@ -1075,7 +1075,7 @@
               </span>
             </div>
             <div class="wf-row" style="margin-top:8px;">
-              <input type="text" id="wfVideoUrl" maxlength="500" placeholder="视频链接：YouTube 或 .mp4 视频直链（可不填）" />
+              <input type="text" id="wfVideoUrl" maxlength="500" placeholder="视频链接：YouTube、哔哩哔哩或 .mp4 视频直链（可不填）" />
             </div>
             <div class="wf-row">
               <input type="text" id="wfFun" maxlength="200" placeholder="好玩的事（可不填）" />
@@ -1453,7 +1453,7 @@
               </span>
             </div>
             <div class="bf-row" style="margin-top:8px;">
-              <input type="text" id="bfVideoUrl" maxlength="500" placeholder="视频链接：YouTube 或 .mp4 视频直链（可不填）" />
+              <input type="text" id="bfVideoUrl" maxlength="500" placeholder="视频链接：YouTube、哔哩哔哩或 .mp4 视频直链（可不填）" />
               <input type="password" id="bfPassword" placeholder="发布密码" autocomplete="off" />
             </div>
             <button class="btn" id="bfSubmit" type="button">发布 🍼</button>
@@ -2458,6 +2458,15 @@
           if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url)) {
             return '<div class="share-video"><video controls playsinline preload="metadata" src="' + esc(url) + '"></video></div>';
           }
+          var bvid = (url.match(/bilibili\.com\/video\/(BV[0-9A-Za-z]+)/) || [])[1];
+          var aid = (url.match(/bilibili\.com\/video\/av(\d+)/) || [])[1];
+          var bEmbed = (url.match(/player\.bilibili\.com\/player\.html\?([^"'\s]+)/) || [])[1];
+          if (bvid || aid || bEmbed) {
+            var bsrc = bEmbed
+              ? 'https://player.bilibili.com/player.html?' + bEmbed
+              : 'https://player.bilibili.com/player.html?' + (bvid ? 'bvid=' + bvid : 'aid=' + aid) + '&page=1&high_quality=1';
+            return '<div class="share-video"><div class="yt"><iframe src="' + esc(bsrc) + '" title="哔哩哔哩播放器" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+          }
           return '<div class="share-video"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
         }
         function renderEntry(e) {
@@ -2631,6 +2640,15 @@
           }
           if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url)) {
             return '<div class="share-video"><video controls playsinline preload="metadata" src="' + esc(url) + '"></video></div>';
+          }
+          var bvid = (url.match(/bilibili\.com\/video\/(BV[0-9A-Za-z]+)/) || [])[1];
+          var aid = (url.match(/bilibili\.com\/video\/av(\d+)/) || [])[1];
+          var bEmbed = (url.match(/player\.bilibili\.com\/player\.html\?([^"'\s]+)/) || [])[1];
+          if (bvid || aid || bEmbed) {
+            var bsrc = bEmbed
+              ? 'https://player.bilibili.com/player.html?' + bEmbed
+              : 'https://player.bilibili.com/player.html?' + (bvid ? 'bvid=' + bvid : 'aid=' + aid) + '&page=1&high_quality=1';
+            return '<div class="share-video"><div class="yt"><iframe src="' + esc(bsrc) + '" title="哔哩哔哩播放器" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
           }
           return '<div class="share-video"><a class="ext-link" href="' + esc(url) + '" target="_blank" rel="noopener">打开链接看视频 ↗</a></div>';
         }
