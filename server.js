@@ -164,7 +164,7 @@ app.get('/rss.xml', async (req, res) => {
     }).join('\n');
     const last = list[0];
     const lastBuild = last ? new Date(last.date + 'T03:00:00Z').toUTCString() : new Date().toUTCString();
-    const rss = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>YANG 的心情日记</title><link>' + SITE_URL + '/</link><description>YANG 每天的心情分享</description><language>zh-CN</language><lastBuildDate>' + lastBuild + '</lastBuildDate>\n' + items + '\n</channel></rss>';
+    const rss = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>暖暖的心情小窝</title><link>' + SITE_URL + '/</link><description>暖暖的心情小窝 · 每天的心情分享</description><language>zh-CN</language><lastBuildDate>' + lastBuild + '</lastBuildDate>\n' + items + '\n</channel></rss>';
     res.set('Content-Type', 'application/rss+xml; charset=utf-8');
     res.send(rss);
   } catch (err) {
