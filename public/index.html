@@ -2230,7 +2230,7 @@
         var yid = s.url ? youtubeId(s.url) : "";
         if (yid) {
           return '<div class="yt"><iframe id="ytSong' + i + '" src="https://www.youtube-nocookie.com/embed/' + yid + '?enablejsapi=1' +
-            '" title="YouTube 播放器" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+            '" title="YouTube 播放器"' + (i === 0 ? '' : ' loading="lazy"') + ' allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
         }
         if (s.audio) {
           return '<audio controls preload="metadata" src="' + s.audio + '"></audio>';
@@ -2258,6 +2258,8 @@
             renderSongs();
           });
         });
+        // 歌单变了，播放器挂的 iframe 也换了，重建主播放器。
+        if (typeof buildMainPlayer === "function") buildMainPlayer();
       }
       function addSong() {
         var name = $("songName").value.trim();
@@ -2281,32 +2283,69 @@
       // API 只用来跟进高亮到当前那首，绑不上也不影响播放。
       var continuousOn = false;
       var continuousIdx = -1;
-      var continuousPlayer = null;
       var continuousFrame = null;
       var continuousFrameSrc = "";
-      function ensureYtApi(cb) {
-        if (window.YT && YT.Player) { cb(true); return; }
-        if (!window.__ytApiLoading) {
-          window.__ytApiLoading = true;
-          var tag = document.createElement("script");
-          tag.src = "https://www.youtube.com/iframe_api";
-          document.head.appendChild(tag);
+      var continuousViaApi = false;
+      // ---------- YouTube 主播放器：页面一加载就引入 API、提前建好，点一下就能在手势里直接播 ----------
+      // iPhone 上只有在手势里同步调 play 才稳；换地址 autoplay 要等 iframe 重新加载，手势早过期了，所以之前在手机上放不了。
+      var ytMainPlayer = null;
+      var ytMainFrame = null;
+      var ytMainReady = false;
+      function ytIdxForId(yid) {
+        for (var j = 0; j < songs.length; j++) {
+          if (songs[j].url && youtubeId(songs[j].url) === yid) return j;
         }
-        var tries = 0;
-        var timer = setInterval(function () {
-          tries++;
-          if (window.YT && YT.Player) { clearInterval(timer); cb(true); }
-          else if (tries > 50) { clearInterval(timer); cb(false); }
-        }, 200);
+        return -1;
       }
+      function ytOnStateChange(ev) {
+        if (!continuousOn || ev.data !== YT.PlayerState.PLAYING) return;
+        try {
+          var url = ev.target.getVideoUrl() || "";
+          var m = url.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
+          if (!m) return;
+          var j = ytIdxForId(m[1]);
+          if (j < 0) return;
+          continuousIdx = j;
+          var els2 = document.querySelectorAll("#songList .song");
+          els2.forEach(function (e) { e.classList.remove("shuffle-pick"); });
+          var el2 = els2[j];
+          if (el2) el2.classList.add("shuffle-pick");
+          var note2 = $("shuffleNote");
+          if (note2) note2.textContent = "正在连续播放：" + songs[j].name + (songs[j].singer ? " - " + songs[j].singer : "");
+        } catch (e) {}
+      }
+      function buildMainPlayer() {
+        if (!window.YT || !YT.Player) return;
+        var fr = document.querySelector('#songList iframe[id^="ytSong"]');
+        if (!fr) return;
+        if (ytMainPlayer) { try { ytMainPlayer.destroy(); } catch (e) {} }
+        ytMainPlayer = null;
+        ytMainReady = false;
+        ytMainFrame = fr;
+        try {
+          ytMainPlayer = new YT.Player(fr, { events: {
+            onReady: function () { ytMainReady = true; try { ytMainPlayer.setLoop(true); } catch (e) {} },
+            onStateChange: ytOnStateChange
+          }});
+        } catch (e) { ytMainPlayer = null; ytMainFrame = null; }
+      }
+      (function initYtApi() {
+        if (window.YT && YT.Player) { buildMainPlayer(); return; }
+        window.onYouTubeIframeAPIReady = function () { buildMainPlayer(); };
+        var tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+      })();
       function stopContinuousPlayback() {
         continuousOn = false;
-        try { if (continuousPlayer && continuousPlayer.pauseVideo) continuousPlayer.pauseVideo(); } catch (e) {}
-        if (continuousFrame && continuousFrameSrc) {
+        if (continuousViaApi && ytMainPlayer && ytMainReady) {
+          try { ytMainPlayer.pauseVideo(); } catch (e) {}
+        } else if (continuousFrame && continuousFrameSrc) {
           try { continuousFrame.src = continuousFrameSrc; } catch (e) {}
         }
         continuousFrame = null;
         continuousFrameSrc = "";
+        continuousViaApi = false;
         var cb = $("continuousSong");
         if (cb) cb.textContent = "▶️ 连续播放";
       }
@@ -2346,44 +2385,35 @@
         }
         var note = $("shuffleNote");
         if (note) note.textContent = "正在连续播放：" + s.name + (s.singer ? " - " + s.singer : "");
+        var allIds = order.map(function (o) { return o.yid; });
+        // 首选：主播放器已就绪 → 在手势里直接叫它播列表（iPhone 上只有这样才稳）。
+        if (ytMainPlayer && ytMainReady) {
+          try {
+            ytMainPlayer.setLoop(true);
+            ytMainPlayer.loadPlaylist({ playlist: allIds, index: 0 });
+            continuousViaApi = true;
+            return;
+          } catch (e) {}
+        }
+        // 兜底：换地址 autoplay（电脑浏览器上能用）。
+        continuousViaApi = false;
         var fr = document.getElementById("ytSong" + continuousIdx);
         if (!fr) return;
         var first = order[0].yid;
         // 播放列表里必须把第一首也放进去：实测发现只写后面的歌时，播放器会直接从列表第一首开始、跳过地址里那首；
         // 而且 loop=1 要求地址里的视频必须在列表里，否则配置会出错。
-        var all = order.map(function (o) { return o.yid; }).join(",");
+        var all = allIds.join(",");
         var src = "https://www.youtube-nocookie.com/embed/" + first + "?autoplay=1&enablejsapi=1&loop=1&playlist=" + all;
         continuousFrame = fr;
         continuousFrameSrc = fr.src;
         fr.src = src;
-        ensureYtApi(function (ok) {
-          if (!ok || !continuousOn) return;
-          try {
-            continuousPlayer = new YT.Player(fr, { events: {
-              onStateChange: function (ev) {
-                if (!continuousOn || ev.data !== YT.PlayerState.PLAYING) return;
-                try {
-                  var url = ev.target.getVideoUrl() || "";
-                  var m = url.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
-                  if (!m) return;
-                  var curId = m[1];
-                  for (var j = 0; j < songs.length; j++) {
-                    if (songs[j].url && youtubeId(songs[j].url) === curId) {
-                      continuousIdx = j;
-                      var els2 = document.querySelectorAll("#songList .song");
-                      els2.forEach(function (e) { e.classList.remove("shuffle-pick"); });
-                      var el2 = els2[j];
-                      if (el2) el2.classList.add("shuffle-pick");
-                      var note2 = $("shuffleNote");
-                      if (note2) note2.textContent = "正在连续播放：" + songs[j].name + (songs[j].singer ? " - " + songs[j].singer : "");
-                      break;
-                    }
-                  }
-                } catch (e) {}
-              }
-            }});
-          } catch (e) {}
-        });
+        // 如果换的是主播放器的那个 iframe，它就被重载了，主播放器随之失效，稍后重建一个。
+        if (ytMainPlayer && fr === ytMainFrame) {
+          ytMainPlayer = null;
+          ytMainReady = false;
+          ytMainFrame = null;
+          setTimeout(buildMainPlayer, 3000);
+        }
       }
       $("continuousSong").addEventListener("click", function () {
         var btn = $("continuousSong");
