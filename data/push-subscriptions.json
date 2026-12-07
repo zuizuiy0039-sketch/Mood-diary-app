@@ -1,0 +1,10 @@
+[
+  {
+    "endpoint": "https://web.push.apple.com/QBBmkFSFDxwp8ZGIofcMEvAGCmKBjLxh7LzQVy7MrBgwY2XQjoPxCO8LoAxyYlooXjW1RZiLA9uqOnd-0QkMsaxR7ZBtMtVfyubcu-eX-hjhEyLy4tD8qz5yQfMqYryOjO2V3dbHi90yQd0VxPNtFIpjOmJxJNCeKIR7UdUoJMs",
+    "keys": {
+      "p256dh": "BM9igXBzO0XaIKoXA6GimcGmDZ31DdvzZnCoD0IoDUhp5cqWgFBE8Ou_2LsJSOwD0BNPh9xfo5CttS3kHXJ1-n4",
+      "auth": "KHDWBeVJPSuX5yyyDkoZbw"
+    },
+    "created": "2026-12-07"
+  }
+]
