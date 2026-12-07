@@ -708,12 +708,35 @@
           .rss-box { background: linear-gradient(135deg, var(--accent-soft), var(--card-soft)); border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px; margin: 12px 0 4px; text-align: center; }
           .rss-box .rss-title { font-weight: 800; font-size: 16.5px; }
           .rss-box .rss-desc { font-size: 13.5px; color: var(--ink-soft); margin: 6px 0 12px; line-height: 1.6; }
-          .rss-box .rss-btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 10px 24px; border-radius: 999px; text-decoration: none; box-shadow: 0 4px 12px rgba(232,131,122,.35); }
+          .rss-box .rss-btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 10px 24px; border-radius: 999px; text-decoration: none; box-shadow: 0 4px 12px rgba(232,131,122,.35); border: 0; font: inherit; cursor: pointer; margin: 2px 3px; }
+          .rss-box .rss-btn2 { background: var(--card); color: var(--accent-deep); border: 1px solid var(--line); box-shadow: none; }
+          .rss-box .rss-tip { font-size: 12.5px; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.6; }
           .rss-box .rss-btn:active { transform: scale(.97); }
         </style>
         <div class="rss-title">📡 订阅我的心情日记</div>
-        <p class="rss-desc">想第一时间看到新心情？点下面的按钮订阅，我发了新的，你的阅读器里就会出现。</p>
-        <a class="rss-btn" href="/rss.xml">💗 点我订阅</a>
+        <p class="rss-desc">想第一时间看到新心情？点下面关注，我发了新的，你的阅读器里就会出现。</p>
+        <a class="rss-btn" href="https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2Fmood-diary-app.onrender.com%2Frss.xml" target="_blank" rel="noopener">💗 用 Feedly 关注</a>
+        <button class="rss-btn rss-btn2" id="copyRss" type="button">📋 复制订阅链接</button>
+        <p class="rss-tip">在微信里直接点开会提示下载，复制链接后粘贴到阅读器里就行。</p>
+        <script>
+          (function () {
+            var b = document.getElementById('copyRss');
+            if (!b) return;
+            b.addEventListener('click', function () {
+              var url = 'https://mood-diary-app.onrender.com/rss.xml';
+              function done() { b.textContent = '✅ 已复制，去阅读器里粘贴吧'; }
+              function fallback() {
+                var t = document.createElement('textarea');
+                t.value = url; document.body.appendChild(t); t.select();
+                try { document.execCommand('copy'); done(); } catch (e) { b.textContent = '复制失败，长按链接复制'; }
+                document.body.removeChild(t);
+              }
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done, fallback);
+              } else { fallback(); }
+            });
+          })();
+        </script>
       </div>
 
       <div class="countdown" aria-label="预产期倒计时">
