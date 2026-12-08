@@ -36,7 +36,7 @@ const webpush = (() => {
     const w = require('web-push');
     const pub = (process.env.VAPID_PUBLIC_KEY || '').trim();
     const prv = (process.env.VAPID_PRIVATE_KEY || '').trim();
-    let sub = (process.env.VAPID_SUBJECT || '').replace(/\s+/g, '');
+    let sub = (process.env.VAPID_SUBJECT || '').replace(/[\s<>]+/g, '');
     // subject 必须是 mailto:邮箱 或 https:// 开头；粘贴时漏了冒号之类的，自动补好
     if (sub && !/^mailto:/i.test(sub) && !/^https:\/\//i.test(sub)) {
       sub = 'mailto:' + sub.replace(/^mailto:?/i, '');
