@@ -3607,10 +3607,9 @@
         function initMap() {
           if (map) { setTimeout(function () { map.invalidateSize(); }, 60); return; }
           map = L.map("foodMap", { scrollWheelZoom: false }).setView([35.7073, 139.7745], 15);
-          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
-            subdomains: "abcd",
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           }).addTo(map);
           setTimeout(function () { map.invalidateSize(); }, 200);
           setTimeout(function () { map.invalidateSize(); }, 800);
