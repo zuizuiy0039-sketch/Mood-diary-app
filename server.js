@@ -320,14 +320,32 @@ async function sendPushToAll(entry, label) {
     url: '/',
   });
   const dead = [];
+  const results = [];
   await Promise.all(list.map(async (s) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: 7 * 24 * 3600 });
+      results.push({ ok: true });
     } catch (e) {
+      results.push({ ok: false, statusCode: e.statusCode || null, message: String(e.message || '').slice(0, 200) });
       if (e.statusCode === 404 || e.statusCode === 410) dead.push(s.endpoint);
       else console.error('push send failed:', e.statusCode, e.message);
     }
   }));
+  // 把最近一次推送结果记下来，方便排查提醒有没有真正发出去
+  try {
+    const okCount = results.filter((r) => r.ok).length;
+    console.log('push result:', okCount + '/' + results.length, 'ok');
+    await serializeWrite(async () => {
+      const { sha } = await ghReadJson('data/push-debug.json', null);
+      await ghWriteJson('data/push-debug.json', {
+        at: new Date().toISOString(),
+        label: label || '心情',
+        attempted: results.length,
+        ok: okCount,
+        failures: results.filter((r) => !r.ok),
+      }, sha, '记录推送结果');
+    });
+  } catch (e) { console.error('push debug write failed:', e.message); }
   if (dead.length) {
     try {
       await serializeWrite(async () => {
