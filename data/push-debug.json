@@ -1,87 +1,23 @@
 {
-  "at": "2026-12-08T12:04:12.803Z",
+  "at": "2026-12-08T12:10:08.778Z",
   "label": "美食地图",
-  "attempted": 11,
+  "attempted": 3,
   "ok": 3,
   "pubPrefix": "BLfwsKMLgB91",
   "results": [
-    {
-      "ok": false,
-      "tag": "d7365ac109d1",
-      "created": "2026-12-07",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
-    },
-    {
-      "ok": false,
-      "tag": "46d1a9094a6b",
-      "created": "2026-12-07",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
-    },
-    {
-      "ok": false,
-      "tag": "1914b14b1c5b",
-      "created": "2026-12-07",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
-    },
-    {
-      "ok": false,
-      "tag": "1509702f759c",
-      "created": "2026-12-08",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
-    },
-    {
-      "ok": false,
-      "tag": "f39382eb34d0",
-      "created": "2026-12-08",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
-    },
-    {
-      "ok": false,
-      "tag": "045a04edfc2d",
-      "created": "2026-12-08",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
-    },
-    {
-      "ok": true,
-      "tag": "a96fb7423bd6",
-      "created": "2026-12-08"
-    },
-    {
-      "ok": false,
-      "tag": "e64414de0af0",
-      "created": "2026-12-08",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
-    },
     {
       "ok": true,
       "tag": "430407c7b991",
       "created": "2026-12-08"
     },
     {
-      "ok": false,
-      "tag": "9fc77fbaddda",
-      "created": "2026-12-07",
-      "statusCode": 400,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
+      "ok": true,
+      "tag": "0c1b4e047886",
+      "created": "2026-12-08"
     },
     {
       "ok": true,
-      "tag": "0c1b4e047886",
+      "tag": "a96fb7423bd6",
       "created": "2026-12-08"
     }
   ]
