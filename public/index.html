@@ -687,6 +687,16 @@
       @keyframes catBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
       .cat-tail { transform-box: fill-box; transform-origin: bottom left; animation: tailWag 2.6s ease-in-out infinite; }
       @keyframes tailWag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+      /* 金毛狗狗动起来：轻轻蹦、耳朵晃、舌头喘气 */
+      .cat-btn svg { animation: dogBob 2.2s ease-in-out infinite; }
+      @keyframes dogBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-4px) rotate(-1.2deg); } 60% { transform: translateY(0) rotate(1.2deg); } }
+      .dog-ear { transform-box: fill-box; transform-origin: top center; }
+      .dog-ear-l { animation: earFlopL 2.2s ease-in-out infinite; }
+      .dog-ear-r { animation: earFlopR 2.2s ease-in-out infinite; }
+      @keyframes earFlopL { 0%, 100% { transform: rotate(14deg); } 30% { transform: rotate(22deg); } 60% { transform: rotate(9deg); } }
+      @keyframes earFlopR { 0%, 100% { transform: rotate(-14deg); } 30% { transform: rotate(-22deg); } 60% { transform: rotate(-9deg); } }
+      .dog-tongue { transform-box: fill-box; transform-origin: top center; animation: tonguePant 0.9s ease-in-out infinite; }
+      @keyframes tonguePant { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.22); } }
       .cat-bubble {
         position: absolute; left: 4px; bottom: calc(100% + 6px); width: 196px;
         background: var(--card); color: var(--ink);
@@ -702,7 +712,7 @@
         transform: rotate(45deg);
       }
       @media (prefers-reduced-motion: reduce) {
-        .sky-star, .cat-eye, .cat-tail { animation: none; }
+        .sky-star, .cat-eye, .cat-tail, .cat-btn svg, .dog-ear-l, .dog-ear-r, .dog-tongue { animation: none; }
       }
 
       /* ---------- 生动小动效 ---------- */
@@ -1843,8 +1853,8 @@
       <button type="button" class="cat-btn" id="catBtn" aria-label="角落里的金毛狗狗，点一下和它说话">
         <svg viewBox="0 0 100 92" aria-hidden="true">
           <path class="cat-tail" d="M78 78 Q97 74 94 52" stroke="#d99a4e" stroke-width="9" fill="none" stroke-linecap="round" />
-          <ellipse cx="20" cy="48" rx="11" ry="24" fill="#d99a4e" transform="rotate(14 20 48)" />
-          <ellipse cx="80" cy="48" rx="11" ry="24" fill="#d99a4e" transform="rotate(-14 80 48)" />
+          <ellipse class="dog-ear dog-ear-l" cx="20" cy="48" rx="11" ry="24" fill="#d99a4e" />
+          <ellipse class="dog-ear dog-ear-r" cx="80" cy="48" rx="11" ry="24" fill="#d99a4e" />
           <ellipse cx="50" cy="52" rx="34" ry="31" fill="#f0bd7a" />
           <ellipse cx="50" cy="34" rx="16" ry="9" fill="#f7d29a" />
           <ellipse class="cat-eye" cx="38" cy="50" rx="3.6" ry="5" fill="#4a3436" />
@@ -1856,8 +1866,8 @@
           <ellipse cx="50" cy="67" rx="17" ry="12.5" fill="#fbe3c2" />
           <ellipse cx="50" cy="61" rx="6.4" ry="4.6" fill="#4a3436" />
           <path d="M50 65.5 Q50 70 44 70.5 M50 65.5 Q50 70 56 70.5" stroke="#4a3436" stroke-width="1.8" fill="none" stroke-linecap="round" />
-          <path d="M44 72 Q50 76 56 72 L54.5 81 Q50 84 45.5 81 Z" fill="#f28ba8" />
-          <line x1="50" y1="74" x2="50" y2="81" stroke="#e2708a" stroke-width="1.6" stroke-linecap="round" />
+          <g class="dog-tongue"><path d="M44 72 Q50 76 56 72 L54.5 81 Q50 84 45.5 81 Z" fill="#f28ba8" />
+          <line x1="50" y1="74" x2="50" y2="81" stroke="#e2708a" stroke-width="1.6" stroke-linecap="round" /></g>
         </svg>
       </button>
     </div>
