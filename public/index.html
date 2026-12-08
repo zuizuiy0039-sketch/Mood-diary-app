@@ -583,6 +583,19 @@
       }
       body.xmas-on .xmas-greet { display: inline-flex; }
 
+      /* ---------- 圣诞树（圣诞季才显示，挂着闪闪的小灯） ---------- */
+      .xmas-tree { display: none; margin: 10px auto 0; width: 104px; }
+      body.xmas-on .xmas-tree { display: block; }
+      .xmas-tree .orn { animation: ornTwinkle 1.5s ease-in-out infinite alternate; }
+      .xmas-tree .orn:nth-of-type(2n) { animation-delay: .5s; }
+      .xmas-tree .orn:nth-of-type(3n) { animation-delay: 1s; }
+      .xmas-tree .star { animation: starGlow 1.8s ease-in-out infinite alternate; transform-origin: 60px 14px; }
+      @keyframes ornTwinkle { from { opacity: .35; } to { opacity: 1; } }
+      @keyframes starGlow { from { opacity: .75; transform: scale(1); } to { opacity: 1; transform: scale(1.18); } }
+      @media (prefers-reduced-motion: reduce) {
+        .xmas-tree .orn, .xmas-tree .star { animation: none; }
+      }
+
       /* ---------- 节日特别版横幅（新年/情人节/樱花/七夕/夏日祭/万圣节，由脚本按日期显示） ---------- */
       .fest-greet {
         display: none; align-items: center; gap: 6px;
@@ -737,6 +750,25 @@
         <div class="masthead-title">暖暖的心情小窝 💗</div>
         <div class="masthead-sub">每天一点小确幸</div>
         <div class="masthead-hearts">♡ · ♡ · ♡</div>
+        <svg class="xmas-tree" viewBox="0 0 120 142" aria-hidden="true">
+          <polygon class="star" points="60,2 63.5,10.5 72.5,11 65.5,16.5 68,25 60,20 52,25 54.5,16.5 47.5,11 56.5,10.5" fill="#f6c453" />
+          <polygon points="60,20 38,54 82,54" fill="#3d9970" />
+          <polygon points="60,44 29,86 91,86" fill="#2f855a" />
+          <polygon points="60,72 19,120 101,120" fill="#276749" />
+          <rect x="52" y="120" width="16" height="14" rx="2" fill="#8b5e3c" />
+          <polyline points="42,50 60,58 78,50" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 6" />
+          <polyline points="34,80 60,90 86,80" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 6" />
+          <polyline points="26,112 60,124 94,112" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 6" />
+          <circle class="orn" cx="60" cy="40" r="4" fill="#e8837a" />
+          <circle class="orn" cx="48" cy="66" r="4" fill="#f6c453" />
+          <circle class="orn" cx="72" cy="66" r="4" fill="#7aa8c9" />
+          <circle class="orn" cx="60" cy="80" r="4" fill="#f783ac" />
+          <circle class="orn" cx="40" cy="100" r="4.4" fill="#7aa8c9" />
+          <circle class="orn" cx="60" cy="104" r="4.4" fill="#e8837a" />
+          <circle class="orn" cx="80" cy="100" r="4.4" fill="#f6c453" />
+          <circle class="orn" cx="50" cy="114" r="3.6" fill="#f783ac" />
+          <circle class="orn" cx="71" cy="114" r="3.6" fill="#95d5b2" />
+        </svg>
       </div>
 
       <div class="xmas-lights" aria-hidden="true">
