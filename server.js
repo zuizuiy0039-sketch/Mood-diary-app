@@ -34,9 +34,10 @@ const SUBS_PATH = 'data/push-subscriptions.json';
 const webpush = (() => {
   try {
     const w = require('web-push');
-    const pub = (process.env.VAPID_PUBLIC_KEY || '').trim();
-    const prv = (process.env.VAPID_PRIVATE_KEY || '').trim();
-    let sub = (process.env.VAPID_SUBJECT || '').replace(/[\s<>]+/g, '');
+    // 粘贴密钥时容易带上引号、逗号、空格，自动清掉，只留密钥本身
+    const pub = (process.env.VAPID_PUBLIC_KEY || '').replace(/[\s"',]+/g, '');
+    const prv = (process.env.VAPID_PRIVATE_KEY || '').replace(/[\s"',]+/g, '');
+    let sub = (process.env.VAPID_SUBJECT || '').replace(/[\s<>"',]+/g, '');
     // subject 必须是 mailto:邮箱 或 https:// 开头；粘贴时漏了冒号之类的，自动补好
     if (sub && !/^mailto:/i.test(sub) && !/^https:\/\//i.test(sub)) {
       sub = 'mailto:' + sub.replace(/^mailto:?/i, '');
@@ -267,7 +268,7 @@ app.get('/rss.xml', async (req, res) => {
 // ---------- 浏览器推送订阅 ----------
 app.get('/vapid-public-key', (req, res) => {
   if (!webpush) return res.status(503).json({ error: 'push_not_configured' });
-  res.json({ publicKey: process.env.VAPID_PUBLIC_KEY });
+  res.json({ publicKey: (process.env.VAPID_PUBLIC_KEY || '').replace(/[\s"',]+/g, '') });
 });
 
 app.post('/api/subscribe', async (req, res) => {
