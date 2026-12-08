@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-08T04:33:43.578Z",
+  "at": "2026-12-08T04:36:47.190Z",
   "label": "心情",
   "attempted": 10,
   "ok": 0,
@@ -7,52 +7,62 @@
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     },
     {
       "ok": false,
       "statusCode": 403,
-      "message": "Received unexpected response code"
+      "message": "Received unexpected response code",
+      "body": "{\"reason\":\"BadJwtToken\"}"
     }
   ]
 }
