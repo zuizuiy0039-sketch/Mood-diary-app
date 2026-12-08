@@ -64,14 +64,6 @@
     "created": "2026-12-08"
   },
   {
-    "endpoint": "https://web.push.apple.com/QL2tKp8WIKLnwUpZWW89z0uR_vzI_kXVqiTjYbmQs_TozT5vagndPg09MnsvgNZKdKX4UMdtvdhGRCnVl9YVNpgvo3LFMSawVicIDzzZZ5CQHfPAljtvlqOZIl4LeQh85bhsgQLE8DfqSg23jyEWm1E1as9FSC56TMVn3ll0WRo",
-    "keys": {
-      "p256dh": "BJ76BHtBRUIWfcebmcclWsAgkIHfyiE2rUM2GETDbyjy4M8O9UWH5Itxae0_lyZBFZAZd7sltihbIglPIig2b9o",
-      "auth": "JZCEQb5PTXqxCj66qpAcxQ"
-    },
-    "created": "2026-12-08"
-  },
-  {
     "endpoint": "https://web.push.apple.com/QO6Lzb5rR_p0KOvgHCvcb50Igrmv3mwtanbYcJJVjdUx2lxjCe6XIP1s_G7-hNPn78KA3YHUbHFfOtDut7JqPVuYLNeeXzYnC5N8UR0Fd5qH4_Zxpjqfoy0PmJ2McMAsqkqtx5yL2lNYyEcjk3c34YiTpI74cOESMKRaUi5m3tQ",
     "keys": {
       "p256dh": "BMgtnQ94J_P5BdeXnutZWCYOyonEmoAsAGvdxmTNZrc-eRV0KfHIR49atEUIOWFIb0wRtwSmTJOO9M2jai0_WDA",
