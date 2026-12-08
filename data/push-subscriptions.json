@@ -70,5 +70,13 @@
       "auth": "JZCEQb5PTXqxCj66qpAcxQ"
     },
     "created": "2026-12-08"
+  },
+  {
+    "endpoint": "https://web.push.apple.com/QBpm9O_TtpyhTCy-ZvBxLm2sd5oGapcwPG23ovNldEVv9SgpKE57QG7JgfBdXgiENvRCYFKIK5tO8gjoatop-xrbD0CwrscOVmQgMg82Nzp8IikXp6LnOB4S8kO2SHIsF5lfS4Hmgd6Oc7h-zwTZJM2ahU8l6PauZZ3sR9HV9PA",
+    "keys": {
+      "p256dh": "BP4onvCeo4hO_Dww1O8u8y0qB0azicLlaMANlZNRRN5XMys0QRcYcKmsr_GnBsDxTbaNDY3qX4ALADwI4ZkgZ9Q",
+      "auth": "ugkQq2GtrBsYgBHGPdx8Dg"
+    },
+    "created": "2026-12-08"
   }
 ]
