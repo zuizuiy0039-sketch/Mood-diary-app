@@ -1,80 +1,99 @@
 {
-  "at": "2026-12-08T05:13:13.418Z",
+  "at": "2026-12-08T05:18:25.170Z",
   "label": "心情",
   "attempted": 12,
-  "ok": 0,
-  "failures": [
+  "ok": 2,
+  "pubPrefix": "BLfwsKMLgB91",
+  "results": [
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "d7365ac109d1",
+      "created": "2026-12-07",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "d4b9f20f2c88",
+      "created": "2026-12-07",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "3a440975a4ac",
+      "created": "2026-12-07",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "f39382eb34d0",
+      "created": "2026-12-08",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "46d1a9094a6b",
+      "created": "2026-12-07",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "045a04edfc2d",
+      "created": "2026-12-08",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "1914b14b1c5b",
+      "created": "2026-12-07",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
+    },
+    {
+      "ok": true,
+      "tag": "430407c7b991",
+      "created": "2026-12-08"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "1509702f759c",
+      "created": "2026-12-08",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "9fc77fbaddda",
+      "created": "2026-12-07",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
       "ok": false,
-      "statusCode": 403,
+      "tag": "e64414de0af0",
+      "created": "2026-12-08",
+      "statusCode": 400,
       "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "body": "{\"reason\":\"VapidPkHashMismatch\"}"
     },
     {
-      "ok": false,
-      "statusCode": 403,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
-    },
-    {
-      "ok": false,
-      "statusCode": 403,
-      "message": "Received unexpected response code",
-      "body": "{\"reason\":\"BadJwtToken\"}"
+      "ok": true,
+      "tag": "a96fb7423bd6",
+      "created": "2026-12-08"
     }
   ]
 }
