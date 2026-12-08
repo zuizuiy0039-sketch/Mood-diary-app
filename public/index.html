@@ -1874,84 +1874,97 @@
     <div class="corner-cat">
       <div class="cat-bubble" id="catBubble" role="status"></div>
       <button type="button" class="cat-btn" id="catBtn" aria-label="角落里的金毛狗狗，点一下和它说话">
-        <svg viewBox="0 0 124 96" aria-hidden="true">
+        <svg viewBox="0 0 132 98" aria-hidden="true">
           <defs>
-            <radialGradient id="dogBody" cx="0.38" cy="0.3" r="0.95">
-              <stop offset="0" stop-color="#fbe0ae" />
-              <stop offset="0.55" stop-color="#f0bd7a" />
-              <stop offset="1" stop-color="#dd9c4c" />
+            <radialGradient id="dogBody" cx="0.38" cy="0.26" r="1">
+              <stop offset="0" stop-color="#f6d49a" />
+              <stop offset="0.5" stop-color="#e8b26a" />
+              <stop offset="1" stop-color="#cf8c3e" />
             </radialGradient>
-            <radialGradient id="dogHead" cx="0.36" cy="0.28" r="0.95">
-              <stop offset="0" stop-color="#fde6bb" />
-              <stop offset="0.55" stop-color="#f3c384" />
-              <stop offset="1" stop-color="#e0a254" />
+            <radialGradient id="dogHead" cx="0.36" cy="0.26" r="1">
+              <stop offset="0" stop-color="#f8dcab" />
+              <stop offset="0.55" stop-color="#ecb971" />
+              <stop offset="1" stop-color="#d19445" />
             </radialGradient>
-            <linearGradient id="dogEar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#e3a75c" />
-              <stop offset="1" stop-color="#c47f35" />
+            <linearGradient id="dogEar" x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0" stop-color="#d99a4e" />
+              <stop offset="1" stop-color="#b5762f" />
             </linearGradient>
             <linearGradient id="dogLeg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#f3c384" />
-              <stop offset="1" stop-color="#dd9c4c" />
+              <stop offset="0" stop-color="#ecb971" />
+              <stop offset="1" stop-color="#d19445" />
             </linearGradient>
             <linearGradient id="dogLegFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#dda355" />
-              <stop offset="1" stop-color="#c07f36" />
+              <stop offset="0" stop-color="#cf8c3e" />
+              <stop offset="1" stop-color="#a96f2a" />
             </linearGradient>
-            <radialGradient id="dogMuzzle" cx="0.4" cy="0.3" r="0.95">
-              <stop offset="0" stop-color="#fff3dd" />
-              <stop offset="1" stop-color="#f3d3a4" />
+            <radialGradient id="dogMuzzle" cx="0.4" cy="0.3" r="1">
+              <stop offset="0" stop-color="#fbe9cb" />
+              <stop offset="1" stop-color="#eac084" />
             </radialGradient>
+            <linearGradient id="dogTail" x1="1" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#d99a4e" />
+              <stop offset="1" stop-color="#f2cd8f" />
+            </linearGradient>
           </defs>
           <!-- 地面影子 -->
-          <ellipse class="dog-shadow" cx="60" cy="90" rx="42" ry="5" fill="rgba(90,50,30,.22)" />
-          <!-- 毛茸茸的尾巴 -->
-          <path class="cat-tail" d="M30 44 Q4 38 6 12 Q14 20 20 30 Q26 40 34 40 Z" fill="url(#dogEar)" />
-          <!-- 远侧的腿（深一点） -->
+          <ellipse class="dog-shadow" cx="64" cy="92" rx="46" ry="5" fill="rgba(90,50,30,.22)" />
+          <!-- 蓬松的大尾巴 -->
+          <path class="cat-tail" d="M32 46 Q6 44 2 18 Q4 10 10 14 Q16 26 24 34 Q30 40 36 40 Q38 44 32 46 Z" fill="url(#dogTail)" />
+          <path d="M30 42 Q14 38 8 22 M32 38 Q20 32 14 20" stroke="#c98d54" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round" />
+          <!-- 远侧的腿 -->
           <g class="dog-leg leg-b">
-            <rect x="32" y="54" width="10" height="29" rx="5" fill="url(#dogLegFar)" />
-            <ellipse cx="39" cy="84" rx="7" ry="4" fill="url(#dogLegFar)" />
+            <path d="M34 52 L44 52 L42 70 L46 84 L36 84 L34 68 Z" fill="url(#dogLegFar)" />
+            <ellipse cx="42" cy="85.5" rx="7" ry="3.8" fill="url(#dogLegFar)" />
           </g>
           <g class="dog-leg leg-a">
-            <rect x="75" y="54" width="10" height="29" rx="5" fill="url(#dogLegFar)" />
-            <ellipse cx="82" cy="84" rx="7" ry="4" fill="url(#dogLegFar)" />
+            <rect x="79" y="52" width="10" height="31" rx="5" fill="url(#dogLegFar)" />
+            <ellipse cx="86" cy="85.5" rx="7" ry="3.8" fill="url(#dogLegFar)" />
           </g>
-          <!-- 圆滚滚的身体 -->
-          <ellipse cx="56" cy="45" rx="36" ry="22" fill="url(#dogBody)" />
-          <ellipse cx="50" cy="33" rx="22" ry="9" fill="#ffffff" opacity="0.28" />
-          <ellipse cx="58" cy="56" rx="26" ry="12" fill="#fbe3c2" opacity="0.85" />
-          <path d="M26 52 Q22 62 30 66 Q28 58 32 54 Z" fill="#e8ac60" />
+          <!-- 身体 -->
+          <path d="M28 40 Q30 24 56 22 L84 24 Q98 26 98 42 Q98 58 84 62 L44 62 Q28 60 28 40 Z" fill="url(#dogBody)" />
+          <ellipse cx="54" cy="30" rx="24" ry="7" fill="#ffffff" opacity="0.22" />
+          <!-- 肚子和胸口的长毛 -->
+          <path d="M34 58 Q38 68 44 60 Q48 69 54 61 Q58 69 64 61 Q68 69 74 61 Q80 68 84 60 L84 54 L34 54 Z" fill="#f6dcb2" opacity=".9" />
+          <path d="M88 44 Q96 52 92 64 Q88 56 84 52 Z" fill="#f6dcb2" />
           <!-- 近侧的腿 -->
           <g class="dog-leg leg-a">
-            <rect x="42" y="56" width="11" height="28" rx="5.5" fill="url(#dogLeg)" />
-            <ellipse cx="50" cy="85" rx="7.6" ry="4.2" fill="url(#dogLeg)" />
-            <path d="M47 82.5 L47 86 M52 82.5 L52 86" stroke="#c98d54" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M44 54 L56 54 L53 71 L58 85 L47 85 L44 69 Z" fill="url(#dogLeg)" />
+            <path d="M45 62 Q42 72 46 78 Q44 68 48 62 Z" fill="#f6dcb2" />
+            <ellipse cx="54" cy="86.5" rx="7.6" ry="4" fill="url(#dogLeg)" />
+            <path d="M51 83.8 L51 87.4 M56 83.8 L56 87.4" stroke="#b5762f" stroke-width="1.3" stroke-linecap="round" />
           </g>
           <g class="dog-leg leg-b">
-            <rect x="86" y="56" width="11" height="28" rx="5.5" fill="url(#dogLeg)" />
-            <ellipse cx="94" cy="85" rx="7.6" ry="4.2" fill="url(#dogLeg)" />
-            <path d="M91 82.5 L91 86 M96 82.5 L96 86" stroke="#c98d54" stroke-width="1.3" stroke-linecap="round" />
+            <rect x="90" y="54" width="11" height="30" rx="5.5" fill="url(#dogLeg)" />
+            <path d="M91 62 Q88 72 92 79 Q90 68 94 62 Z" fill="#f6dcb2" />
+            <ellipse cx="98" cy="86.5" rx="7.6" ry="4" fill="url(#dogLeg)" />
+            <path d="M95 83.8 L95 87.4 M100 83.8 L100 87.4" stroke="#b5762f" stroke-width="1.3" stroke-linecap="round" />
           </g>
-          <!-- 圆圆的头 -->
-          <circle cx="92" cy="31" r="19" fill="url(#dogHead)" />
-          <ellipse cx="85" cy="20" rx="10" ry="5.5" fill="#ffffff" opacity="0.35" />
-          <path d="M80 46 Q86 54 94 54 Q86 50 84 43 Z" fill="#fbe3c2" opacity="0.9" />
-          <ellipse class="dog-ear dog-ear-r" cx="81" cy="34" rx="8.5" ry="18" fill="url(#dogEar)" />
-          <ellipse class="cat-eye" cx="97" cy="28" rx="3.2" ry="4.4" fill="#4a3436" />
-          <circle cx="98.3" cy="26.2" r="1.3" fill="#ffffff" />
-          <circle cx="90" cy="38" r="4.8" fill="#f6a8a0" opacity=".6" />
-          <ellipse cx="108" cy="39" rx="11.5" ry="9" fill="url(#dogMuzzle)" />
-          <ellipse cx="117.5" cy="34.5" rx="5" ry="4.2" fill="#4a3436" />
-          <ellipse cx="115.8" cy="32.8" rx="1.8" ry="1.2" fill="#ffffff" opacity="0.75" />
-          <path d="M104 44.5 Q109 47.5 114 44.5" stroke="#4a3436" stroke-width="1.8" fill="none" stroke-linecap="round" />
+          <!-- 脖子围脖毛 -->
+          <path d="M84 26 Q78 40 84 54 Q90 44 92 32 Z" fill="#f2cd8f" />
+          <!-- 头 -->
+          <path d="M88 30 Q88 14 104 13 Q118 13 120 26 L121 34 Q120 46 108 47 Q92 47 88 30 Z" fill="url(#dogHead)" />
+          <ellipse cx="99" cy="19" rx="10" ry="5" fill="#ffffff" opacity="0.3" />
+          <!-- 长耳朵 -->
+          <path class="dog-ear dog-ear-r" d="M94 16 Q84 18 83 32 Q83 46 90 50 Q96 44 96 30 Q96 20 94 16 Z" fill="url(#dogEar)" />
+          <path d="M90 24 Q87 34 90 44" stroke="#a96f2a" stroke-width="1.4" fill="none" opacity=".6" stroke-linecap="round" />
+          <!-- 眼睛 -->
+          <ellipse class="cat-eye" cx="108" cy="27" rx="3.4" ry="4" fill="#3a2418" />
+          <circle cx="109.3" cy="25.3" r="1.3" fill="#ffffff" />
+          <path d="M103 21.5 Q108 19.5 113 21.5" stroke="#c98d54" stroke-width="1.8" fill="none" stroke-linecap="round" />
+          <!-- 口鼻 -->
+          <path d="M112 32 L128 34 Q131 40 127 45 Q118 50 111 45 Q108 38 112 32 Z" fill="url(#dogMuzzle)" />
+          <ellipse cx="127" cy="36" rx="4.6" ry="4" fill="#33231c" />
+          <ellipse cx="125.4" cy="34.4" rx="1.6" ry="1.1" fill="#ffffff" opacity="0.7" />
+          <path d="M112 45 Q118 48.5 125 45.5" stroke="#8a5a33" stroke-width="1.8" fill="none" stroke-linecap="round" />
           <g class="dog-tongue">
-            <path d="M104 46.5 Q108 49.5 112 46.5 L111 56 Q108 59 105 56 Z" fill="#f28ba8" />
-            <line x1="108" y1="48.5" x2="108" y2="55.5" stroke="#e2708a" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M114 47 Q118 50 122 47 L121 57 Q118 60 115 57 Z" fill="#e87d96" />
+            <line x1="118" y1="49" x2="118" y2="56.5" stroke="#d45f7d" stroke-width="1.5" stroke-linecap="round" />
           </g>
           <!-- 红项圈 -->
-          <path d="M77 43 Q85 52 96 50" stroke="#d64541" stroke-width="5.5" fill="none" stroke-linecap="round" />
-          <circle cx="87.5" cy="51.5" r="3.4" fill="#f6c453" />
-          <circle cx="86.4" cy="50.4" r="1.1" fill="#ffffff" opacity="0.8" />
+          <path d="M85 42 Q92 51 102 50" stroke="#c73e3a" stroke-width="5.5" fill="none" stroke-linecap="round" />
+          <circle cx="93.5" cy="51.5" r="3.4" fill="#f6c453" />
+          <circle cx="92.4" cy="50.4" r="1.1" fill="#ffffff" opacity="0.85" />
         </svg>
       </button>
     </div>
