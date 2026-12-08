@@ -59,11 +59,8 @@ const webpush = (() => {
       pub = (process.env.VAPID_PUBLIC_KEY || '').replace(/[\s"',]+/g, '');
       prv = (process.env.VAPID_PRIVATE_KEY || '').replace(/[\s"',]+/g, '');
     }
-    let sub = (process.env.VAPID_SUBJECT || 'mailto:zuizuiy0039@gmail.com').replace(/[\s<>"',]+/g, '');
-    // subject 必须是 mailto:邮箱 或 https:// 开头；粘贴时漏了冒号之类的，自动补好
-    if (sub && !/^mailto:/i.test(sub) && !/^https:\/\//i.test(sub)) {
-      sub = 'mailto:' + sub.replace(/^mailto:?/i, '');
-    }
+    // subject 直接写死，不读环境变量，免得粘贴格式不对被苹果拒绝
+    const sub = 'mailto:zuizuiy0039@gmail.com';
     if (pub && prv && sub) {
       w.setVapidDetails(sub, pub, prv);
       vapidPublicKey = pub;
@@ -291,6 +288,7 @@ app.get('/rss.xml', async (req, res) => {
 // ---------- 浏览器推送订阅 ----------
 app.get('/vapid-public-key', (req, res) => {
   if (!webpush) return res.status(503).json({ error: 'push_not_configured' });
+  res.set('Cache-Control', 'no-store');
   res.json({ publicKey: vapidPublicKey });
 });
 
@@ -304,10 +302,14 @@ app.post('/api/subscribe', async (req, res) => {
     await serializeWrite(async () => {
       const { data, sha } = await ghReadJson(SUBS_PATH, []);
       const list = Array.isArray(data) ? data : [];
-      if (!list.some((s) => s && s.endpoint === sub.endpoint)) {
+      const idx = list.findIndex((s) => s && s.endpoint === sub.endpoint);
+      if (idx >= 0) {
+        // 同一个 endpoint 重新关注时，更新成最新的 keys
+        list[idx] = { endpoint: sub.endpoint, keys: sub.keys, created: todayJST() };
+      } else {
         list.push({ endpoint: sub.endpoint, keys: sub.keys, created: todayJST() });
-        await ghWriteJson(SUBS_PATH, list, sha, '新增推送订阅');
       }
+      await ghWriteJson(SUBS_PATH, list, sha, '新增推送订阅');
     });
     res.json({ ok: true });
   } catch (err) {
@@ -349,12 +351,14 @@ async function sendPushToAll(entry, label) {
   });
   const dead = [];
   const results = [];
+  const crypto = require('crypto');
   await Promise.all(list.map(async (s) => {
+    const tag = crypto.createHash('sha256').update(String(s.endpoint || '')).digest('hex').slice(0, 12);
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: 7 * 24 * 3600 });
-      results.push({ ok: true });
+      results.push({ ok: true, tag, created: s.created || null });
     } catch (e) {
-      results.push({ ok: false, statusCode: e.statusCode || null, message: String(e.message || '').slice(0, 200), body: String(e.body || '').slice(0, 300) });
+      results.push({ ok: false, tag, created: s.created || null, statusCode: e.statusCode || null, message: String(e.message || '').slice(0, 200), body: String(e.body || '').slice(0, 300) });
       if (e.statusCode === 404 || e.statusCode === 410) dead.push(s.endpoint);
       else console.error('push send failed:', e.statusCode, e.message);
     }
@@ -370,7 +374,8 @@ async function sendPushToAll(entry, label) {
         label: label || '心情',
         attempted: results.length,
         ok: okCount,
-        failures: results.filter((r) => !r.ok),
+        pubPrefix: vapidPublicKey.slice(0, 12),
+        results,
       }, sha, '记录推送结果');
     });
   } catch (e) { console.error('push debug write failed:', e.message); }

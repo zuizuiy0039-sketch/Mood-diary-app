@@ -821,7 +821,7 @@
                     return fetch('/api/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(function () {});
                   }).then(function () { btn.textContent = '🔔 点一下关注'; setTip('已取消关注。'); });
                 }
-                return fetch('/vapid-public-key').then(function (r) { return r.json(); }).then(function (d) {
+                return fetch('/vapid-public-key?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
                   if (!d.publicKey) { setTip('关注还没设置好，请过一会儿再试。'); throw new Error('no_key'); }
                   return Notification.requestPermission().then(function (perm) {
                     if (perm !== 'granted') { setTip('要先允许通知，才能收到提醒哦。'); throw new Error('denied'); }
