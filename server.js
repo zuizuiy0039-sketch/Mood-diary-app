@@ -359,7 +359,7 @@ async function sendPushToAll(entry, label) {
       results.push({ ok: true, tag, created: s.created || null });
     } catch (e) {
       results.push({ ok: false, tag, created: s.created || null, statusCode: e.statusCode || null, message: String(e.message || '').slice(0, 200), body: String(e.body || '').slice(0, 300) });
-      if (e.statusCode === 404 || e.statusCode === 410) dead.push(s.endpoint);
+      if (e.statusCode === 404 || e.statusCode === 410 || String(e.body || '').includes('VapidPkHashMismatch')) dead.push(s.endpoint);
       else console.error('push send failed:', e.statusCode, e.message);
     }
   }));
