@@ -583,9 +583,15 @@
       }
       body.xmas-on .xmas-greet { display: inline-flex; }
 
-      /* ---------- 圣诞树（圣诞季才显示，挂着闪闪的小灯） ---------- */
-      .xmas-tree { display: none; margin: 10px auto 0; width: 104px; }
-      body.xmas-on .xmas-tree { display: block; }
+      /* ---------- 圣诞树和圣诞老人（圣诞季才显示，挂着闪闪的小灯） ---------- */
+      .xmas-scene { display: none; margin: 10px auto 0; align-items: flex-end; justify-content: center; gap: 6px; }
+      body.xmas-on .xmas-scene { display: flex; }
+      .xmas-tree { width: 104px; }
+      .xmas-santa { width: 82px; animation: santaBob 2.6s ease-in-out infinite; }
+      @keyframes santaBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .xmas-santa { animation: none; }
+      }
       .xmas-tree .orn { animation: ornTwinkle 1.5s ease-in-out infinite alternate; }
       .xmas-tree .orn:nth-of-type(2n) { animation-delay: .5s; }
       .xmas-tree .orn:nth-of-type(3n) { animation-delay: 1s; }
@@ -764,6 +770,7 @@
         <div class="masthead-title">暖暖的心情小窝 💗</div>
         <div class="masthead-sub">每天一点小确幸</div>
         <div class="masthead-hearts">♡ · ♡ · ♡</div>
+        <div class="xmas-scene">
         <svg class="xmas-tree" viewBox="0 0 120 142" aria-hidden="true">
           <polygon class="star" points="60,2 63.5,10.5 72.5,11 65.5,16.5 68,25 60,20 52,25 54.5,16.5 47.5,11 56.5,10.5" fill="#f6c453" />
           <polygon points="60,20 38,54 82,54" fill="#3d9970" />
@@ -788,6 +795,38 @@
           <circle cx="38" cy="140" r="1.8" fill="#ffffff" opacity="0.85" />
           <circle cx="83" cy="140" r="1.8" fill="#ffffff" opacity="0.85" />
         </svg>
+        <svg class="xmas-santa" viewBox="0 0 100 142" aria-hidden="true">
+          <!-- 身体 -->
+          <path d="M50,58 C30,58 20,78 20,104 L20,126 L80,126 L80,104 C80,78 70,58 50,58 Z" fill="#d64541" />
+          <rect x="45" y="62" width="10" height="64" fill="#ffffff" opacity="0.92" />
+          <rect x="20" y="98" width="60" height="11" fill="#3a3a3a" />
+          <rect x="43" y="99.5" width="14" height="8" rx="2" fill="none" stroke="#f6c453" stroke-width="2.6" />
+          <!-- 胳膊 -->
+          <ellipse cx="17" cy="88" rx="9" ry="17" fill="#c0392b" transform="rotate(18 17 88)" />
+          <ellipse cx="83" cy="88" rx="9" ry="17" fill="#c0392b" transform="rotate(-18 83 88)" />
+          <circle cx="12" cy="104" r="7" fill="#ffffff" />
+          <circle cx="88" cy="104" r="7" fill="#ffffff" />
+          <!-- 胡子 -->
+          <path d="M50,86 C34,86 26,72 27,58 C28,46 38,40 50,40 C62,40 72,46 73,58 C74,72 66,86 50,86 Z" fill="#ffffff" />
+          <!-- 脸 -->
+          <circle cx="50" cy="52" r="15" fill="#ffd9c0" />
+          <circle cx="44" cy="50" r="1.9" fill="#3a3a3a" />
+          <circle cx="56" cy="50" r="1.9" fill="#3a3a3a" />
+          <circle cx="50" cy="55" r="3" fill="#f2a08c" />
+          <circle cx="39" cy="56" r="3.6" fill="#f7a8a8" opacity="0.75" />
+          <circle cx="61" cy="56" r="3.6" fill="#f7a8a8" opacity="0.75" />
+          <path d="M45,61 Q50,64.5 55,61" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" />
+          <!-- 帽子 -->
+          <path d="M33,42 C34,24 46,12 62,10 C74,8.5 82,14 84,22 C78,20 72,22 69,27 C74,30 74,38 70,42 C58,36 42,36 33,42 Z" fill="#d64541" />
+          <rect x="31" y="38" width="40" height="10" rx="5" fill="#ffffff" />
+          <circle cx="84" cy="24" r="7" fill="#ffffff" />
+          <!-- 靴子 -->
+          <rect x="30" y="126" width="15" height="11" rx="4" fill="#3a3a3a" />
+          <rect x="55" y="126" width="15" height="11" rx="4" fill="#3a3a3a" />
+          <!-- 脚下积雪 -->
+          <ellipse cx="50" cy="139" rx="40" ry="6" fill="#ffffff" opacity="0.95" stroke="rgba(122,168,201,.4)" stroke-width="1" />
+        </svg>
+        </div>
       </div>
 
       <div class="xmas-lights" aria-hidden="true">
