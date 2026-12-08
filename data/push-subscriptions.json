@@ -80,14 +80,6 @@
     "created": "2026-12-08"
   },
   {
-    "endpoint": "https://web.push.apple.com/QPwS8j9-UgydtP4HrA5eFybAJKmWm1me-GfWtPM9vsWp7EG65Jhk-JeZ_0edfxD11z1clTHfJorEepIgKB81Tcd-j_PZVGF4j3WSRjbJBnIXsx33kmgXwAHLQ-tynTNS0yQsRIcCQbYsZVf3A3EPEqrruUgEkukMHWApmR2ivq8",
-    "keys": {
-      "p256dh": "BAozYrgp0fgTDvpaoCMFEi0IUGJLCAqDY0vfqleHTxks9ZvT2BOBKKhrU9HXkjHSFWV7djRRwPrz3I_Bd_VQy1w",
-      "auth": "99KoJtMR1COqcU7wQR3BUA"
-    },
-    "created": "2026-12-08"
-  },
-  {
     "endpoint": "https://web.push.apple.com/QCXYP5V36sg5COjsHqfC9FQjzTVhIJPGBvHjVRCq42y9GqIY1KgtIsZ-va_4wD_E9E2FrWr1roRcKQiqvE1zg5a_BgHEK43SWN1ODaQBSdZ1Yq182C1EO6ZqBYDh_rabKvGKyhUdcNOmk-YJaPlPw-78ksDOIpfeHMS72SmhfuQ",
     "keys": {
       "p256dh": "BKYFNnnhhSOCD6h32bX7IjuT9VXFkRRvf4P8UXt6XF9cDcGclduUe9lrRacKknPzSWJ97slWgzdIaVXQ1vGlszE",
