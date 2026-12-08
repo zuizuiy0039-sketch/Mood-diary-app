@@ -31,19 +31,42 @@ const BABY_KINDS = ['喂奶', '换尿布', '睡觉', '玩耍', '日记', '成长
 
 // ---------- 浏览器推送（一点关注） ----------
 const SUBS_PATH = 'data/push-subscriptions.json';
+let vapidPublicKey = '';
 const webpush = (() => {
   try {
     const w = require('web-push');
-    // 粘贴密钥时容易带上引号、逗号、空格，自动清掉，只留密钥本身
-    const pub = (process.env.VAPID_PUBLIC_KEY || '').replace(/[\s"',]+/g, '');
-    const prv = (process.env.VAPID_PRIVATE_KEY || '').replace(/[\s"',]+/g, '');
-    let sub = (process.env.VAPID_SUBJECT || '').replace(/[\s<>"',]+/g, '');
+    const crypto = require('crypto');
+    let pub = '';
+    let prv = '';
+    const seed = process.env.EDIT_PASSWORD || '';
+    if (seed) {
+      // 从发布密码确定性地派生一对 VAPID 密钥：公钥私钥永远配对，
+      // 不用再手动复制粘贴（手动复制时页面刷新就会换一对，永远对不上）。
+      // 注意：改了发布密码，密钥会跟着变，关注者需要重新点一次关注。
+      let scalar = null;
+      const order = BigInt('0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551');
+      for (let i = 0; i < 100 && !scalar; i++) {
+        const cand = Buffer.from(crypto.hkdfSync('sha256', seed, 'mood-diary-vapid-salt', 'vapid-keypair-' + i, 32));
+        const v = BigInt('0x' + cand.toString('hex'));
+        if (v > 0n && v < order) scalar = cand;
+      }
+      const ecdh = crypto.createECDH('prime256v1');
+      ecdh.setPrivateKey(scalar);
+      const b64u = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      pub = b64u(ecdh.getPublicKey());
+      prv = b64u(scalar);
+    } else {
+      pub = (process.env.VAPID_PUBLIC_KEY || '').replace(/[\s"',]+/g, '');
+      prv = (process.env.VAPID_PRIVATE_KEY || '').replace(/[\s"',]+/g, '');
+    }
+    let sub = (process.env.VAPID_SUBJECT || 'mailto:zuizuiy0039@gmail.com').replace(/[\s<>"',]+/g, '');
     // subject 必须是 mailto:邮箱 或 https:// 开头；粘贴时漏了冒号之类的，自动补好
     if (sub && !/^mailto:/i.test(sub) && !/^https:\/\//i.test(sub)) {
       sub = 'mailto:' + sub.replace(/^mailto:?/i, '');
     }
     if (pub && prv && sub) {
       w.setVapidDetails(sub, pub, prv);
+      vapidPublicKey = pub;
       return w;
     }
   } catch (e) { console.error('push init failed:', e.message); }
@@ -268,7 +291,7 @@ app.get('/rss.xml', async (req, res) => {
 // ---------- 浏览器推送订阅 ----------
 app.get('/vapid-public-key', (req, res) => {
   if (!webpush) return res.status(503).json({ error: 'push_not_configured' });
-  res.json({ publicKey: (process.env.VAPID_PUBLIC_KEY || '').replace(/[\s"',]+/g, '') });
+  res.json({ publicKey: vapidPublicKey });
 });
 
 app.post('/api/subscribe', async (req, res) => {
