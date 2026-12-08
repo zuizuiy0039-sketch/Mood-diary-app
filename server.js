@@ -306,7 +306,7 @@ app.post('/api/unsubscribe', async (req, res) => {
 });
 
 // 发新心情时，给所有关注的人推一条提醒；失效的订阅（404/410）顺手清理掉
-async function sendPushToAll(entry) {
+async function sendPushToAll(entry, label) {
   if (!webpush) return;
   let list = [];
   try {
@@ -315,8 +315,8 @@ async function sendPushToAll(entry) {
   } catch (e) { console.error('read subs failed:', e.message); return; }
   if (!list.length) return;
   const payload = JSON.stringify({
-    title: 'YANG 更新了心情 💗',
-    body: (entry.mood ? entry.mood + ' ' : '') + (entry.text || ''),
+    title: 'YANG 更新了' + (label || '心情') + ' 💗',
+    body: (entry.mood ? entry.mood + ' ' : '') + (entry.text || (entry.photo ? '发了一张照片' : '')),
     url: '/',
   });
   const dead = [];
@@ -532,6 +532,7 @@ function makePhotoShareRoutes(apiBase, filePath, cacheKey, label) {
         return item;
       });
       res.json({ entry });
+      sendPushToAll(entry, label).catch(() => {});
     } catch (err) {
       console.error(err);
       if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
