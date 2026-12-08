@@ -2813,6 +2813,23 @@
         }
       })();
 
+      // ---------- 狗狗走路同步：动图和移动同时开始，免得倒着走 ----------
+      (function () {
+        function syncDog() {
+          var c = document.querySelector(".corner-cat");
+          var img = document.querySelector(".dog-img");
+          if (!c || !img) return;
+          c.style.animation = "none";
+          var src = img.getAttribute("src");
+          img.removeAttribute("src");
+          void c.offsetWidth;
+          img.setAttribute("src", src);
+          c.style.animation = "";
+        }
+        if (document.readyState === "complete") syncDog();
+        else window.addEventListener("load", syncDog);
+      })();
+
       // ---------- 角落金毛狗狗（点一下说话，陪你逛页面） ----------
       (function () {
         var bubble = $("catBubble");
