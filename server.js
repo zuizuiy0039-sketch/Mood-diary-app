@@ -316,7 +316,7 @@ async function sendPushToAll(entry, label) {
   if (!list.length) return;
   const payload = JSON.stringify({
     title: 'YANG 更新了' + (label || '心情') + ' 💗',
-    body: (entry.mood ? entry.mood + ' ' : '') + (entry.text || (entry.photo ? '发了一张照片' : '')),
+    body: (entry.mood ? entry.mood + ' ' : '') + (entry.kind ? entry.kind + ' ' : '') + (entry.text || (entry.photo ? '发了一张照片' : (entry.videoUrl ? '发了一个视频' : ''))),
     url: '/',
   });
   const dead = [];
@@ -483,6 +483,7 @@ app.post('/api/baby', async (req, res) => {
       return item;
     });
     res.json({ entry });
+    sendPushToAll(entry, '宝宝日记').catch(() => {});
   } catch (err) {
     console.error(err);
     if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
