@@ -583,6 +583,22 @@
       }
       body.xmas-on .xmas-greet { display: inline-flex; }
 
+      /* ---------- 节日特别版横幅（新年/情人节/樱花/七夕/夏日祭/万圣节，由脚本按日期显示） ---------- */
+      .fest-greet {
+        display: none; align-items: center; gap: 6px;
+        margin-top: 12px; margin-left: 8px; padding: 6px 12px;
+        border-radius: 999px; font-size: 12.5px; font-weight: 700;
+        vertical-align: top;
+        background: var(--accent-soft); color: var(--accent-deep);
+      }
+      .fest-greet.show { display: inline-flex; }
+      .fest-greet.fest-newyear { background: #fdeeda; color: #b3541e; }
+      .fest-greet.fest-valentine { background: #ffe3ec; color: #c2255c; }
+      .fest-greet.fest-sakura { background: #ffeef4; color: #d6336c; }
+      .fest-greet.fest-tanabata { background: #e7f0fe; color: #3b5bdb; }
+      .fest-greet.fest-summer { background: #e6fcf5; color: #087f5b; }
+      .fest-greet.fest-halloween { background: #fff1e6; color: #d9480f; }
+
       /* ---------- 爱心按钮（纯玩，不保存） ---------- */
       .love-btn {
         position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -735,6 +751,7 @@
         <h1>今天也要好好记录呀 🌸</h1>
         <p>心情、天气、睡眠，还有宝宝的小日常，都写在这里。</p>
         <span class="xmas-greet">🎄 Merry Christmas · 圣诞快乐</span>
+        <span class="fest-greet" id="festGreet"></span>
       </header>
 
       <div class="rss-box">
@@ -1562,6 +1579,63 @@
       <!-- ============ 美食 ============ -->
       <section class="panel" id="panel-food" role="tabpanel" hidden>
         <div class="card">
+          <h2>🗺️ 美食地图</h2>
+          <p class="hint">吃过的好吃的店，都标在这张地图上。点一个标记，就能看到店名和照片。</p>
+          <style>
+            #foodMap { height: 320px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--sky-soft); z-index: 0; }
+            #foodMap .fm-pin {
+              width: 30px; height: 30px; border-radius: 50%;
+              background: var(--accent); color: #fff;
+              display: grid; place-items: center; font-size: 15px;
+              border: 2px solid #fff; box-shadow: 0 2px 6px rgba(60,30,30,.35);
+            }
+            #foodMap .fm-pin--new { background: #e8590c; }
+            .fm-popup { font: inherit; text-align: center; }
+            .fm-popup .fm-name { font-weight: 800; font-size: 14.5px; }
+            .fm-popup .fm-comment { font-size: 13px; color: #666; margin-top: 2px; }
+            .fm-popup img { width: 150px; max-width: 100%; border-radius: 10px; margin-top: 6px; }
+            .fm-popup a { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--accent-deep); }
+            #foodMapList { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+            #foodMapList .fm-item {
+              display: flex; align-items: center; gap: 8px; text-align: left;
+              background: var(--card-soft); border: 1px solid var(--line); border-radius: 12px;
+              padding: 8px 12px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; width: 100%;
+            }
+            #foodMapList .fm-item b { font-weight: 800; }
+            #foodMapList .fm-item span { color: var(--ink-soft); font-size: 13px; }
+            #foodMapForm { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+            #foodMapForm .pf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+            #foodMapForm input[type="text"], #foodMapForm input[type="password"] { flex: 1 1 120px; min-width: 0; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+            #foodMapForm .pf-note { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; min-height: 1.2em; }
+            #foodMapForm .pf-note.ok { color: #2e7d32; font-weight: 700; }
+            #foodMapForm .pf-note.err { color: #c62828; font-weight: 700; }
+          </style>
+          <div id="foodMap"></div>
+          <div id="foodMapList"></div>
+          <div id="foodMapForm">
+            <p class="hint" style="margin-top:0;">➕ 加一家店：先在地图上点一下店的位置，再填店名。</p>
+            <div class="pf-row">
+              <input type="text" id="fmName" maxlength="60" placeholder="店名，比如：印度料理店" />
+              <input type="text" id="fmComment" maxlength="200" placeholder="一句话，比如：咖喱超好吃" />
+            </div>
+            <div class="photo-pick">
+              <label class="photo-btn" for="fmPhoto">📷 加一张照片（可选）</label>
+              <input type="file" class="hidden-file" id="fmPhoto" accept="image/*" />
+              <span class="photo-preview" id="fmPhotoPreview">
+                <img id="fmPhotoImg" alt="已选的照片预览" />
+                <span>已选好啦</span>
+                <button type="button" id="fmPhotoRemove">移除</button>
+              </span>
+            </div>
+            <div class="pf-row" style="margin-top:8px;">
+              <input type="password" id="fmPassword" placeholder="发布密码" autocomplete="off" />
+            </div>
+            <button class="btn" id="fmSubmit" type="button">标到地图上 🗺️</button>
+            <p class="pf-note" id="fmNote"></p>
+          </div>
+        </div>
+
+        <div class="card">
           <h2>🍜 分享一道美食</h2>
           <p class="hint">好吃的、想留住的味道，拍下来写一句。</p>
           <style>
@@ -1715,11 +1789,43 @@
         });
       }
 
-      // 圣诞装饰只在 12月1日–25日显示，12月26日起自动隐藏，不用手动改页面
+      // ---------- 节日特别版：页面按日期自动换装扮，不用手动改 ----------
+      // 圣诞（彩灯+横幅+飘雪）、新年（金色飘落）、情人节（爱心）、樱花季（花瓣）、
+      // 七夕/夏日祭（星光）、万圣节（橙色飘落）；冬天默认飘雪，其他季节干干净净。
+      window.__festParticle = null;
       (function () {
         var now = new Date();
-        if (now.getMonth() === 11 && now.getDate() <= 25) {
+        var m = now.getMonth() + 1, d = now.getDate();
+        var md = m * 100 + d;
+        function inRange(a, b) { return a <= b ? (md >= a && md <= b) : (md >= a || md <= b); }
+        var fest = null;
+        if (inRange(1201, 1225)) {
           document.body.classList.add("xmas-on");
+          fest = { particle: { shape: "snow", colors: ["#ffffff"], count: 90 } };
+        } else if (inRange(1226, 107)) {
+          fest = { key: "newyear", greet: "🎍 新年快乐 · 愿新的一年暖暖的", particle: { shape: "circle", colors: ["#f2c14e", "#e8837a", "#ffffff"], count: 70 } };
+        } else if (inRange(210, 214)) {
+          fest = { key: "valentine", greet: "💝 情人节快乐", particle: { shape: "heart", colors: ["#f783ac", "#e8590c", "#faa2c1"], count: 45 } };
+        } else if (inRange(320, 410)) {
+          fest = { key: "sakura", greet: "🌸 樱花开了，一起去散步吧", particle: { shape: "petal", colors: ["#ffc9d6", "#ffb3c8", "#ffe3ec"], count: 60 } };
+        } else if (inRange(701, 707)) {
+          fest = { key: "tanabata", greet: "🎋 七夕快乐，愿望都实现", particle: { shape: "circle", colors: ["#ffd43b", "#a5d8ff", "#ffffff"], count: 55 } };
+        } else if (inRange(720, 820)) {
+          fest = { key: "summer", greet: "🎆 夏日祭的季节", particle: { shape: "circle", colors: ["#ffd43b", "#ffa8a8", "#a5d8ff", "#b2f2bb"], count: 45 } };
+        } else if (inRange(1025, 1031)) {
+          fest = { key: "halloween", greet: "🎃 万圣节快乐", particle: { shape: "circle", colors: ["#ffa94d", "#e8590c", "#ffd8a8"], count: 55 } };
+        } else if (inRange(1101, 228)) {
+          fest = { particle: { shape: "snow", colors: ["#ffffff"], count: 70 } };
+        }
+        if (fest) {
+          window.__festParticle = fest.particle;
+          if (fest.greet) {
+            var el = $("festGreet");
+            if (el) {
+              el.textContent = fest.greet;
+              el.className = "fest-greet show fest-" + fest.key;
+            }
+          }
         }
       })();
 
@@ -2651,13 +2757,15 @@
         }, 6000);
       })();
 
-      // ---------- 飘雪特效（画布不接收点击，不影响页面操作） ----------
+      // ---------- 节日飘落特效（雪/花瓣/爱心/星光，画布不接收点击，不影响页面操作） ----------
       (function () {
+        var cfg = window.__festParticle;
         var canvas = $("snowCanvas");
+        if (!cfg || !canvas) { if (canvas) canvas.style.display = "none"; return; }
         var ctx = canvas.getContext("2d");
         var W = 0, H = 0, flakes = [];
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var COUNT = 90;
+        var COUNT = cfg.count || 70;
 
         function resize() {
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2671,12 +2779,15 @@
           return {
             x: Math.random() * W,
             y: seedY ? Math.random() * H : -10 - Math.random() * 40,
-            r: 1 + Math.random() * 2.4,
+            r: (cfg.shape === "heart" || cfg.shape === "petal") ? 4 + Math.random() * 5 : 1 + Math.random() * 2.4,
             speed: 0.35 + Math.random() * 0.85,
             sway: 14 + Math.random() * 26,
             phase: Math.random() * Math.PI * 2,
             swaySpeed: 0.004 + Math.random() * 0.008,
-            alpha: 0.45 + Math.random() * 0.5
+            alpha: 0.45 + Math.random() * 0.5,
+            color: cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.02
           };
         }
         function init() {
@@ -2686,14 +2797,26 @@
         }
         function draw() {
           ctx.clearRect(0, 0, W, H);
-          ctx.fillStyle = "#ffffff";
-          ctx.shadowColor = "rgba(122, 168, 201, .75)";
-          ctx.shadowBlur = 3;
+          ctx.shadowColor = "rgba(122, 168, 201, .55)";
+          ctx.shadowBlur = cfg.shape === "snow" ? 3 : 0;
           for (var i = 0; i < flakes.length; i++) {
             var f = flakes[i];
+            var x = f.x + Math.sin(f.phase) * f.sway * 0.35;
             ctx.globalAlpha = f.alpha;
+            ctx.fillStyle = f.color;
             ctx.beginPath();
-            ctx.arc(f.x + Math.sin(f.phase) * f.sway * 0.35, f.y, f.r, 0, Math.PI * 2);
+            if (cfg.shape === "petal") {
+              ctx.ellipse(x, f.y, f.r, f.r * 0.55, f.rot, 0, Math.PI * 2);
+            } else if (cfg.shape === "heart") {
+              var s = f.r / 10;
+              ctx.moveTo(x, f.y + 3 * s);
+              ctx.bezierCurveTo(x, f.y, x - 5 * s, f.y - 4 * s, x - 5 * s, f.y - 7 * s);
+              ctx.bezierCurveTo(x - 5 * s, f.y - 11 * s, x, f.y - 12 * s, x, f.y - 8 * s);
+              ctx.bezierCurveTo(x, f.y - 12 * s, x + 5 * s, f.y - 11 * s, x + 5 * s, f.y - 7 * s);
+              ctx.bezierCurveTo(x + 5 * s, f.y - 4 * s, x, f.y, x, f.y + 3 * s);
+            } else {
+              ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+            }
             ctx.fill();
           }
           ctx.globalAlpha = 1;
@@ -2703,6 +2826,7 @@
             var f = flakes[i];
             f.y += f.speed;
             f.phase += f.swaySpeed;
+            f.rot += f.rotSpeed;
             if (f.y > H + 12) flakes[i] = makeFlake(false);
           }
           draw();
@@ -3287,6 +3411,188 @@
         passwordId: "gdPassword", submitId: "gdSubmit", noteId: "gdNote",
         photoAlt: "好物照片", emptyEmoji: "🛍️", emptyText: "还没有分享的好物，先发第一件吧", okEmoji: "🛍️"
       });
+
+      // ---------- 美食地图：吃过的好吃的店标在地图上，自己能加 ----------
+      (function () {
+        var mapEl = document.getElementById("foodMap");
+        if (!mapEl) return;
+        var listEl = document.getElementById("foodMapList");
+        var note = document.getElementById("fmNote");
+        var map = null, markers = {}, tempPin = null, pickedLatLng = null, places = [];
+        function esc2(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function pinIcon(isNew) {
+          return L.divIcon({ className: "", html: '<div class="fm-pin' + (isNew ? " fm-pin--new" : "") + '">🍜</div>', iconSize: [30, 30], iconAnchor: [15, 15] });
+        }
+        function popupHtml(p) {
+          var nav = "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lng;
+          return '<div class="fm-popup"><div class="fm-name">🍜 ' + esc2(p.name) + "</div>"
+            + (p.comment ? '<div class="fm-comment">' + esc2(p.comment) + "</div>" : "")
+            + (p.photo ? '<img src="' + esc2(p.photo) + '" alt="' + esc2(p.name) + '" />' : "")
+            + '<br /><a href="' + nav + '" target="_blank" rel="noopener">🧭 导航去这里</a></div>';
+        }
+        function renderList() {
+          if (!places.length) {
+            listEl.innerHTML = '<p class="hint">还没有标过的店，在地图上点一下，把第一家好吃的标上去吧。</p>';
+            return;
+          }
+          listEl.innerHTML = places.map(function (p) {
+            return '<button type="button" class="fm-item" data-id="' + esc2(p.id) + '">🍜 <b>' + esc2(p.name) + "</b>"
+              + (p.comment ? "<span>" + esc2(p.comment) + "</span>" : "") + "</button>";
+          }).join("");
+        }
+        function addMarker(p) {
+          var mk = L.marker([p.lat, p.lng], { icon: pinIcon(false) }).addTo(map).bindPopup(popupHtml(p));
+          markers[p.id] = mk;
+          return mk;
+        }
+        function initMap() {
+          if (map) { setTimeout(function () { map.invalidateSize(); }, 60); return; }
+          map = L.map("foodMap", { scrollWheelZoom: false }).setView([35.6645, 139.8635], 14);
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          }).addTo(map);
+          map.on("click", function (e) {
+            pickedLatLng = e.latlng;
+            if (tempPin) map.removeLayer(tempPin);
+            tempPin = L.marker(e.latlng, { icon: pinIcon(true) }).addTo(map);
+            note.textContent = "位置选好啦（橙色标记），填店名和发布密码，再点「标到地图上」。";
+            note.className = "pf-note ok";
+          });
+          fetch("/api/foodmap").then(function (r) { return r.json(); }).then(function (list) {
+            places = Array.isArray(list) ? list : [];
+            places.forEach(addMarker);
+            renderList();
+            if (places.length) {
+              var bounds = L.latLngBounds(places.map(function (p) { return [p.lat, p.lng]; }));
+              map.fitBounds(bounds.pad(0.25));
+            }
+          }).catch(function () { renderList(); });
+        }
+        function loadLeaflet(cb) {
+          if (window.L) { cb(); return; }
+          var css = document.createElement("link");
+          css.rel = "stylesheet";
+          css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+          document.head.appendChild(css);
+          var js = document.createElement("script");
+          js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+          js.onload = cb;
+          js.onerror = function () {
+            note.textContent = "地图没加载出来，检查一下网络再刷新试试。";
+            note.className = "pf-note err";
+          };
+          document.head.appendChild(js);
+        }
+        var foodTab = document.querySelector('.tab[data-tab="food"]');
+        if (foodTab) foodTab.addEventListener("click", function () { loadLeaflet(initMap); });
+        listEl.addEventListener("click", function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest(".fm-item") : null;
+          if (!btn || !map) return;
+          var mk = markers[btn.getAttribute("data-id")];
+          if (mk) { map.setView(mk.getLatLng(), Math.max(map.getZoom(), 15)); mk.openPopup(); }
+        });
+        // 加店表单
+        var photoFile = null;
+        var photoInput = document.getElementById("fmPhoto");
+        function clearPhoto() {
+          photoFile = null;
+          if (photoInput) photoInput.value = "";
+          var im = document.getElementById("fmPhotoImg");
+          if (im) im.removeAttribute("src");
+          var pv = document.getElementById("fmPhotoPreview");
+          if (pv) pv.classList.remove("show");
+        }
+        if (photoInput) {
+          photoInput.addEventListener("change", function () {
+            var f = this.files && this.files[0];
+            if (!f) return;
+            photoFile = f;
+            var reader = new FileReader();
+            reader.onload = function () {
+              document.getElementById("fmPhotoImg").src = String(reader.result);
+              document.getElementById("fmPhotoPreview").classList.add("show");
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        var photoRemove = document.getElementById("fmPhotoRemove");
+        if (photoRemove) photoRemove.addEventListener("click", clearPhoto);
+        function compress(f) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onerror = function () { reject(new Error("bad_image")); };
+            reader.onload = function () {
+              var img = new Image();
+              img.onerror = function () { reject(new Error("bad_image")); };
+              img.onload = function () {
+                var maxSide = 1600;
+                var w = img.naturalWidth, h = img.naturalHeight;
+                var scale = Math.min(1, maxSide / Math.max(w, h));
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(w * scale));
+                canvas.height = Math.max(1, Math.round(h * scale));
+                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.9));
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+        var submitBtn = document.getElementById("fmSubmit");
+        submitBtn.addEventListener("click", function () {
+          var name = document.getElementById("fmName").value.trim();
+          var comment = document.getElementById("fmComment").value.trim();
+          var pw = document.getElementById("fmPassword").value;
+          if (!pickedLatLng) { note.textContent = "先在地图上点一下店的位置哦"; note.className = "pf-note err"; return; }
+          if (!name) { note.textContent = "填一下店名哦"; note.className = "pf-note err"; return; }
+          if (!pw) { note.textContent = "请输入发布密码"; note.className = "pf-note err"; return; }
+          submitBtn.disabled = true;
+          note.textContent = "保存中……";
+          note.className = "pf-note";
+          var photoP = photoFile ? compress(photoFile) : Promise.resolve("");
+          photoP.then(function (photoData) {
+            return fetch("/api/foodmap", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ password: pw, name: name, comment: comment, lat: pickedLatLng.lat, lng: pickedLatLng.lng, photo: photoData })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+          }).then(function (res) {
+            submitBtn.disabled = false;
+            if (res.ok && res.d && res.d.entry) {
+              var p = res.d.entry;
+              places.unshift(p);
+              var mk = addMarker(p);
+              renderList();
+              if (tempPin) { map.removeLayer(tempPin); tempPin = null; }
+              pickedLatLng = null;
+              document.getElementById("fmName").value = "";
+              document.getElementById("fmComment").value = "";
+              clearPhoto();
+              mk.openPopup();
+              note.textContent = "标好啦 🗺️ 大家都能看到，关注的人还会收到提醒。";
+              note.className = "pf-note ok";
+            } else if (res.d && res.d.error === "wrong_password") {
+              note.textContent = "密码不对"; note.className = "pf-note err";
+            } else if (res.d && res.d.error === "too_large") {
+              note.textContent = "照片太大了，换一张小一点的试试"; note.className = "pf-note err";
+            } else if (res.d && res.d.error === "bad_image") {
+              note.textContent = "这张照片读不出来，换一张试试"; note.className = "pf-note err";
+            } else {
+              note.textContent = "保存失败，请稍后再试"; note.className = "pf-note err";
+            }
+          }).catch(function () {
+            submitBtn.disabled = false;
+            note.textContent = "保存失败，请稍后再试";
+            note.className = "pf-note err";
+          });
+        });
+      })();
 
       // ---------- 合照上传：从服务器拉取新传的照片，失败时只显示原有 6 张 ----------
       (function () {

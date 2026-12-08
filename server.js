@@ -21,6 +21,7 @@ const BABY_PATH = 'data/baby.json';
 const GOODS_PATH = 'data/goods.json';
 const FOOD_PATH = 'data/food.json';
 const SCENERY_PATH = 'data/scenery.json';
+const FOODMAP_PATH = 'data/foodmap.json';
 const RSS_STATS_PATH = 'data/rss-stats.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
@@ -596,6 +597,64 @@ function makePhotoShareRoutes(apiBase, filePath, cacheKey, label) {
 makePhotoShareRoutes('/api/food', FOOD_PATH, 'food', '美食分享');
 makePhotoShareRoutes('/api/scenery', SCENERY_PATH, 'scenery', '美景分享');
 makePhotoShareRoutes('/api/goods', GOODS_PATH, 'goods', '好物分享');
+
+// ---------- 美食地图：吃过的好吃的店，标在地图上 ----------
+app.get('/api/foodmap', async (req, res) => {
+  try {
+    const cached = cacheGet('foodmap');
+    if (cached) return res.json(cached);
+    if (!process.env.GITHUB_TOKEN) return res.json([]);
+    const { data } = await ghReadJson(FOODMAP_PATH, []);
+    const list = sortEntries(Array.isArray(data) ? data : []);
+    cache.foodmap = { data: list, at: Date.now() };
+    res.json(list);
+  } catch (err) {
+    console.error(err);
+    res.json([]);
+  }
+});
+app.post('/api/foodmap', async (req, res) => {
+  if (!process.env.EDIT_PASSWORD) return res.status(503).json({ error: 'not_configured' });
+  const b = req.body || {};
+  if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
+  const name = String(b.name || '').trim().slice(0, 60);
+  const comment = String(b.comment || '').trim().slice(0, 200);
+  const lat = Number(b.lat);
+  const lng = Number(b.lng);
+  if (!name) return res.status(400).json({ error: 'bad_name' });
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return res.status(400).json({ error: 'bad_location' });
+  }
+  try {
+    let photoUrl = '';
+    const photoRaw = String(b.photo || '');
+    if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    const entry = await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(FOODMAP_PATH, []);
+      const list = Array.isArray(data) ? data : [];
+      const item = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        date: todayJST(),
+        name,
+        comment,
+        lat: Math.round(lat * 1e6) / 1e6,
+        lng: Math.round(lng * 1e6) / 1e6,
+        photo: photoUrl,
+      };
+      list.unshift(item);
+      await ghWriteJson(FOODMAP_PATH, list, sha, '新增美食地图 ' + name);
+      cache.foodmap = { data: sortEntries(list), at: Date.now() };
+      return item;
+    });
+    res.json({ entry });
+    sendPushToAll({ text: name + (comment ? '：' + comment : ''), photo: photoUrl }, '美食地图').catch(() => {});
+  } catch (err) {
+    console.error(err);
+    if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
+    if (err.code === 'too_large') return res.status(400).json({ error: 'too_large' });
+    res.status(500).json({ error: 'save_failed' });
+  }
+});
 
 // ---------- 点赞 ----------
 app.get('/api/likes', async (req, res) => {
