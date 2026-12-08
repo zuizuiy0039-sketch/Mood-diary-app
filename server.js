@@ -21,6 +21,7 @@ const BABY_PATH = 'data/baby.json';
 const GOODS_PATH = 'data/goods.json';
 const FOOD_PATH = 'data/food.json';
 const SCENERY_PATH = 'data/scenery.json';
+const RSS_STATS_PATH = 'data/rss-stats.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -176,7 +177,51 @@ const SITE_URL = 'https://mood-diary-app.onrender.com';
 function escXml(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
+// ---------- RSS 取阅次数统计（只记次数，不记是谁） ----------
+// 阅读器每来取一次 feed 就 +1；次数存在内存里，攒够 10 次或过了 30 分钟才写回仓库一次，避免每次都提交。
+let rssStats = { total: 0, days: {} };
+let rssStatsPromise = null;
+let rssStatsSinceSave = 0;
+let rssStatsLastSaved = 0;
+function loadRssStats() {
+  if (!rssStatsPromise) {
+    rssStatsPromise = (async () => {
+      try {
+        if (!process.env.GITHUB_TOKEN) return;
+        const { data } = await ghReadJson(RSS_STATS_PATH, { total: 0, days: {} });
+        if (data && typeof data.total === 'number') rssStats.total = data.total;
+        if (data && data.days && typeof data.days === 'object') rssStats.days = data.days;
+      } catch (e) { console.error('rss stats load failed', e); }
+    })();
+  }
+  return rssStatsPromise;
+}
+loadRssStats();
+async function saveRssStats() {
+  if (!process.env.GITHUB_TOKEN) return;
+  rssStatsSinceSave = 0;
+  rssStatsLastSaved = Date.now();
+  try {
+    await serializeWrite(async () => {
+      const { sha } = await ghReadJson(RSS_STATS_PATH, { total: 0, days: {} });
+      await ghWriteJson(RSS_STATS_PATH, rssStats, sha, 'RSS 取阅次数统计');
+    });
+  } catch (e) { console.error('rss stats save failed', e); }
+}
+function bumpRssStats() {
+  const day = todayJST();
+  rssStats.total += 1;
+  rssStats.days[day] = (rssStats.days[day] || 0) + 1;
+  rssStatsSinceSave += 1;
+  if (rssStatsSinceSave >= 10 || Date.now() - rssStatsLastSaved > 30 * 60 * 1000) saveRssStats();
+}
+app.get('/api/rss-stats', async (req, res) => {
+  await loadRssStats();
+  res.json({ total: rssStats.total, today: rssStats.days[todayJST()] || 0 });
+});
+
 app.get('/rss.xml', async (req, res) => {
+  loadRssStats().then(bumpRssStats);
   try {
     let list = [];
     const cached = cacheGet('entries');

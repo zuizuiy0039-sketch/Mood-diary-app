@@ -747,6 +747,7 @@
         <button class="rss-btn" id="followBtn" type="button">🔔 点一下关注</button>
         <button class="rss-btn rss-btn2" id="copyRss" type="button">📋 复制订阅链接</button>
         <p class="rss-tip" id="followTip">关注后，我发了新心情，你的手机就会提醒你。</p>
+        <p class="rss-tip" id="rssCount"></p>
         <div class="rss-steps">
           <div class="rss-steps-title">怎么关注 💡</div>
           <p><b>iPhone / iPad：</b>① 用 Safari 打开这个页面 ② 点分享 → 添加到主屏幕 ③ 从主屏幕的图标打开 ④ 点“关注”，允许通知</p>
@@ -771,6 +772,14 @@
                 navigator.clipboard.writeText(url).then(done, fallback);
               } else { fallback(); }
             });
+          })();
+          // RSS 取阅次数：显示一共被阅读器取了多少次（不是订阅人数）。
+          (function () {
+            var el = document.getElementById('rssCount');
+            if (!el) return;
+            fetch('/api/rss-stats').then(function (r) { return r.json(); }).then(function (d) {
+              el.textContent = '📡 RSS 已被取阅 ' + d.total + ' 次（今天 ' + d.today + ' 次）';
+            }).catch(function () {});
           })();
         </script>
         <script>
