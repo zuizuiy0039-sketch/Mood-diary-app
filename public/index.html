@@ -3607,10 +3607,13 @@
         function initMap() {
           if (map) { setTimeout(function () { map.invalidateSize(); }, 60); return; }
           map = L.map("foodMap", { scrollWheelZoom: false }).setView([35.7073, 139.7745], 15);
-          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
             maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            subdomains: "abcd",
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
           }).addTo(map);
+          setTimeout(function () { map.invalidateSize(); }, 200);
+          setTimeout(function () { map.invalidateSize(); }, 800);
           map.on("click", function (e) {
             pickedLatLng = e.latlng;
             if (tempPin) map.removeLayer(tempPin);
@@ -3632,10 +3635,10 @@
           if (window.L) { cb(); return; }
           var css = document.createElement("link");
           css.rel = "stylesheet";
-          css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+          css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
           document.head.appendChild(css);
           var js = document.createElement("script");
-          js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+          js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
           js.onload = cb;
           js.onerror = function () {
             note.textContent = "地图没加载出来，检查一下网络再刷新试试。";
