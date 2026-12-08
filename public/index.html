@@ -680,7 +680,23 @@
       .corner-cat {
         position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 44; width: 78px;
+        animation: dogWalk 30s ease-in-out infinite;
       }
+      /* 金毛狗狗在页面底部来回散步，走到头转身 */
+      @keyframes dogWalk {
+        0% { left: 12px; }
+        44% { left: min(68vw, 460px); }
+        50% { left: min(68vw, 460px); }
+        94% { left: 12px; }
+        100% { left: 12px; }
+      }
+      .cat-btn { animation: dogFlip 30s ease-in-out infinite; }
+      @keyframes dogFlip {
+        0%, 44% { transform: scaleX(1); }
+        50%, 94% { transform: scaleX(-1); }
+        100% { transform: scaleX(1); }
+      }
+      .corner-cat:hover, .corner-cat:hover .cat-btn { animation-play-state: paused; }
       .cat-btn { border: 0; background: transparent; cursor: pointer; padding: 0; width: 78px; min-height: 0; display: block; }
       .cat-btn svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 8px rgba(90, 50, 30, .18)); }
       .cat-eye { transform-box: fill-box; transform-origin: center; animation: catBlink 4.8s ease-in-out infinite; }
@@ -688,11 +704,11 @@
       .cat-tail { transform-box: fill-box; transform-origin: bottom left; animation: tailWag 2.6s ease-in-out infinite; }
       @keyframes tailWag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
       /* 金毛狗狗动起来：轻轻蹦、耳朵晃、舌头喘气 */
-      .cat-btn svg { animation: dogBob 2.2s ease-in-out infinite; }
+      .cat-btn svg { animation: dogBob 0.8s ease-in-out infinite; }
       @keyframes dogBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-4px) rotate(-1.2deg); } 60% { transform: translateY(0) rotate(1.2deg); } }
       .dog-ear { transform-box: fill-box; transform-origin: top center; }
-      .dog-ear-l { animation: earFlopL 2.2s ease-in-out infinite; }
-      .dog-ear-r { animation: earFlopR 2.2s ease-in-out infinite; }
+      .dog-ear-l { animation: earFlopL 0.8s ease-in-out infinite; }
+      .dog-ear-r { animation: earFlopR 0.8s ease-in-out infinite; }
       @keyframes earFlopL { 0%, 100% { transform: rotate(14deg); } 30% { transform: rotate(22deg); } 60% { transform: rotate(9deg); } }
       @keyframes earFlopR { 0%, 100% { transform: rotate(-14deg); } 30% { transform: rotate(-22deg); } 60% { transform: rotate(-9deg); } }
       .dog-tongue { transform-box: fill-box; transform-origin: top center; animation: tonguePant 0.9s ease-in-out infinite; }
@@ -712,7 +728,7 @@
         transform: rotate(45deg);
       }
       @media (prefers-reduced-motion: reduce) {
-        .sky-star, .cat-eye, .cat-tail, .cat-btn svg, .dog-ear-l, .dog-ear-r, .dog-tongue { animation: none; }
+        .sky-star, .cat-eye, .cat-tail, .cat-btn svg, .dog-ear-l, .dog-ear-r, .dog-tongue, .corner-cat, .cat-btn { animation: none; }
       }
 
       /* ---------- 生动小动效 ---------- */
