@@ -181,10 +181,11 @@ const cache = {
   goods: { data: null, at: 0 },
   food: { data: null, at: 0 },
   scenery: { data: null, at: 0 },
+  foodmap: { data: null, at: 0 },
 };
 function cacheGet(kind, fallback) {
   const c = cache[kind];
-  if (c.data !== null && Date.now() - c.at < CACHE_TTL_MS) return c.data;
+  if (c && c.data !== null && Date.now() - c.at < CACHE_TTL_MS) return c.data;
   return null;
 }
 
