@@ -34,9 +34,13 @@ const SUBS_PATH = 'data/push-subscriptions.json';
 const webpush = (() => {
   try {
     const w = require('web-push');
-    const pub = process.env.VAPID_PUBLIC_KEY || '';
-    const prv = process.env.VAPID_PRIVATE_KEY || '';
-    const sub = process.env.VAPID_SUBJECT || '';
+    const pub = (process.env.VAPID_PUBLIC_KEY || '').trim();
+    const prv = (process.env.VAPID_PRIVATE_KEY || '').trim();
+    let sub = (process.env.VAPID_SUBJECT || '').replace(/\s+/g, '');
+    // subject 必须是 mailto:邮箱 或 https:// 开头；粘贴时漏了冒号之类的，自动补好
+    if (sub && !/^mailto:/i.test(sub) && !/^https:\/\//i.test(sub)) {
+      sub = 'mailto:' + sub.replace(/^mailto:?/i, '');
+    }
     if (pub && prv && sub) {
       w.setVapidDetails(sub, pub, prv);
       return w;
@@ -326,7 +330,7 @@ async function sendPushToAll(entry, label) {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: 7 * 24 * 3600 });
       results.push({ ok: true });
     } catch (e) {
-      results.push({ ok: false, statusCode: e.statusCode || null, message: String(e.message || '').slice(0, 200) });
+      results.push({ ok: false, statusCode: e.statusCode || null, message: String(e.message || '').slice(0, 200), body: String(e.body || '').slice(0, 300) });
       if (e.statusCode === 404 || e.statusCode === 410) dead.push(s.endpoint);
       else console.error('push send failed:', e.statusCode, e.message);
     }
