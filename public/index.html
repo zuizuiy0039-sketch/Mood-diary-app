@@ -690,11 +690,14 @@
         94% { left: 12px; }
         100% { left: 12px; }
       }
-      .cat-btn { animation: dogFlip 30s ease-in-out infinite; }
+      .corner-cat { perspective: 420px; }
+      .cat-btn { animation: dogFlip 30s ease-in-out infinite; transform-style: preserve-3d; }
       @keyframes dogFlip {
-        0%, 44% { transform: scaleX(1); }
-        50%, 94% { transform: scaleX(-1); }
-        100% { transform: scaleX(1); }
+        0%, 43% { transform: rotateY(0deg) translateY(0) scale(1); }
+        46.5% { transform: rotateY(90deg) translateY(-5px) scale(.94); }
+        50%, 93% { transform: rotateY(180deg) translateY(0) scale(1); }
+        96.5% { transform: rotateY(270deg) translateY(-5px) scale(.94); }
+        100% { transform: rotateY(360deg) translateY(0) scale(1); }
       }
       .corner-cat:hover, .corner-cat:hover .cat-btn { animation-play-state: paused; }
       .cat-btn { border: 0; background: transparent; cursor: pointer; padding: 0; width: 122px; min-height: 0; display: block; }
