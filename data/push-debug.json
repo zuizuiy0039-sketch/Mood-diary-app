@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-08T12:12:15.719Z",
-  "label": "美食分享",
+  "at": "2026-12-08T12:48:35.070Z",
+  "label": "美食地图",
   "attempted": 3,
   "ok": 3,
   "pubPrefix": "BLfwsKMLgB91",
@@ -12,12 +12,12 @@
     },
     {
       "ok": true,
-      "tag": "0c1b4e047886",
+      "tag": "a96fb7423bd6",
       "created": "2026-12-08"
     },
     {
       "ok": true,
-      "tag": "a96fb7423bd6",
+      "tag": "0c1b4e047886",
       "created": "2026-12-08"
     }
   ]
