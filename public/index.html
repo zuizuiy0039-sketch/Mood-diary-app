@@ -586,7 +586,7 @@
       /* ---------- 圣诞树和圣诞老人（圣诞季才显示，挂着闪闪的小灯） ---------- */
       .xmas-scene { display: none; margin: 10px auto 0; align-items: flex-end; justify-content: center; gap: 6px; }
       body.xmas-on .xmas-scene { display: flex; }
-      .xmas-tree { width: 104px; }
+      .xmas-tree { width: 118px; }
       .xmas-santa { width: 90px; animation: santaBob 2.6s ease-in-out infinite; }
       @keyframes santaBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
       @media (prefers-reduced-motion: reduce) {
@@ -595,7 +595,7 @@
       .xmas-tree .orn { animation: ornTwinkle 1.5s ease-in-out infinite alternate; }
       .xmas-tree .orn:nth-of-type(2n) { animation-delay: .5s; }
       .xmas-tree .orn:nth-of-type(3n) { animation-delay: 1s; }
-      .xmas-tree .star { animation: starGlow 1.8s ease-in-out infinite alternate; transform-origin: 60px 14px; }
+      .xmas-tree .star { animation: starGlow 1.8s ease-in-out infinite alternate; transform-origin: 70px 17px; }
       @keyframes ornTwinkle { from { opacity: .35; } to { opacity: 1; } }
       @keyframes starGlow { from { opacity: .75; transform: scale(1); } to { opacity: 1; transform: scale(1.18); } }
       @media (prefers-reduced-motion: reduce) {
@@ -771,29 +771,59 @@
         <div class="masthead-sub">每天一点小确幸</div>
         <div class="masthead-hearts">♡ · ♡ · ♡</div>
         <div class="xmas-scene">
-        <svg class="xmas-tree" viewBox="0 0 120 142" aria-hidden="true">
-          <polygon class="star" points="60,2 63.5,10.5 72.5,11 65.5,16.5 68,25 60,20 52,25 54.5,16.5 47.5,11 56.5,10.5" fill="#f6c453" />
-          <polygon points="60,20 38,54 82,54" fill="#3d9970" />
-          <polygon points="60,44 29,86 91,86" fill="#2f855a" />
-          <polygon points="60,72 19,120 101,120" fill="#276749" />
-          <rect x="52" y="120" width="16" height="14" rx="2" fill="#8b5e3c" />
-          <polyline points="42,50 60,58 78,50" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 6" />
-          <polyline points="34,80 60,90 86,80" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 6" />
-          <polyline points="26,112 60,124 94,112" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 6" />
-          <circle class="orn" cx="60" cy="40" r="4" fill="#e8837a" />
-          <circle class="orn" cx="48" cy="66" r="4" fill="#f6c453" />
-          <circle class="orn" cx="72" cy="66" r="4" fill="#7aa8c9" />
-          <circle class="orn" cx="60" cy="80" r="4" fill="#f783ac" />
-          <circle class="orn" cx="40" cy="100" r="4.4" fill="#7aa8c9" />
-          <circle class="orn" cx="60" cy="104" r="4.4" fill="#e8837a" />
-          <circle class="orn" cx="80" cy="100" r="4.4" fill="#f6c453" />
-          <circle class="orn" cx="50" cy="114" r="3.6" fill="#f783ac" />
-          <circle class="orn" cx="71" cy="114" r="3.6" fill="#95d5b2" />
-          <ellipse cx="60" cy="137" rx="46" ry="7.5" fill="#ffffff" opacity="0.95" stroke="rgba(122,168,201,.4)" stroke-width="1" />
-          <circle cx="26" cy="133" r="2.2" fill="#ffffff" opacity="0.9" />
-          <circle cx="94" cy="133" r="2.2" fill="#ffffff" opacity="0.9" />
-          <circle cx="38" cy="140" r="1.8" fill="#ffffff" opacity="0.85" />
-          <circle cx="83" cy="140" r="1.8" fill="#ffffff" opacity="0.85" />
+        <svg class="xmas-tree" viewBox="0 0 140 162" aria-hidden="true">
+          <defs>
+            <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#46b17c" />
+              <stop offset="1" stop-color="#1f6b4a" />
+            </linearGradient>
+          </defs>
+          <!-- 树顶金星 -->
+          <polygon class="star" points="70,2 74.5,13 86,13.6 77,20.6 80.2,32 70,25.4 59.8,32 63,20.6 54,13.6 65.5,13" fill="#f6c453" stroke="#e9a13b" stroke-width="1.4" stroke-linejoin="round" />
+          <!-- 一层层圆润的树枝 -->
+          <path d="M70,26 C60,40 50,50 42,58 C50,62 58,62 64,58 C62,64 64,68 70,68 C76,68 78,64 76,58 C82,62 90,62 98,58 C90,50 80,40 70,26 Z" fill="url(#treeGrad)" />
+          <path d="M70,52 C57,68 45,80 34,90 C44,95 54,95 62,90 C59,97 62,102 70,102 C78,102 81,97 78,90 C86,95 96,95 106,90 C95,80 83,68 70,52 Z" fill="url(#treeGrad)" />
+          <path d="M70,82 C54,100 40,114 26,126 C38,132 50,132 60,126 C56,134 61,140 70,140 C79,140 84,134 80,126 C90,132 102,132 114,126 C100,114 86,100 70,82 Z" fill="url(#treeGrad)" />
+          <!-- 枝头积雪 -->
+          <path d="M44,57 C52,61 60,61 66,57 C60,64 50,64 44,57 Z" fill="#ffffff" opacity="0.85" />
+          <path d="M36,89 C46,94 56,94 63,89 C56,97 43,97 36,89 Z" fill="#ffffff" opacity="0.85" />
+          <path d="M29,125 C41,131 53,131 61,125 C53,134 37,134 29,125 Z" fill="#ffffff" opacity="0.85" />
+          <path d="M79,125 C87,131 99,131 111,125 C103,134 87,134 79,125 Z" fill="#ffffff" opacity="0.7" />
+          <!-- 金色花环 -->
+          <path d="M46,62 Q70,76 94,62" fill="none" stroke="#f6c453" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 7" />
+          <path d="M38,94 Q70,110 102,94" fill="none" stroke="#f6c453" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 7" />
+          <path d="M32,128 Q70,144 108,128" fill="none" stroke="#f6c453" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 7" />
+          <!-- 闪闪的装饰球 -->
+          <circle class="orn" cx="70" cy="46" r="4.6" fill="#e8837a" />
+          <circle class="orn" cx="55" cy="72" r="4.6" fill="#f6c453" />
+          <circle class="orn" cx="85" cy="72" r="4.6" fill="#7aa8c9" />
+          <circle class="orn" cx="70" cy="88" r="4.6" fill="#f783ac" />
+          <circle class="orn" cx="45" cy="108" r="5" fill="#7aa8c9" />
+          <circle class="orn" cx="70" cy="114" r="5" fill="#e8837a" />
+          <circle class="orn" cx="95" cy="108" r="5" fill="#f6c453" />
+          <circle class="orn" cx="56" cy="128" r="4.2" fill="#f783ac" />
+          <circle class="orn" cx="84" cy="128" r="4.2" fill="#95d5b2" />
+          <circle cx="68.4" cy="44.4" r="1.4" fill="#ffffff" opacity="0.9" />
+          <circle cx="68.4" cy="112.4" r="1.5" fill="#ffffff" opacity="0.9" />
+          <!-- 树干 -->
+          <rect x="62" y="138" width="16" height="13" rx="2.5" fill="#8b5e3c" />
+          <!-- 树下礼物 -->
+          <g>
+            <rect x="30" y="140" width="22" height="16" rx="2.5" fill="#e8837a" />
+            <rect x="39" y="140" width="4" height="16" fill="#f6c453" />
+            <rect x="30" y="146" width="22" height="3.6" fill="#f6c453" />
+            <circle cx="37" cy="138" r="3.4" fill="none" stroke="#f6c453" stroke-width="2" />
+            <circle cx="45" cy="138" r="3.4" fill="none" stroke="#f6c453" stroke-width="2" />
+          </g>
+          <g>
+            <rect x="90" y="143" width="18" height="13" rx="2.5" fill="#7aa8c9" />
+            <rect x="97" y="143" width="4" height="13" fill="#ffffff" />
+            <rect x="90" y="148" width="18" height="3.2" fill="#ffffff" />
+          </g>
+          <!-- 树下积雪 -->
+          <ellipse cx="70" cy="157" rx="58" ry="7" fill="#ffffff" opacity="0.95" stroke="rgba(122,168,201,.4)" stroke-width="1" />
+          <circle cx="18" cy="152" r="2.4" fill="#ffffff" opacity="0.9" />
+          <circle cx="122" cy="152" r="2.4" fill="#ffffff" opacity="0.9" />
         </svg>
         <svg class="xmas-santa" viewBox="0 0 110 142" aria-hidden="true">
           <!-- 圆圆的身体 -->
