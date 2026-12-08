@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-08T04:33:43.578Z",
+  "label": "心情",
+  "attempted": 10,
+  "ok": 0,
+  "failures": [
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    },
+    {
+      "ok": false,
+      "statusCode": 403,
+      "message": "Received unexpected response code"
+    }
+  ]
+}
