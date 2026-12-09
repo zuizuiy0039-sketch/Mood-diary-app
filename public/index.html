@@ -3889,7 +3889,7 @@
           if(player || !window.YT || !YT.Player) return;
           player=new YT.Player('bgmPlayer',{height:'1',width:'1',videoId:'Sdh16YlinNE',
             playerVars:{autoplay:0,loop:1,playlist:'Sdh16YlinNE,Kg-mW8SyNVg,ypRTzt1KrF8,7gcCRAl58u4,7arOrCfvumQ,YmyCA91xJ5Y,JT_HHHbE2a0,m0z1XfphYzU,38viJ7KRFak,FcyP7sIeWaE,yXQViqx6GMY',playsinline:1},
-            events:{onReady:function(){ if(started){ player.playVideo(); playing=true; btn.innerHTML='⏸<span style="position:absolute;top:-7px;right:-7px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));pointer-events:none;">🎄</span>'; } },
+            events:{onReady:function(){ try{player.setVolume(55);}catch(e){} if(started){ player.playVideo(); playing=true; btn.innerHTML='⏸<span style="position:absolute;top:-7px;right:-7px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));pointer-events:none;">🎄</span>'; } },
               onStateChange:function(e){ try{ var idx=player.getPlaylistIndex(); if(idx>=0 && bgmNames[idx]) nowEl.textContent='🎵 正在放：'+bgmNames[idx]; }catch(err){} }}});
         }
         if(!window.YT){ var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
