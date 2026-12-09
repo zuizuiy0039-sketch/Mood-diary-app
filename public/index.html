@@ -1339,15 +1339,15 @@
         </div>
 
                 <div class="card">
-          <h2>💬 留言板</h2>
-          <p class="hint">路过的小伙伴，留句话再走吧 💗</p>
+          <h2>🐾 留言板</h2>
+          <p class="hint">路过的小伙伴，踩个小爪印再走吧 🐾</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <input type="text" id="gbName" maxlength="20" placeholder="你的名字（可不填）" style="flex:1 1 120px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);" />
           </div>
           <div style="margin-bottom:8px;">
             <textarea id="gbText" maxlength="200" rows="2" placeholder="想对 YANG 说的话……" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);resize:vertical;"></textarea>
           </div>
-          <button class="btn" id="gbSubmit" type="button">留言 💗</button>
+          <button class="btn" id="gbSubmit" type="button">踩个爪印 🐾</button>
           <p id="gbNote" style="font-size:13px;color:var(--ink-soft);margin:8px 0 0;min-height:1.2em;"></p>
           <div id="gbList" style="margin-top:12px;"></div>
         </div>
@@ -4025,7 +4025,7 @@
         function addItem(it,prepend){
           var div=document.createElement('div');
           div.style.cssText='background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;';
-          div.innerHTML='<div style="font-weight:700;font-size:14px;">'+esc(it.name)+' <span style="font-weight:400;color:var(--ink-soft);font-size:12px;">'+esc(it.date)+'</span></div><div style="font-size:14px;margin-top:4px;white-space:pre-wrap;">'+esc(it.text)+'</div>';
+          div.innerHTML='<div style="font-weight:700;font-size:14px;">🐾 '+esc(it.name)+' <span style="font-weight:400;color:var(--ink-soft);font-size:12px;">'+esc(it.date)+'</span></div><div style="font-size:14px;margin-top:4px;white-space:pre-wrap;">'+esc(it.text)+'</div>';
           if(prepend) listEl.insertBefore(div,listEl.firstChild); else listEl.appendChild(div);
         }
         fetch('/api/guestbook').then(function(r){return r.json();}).then(function(list){
@@ -4043,7 +4043,7 @@
           .then(function(res){
             btn.disabled=false;
             if(res.ok&&res.d&&res.d.item){
-              note.textContent='留言成功啦 💗'; note.style.color='#2e7d32';
+              note.textContent='爪印踩好啦 🐾'; note.style.color='#2e7d32';
               var hint=listEl.querySelector('.hint'); if(hint) hint.remove();
               addItem(res.d.item,true);
               document.getElementById('gbText').value='';
