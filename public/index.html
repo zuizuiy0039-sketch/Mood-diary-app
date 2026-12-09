@@ -3836,6 +3836,7 @@
   
     <div id="bgmPlayer" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
     <button id="bgmBtn" aria-label="背景音乐" style="position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:46;border:0;border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:14px;cursor:pointer;">🎵 背景音乐</button>
+    <button id="bgmNext" aria-label="下一首" style="position:fixed;left:132px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:46;border:0;border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:14px;cursor:pointer;">⏭ 下一首</button>
     <script>
       (function(){
         var started=false, playing=false, player=null;
@@ -3855,6 +3856,12 @@
           if(player && player.playVideo){ player.playVideo(); playing=true; btn.textContent='🎵 播放中'; }
         }
         document.addEventListener('pointerdown',start,{once:false});
+        var nextBtn=document.getElementById('bgmNext');
+        nextBtn.addEventListener('click',function(e){
+          e.stopPropagation();
+          if(!started){ start(); return; }
+          if(player && player.nextVideo){ player.nextVideo(); playing=true; btn.textContent='🎵 播放中'; }
+        });
         btn.addEventListener('click',function(e){
           e.stopPropagation();
           if(!started){ start(); return; }
