@@ -3835,10 +3835,10 @@
 
   
     <div id="bgmPlayer" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
-    <button id="bgmBtn" aria-label="背景音乐" style="position:fixed;left:14px;top:calc(50% - 56px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:12px;cursor:pointer;">🎵 背景音乐</button>
-    <button id="bgmNext" aria-label="下一首" style="position:fixed;left:14px;top:calc(50% - 20px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:12px;cursor:pointer;">⏭ 下一首</button>
-    <button id="bgmList" aria-label="选歌" style="position:fixed;left:14px;top:calc(50% + 16px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:12px;cursor:pointer;">🎧 选歌</button>
-    <div id="bgmPanel" style="display:none;position:fixed;left:14px;top:calc(50% + 52px);z-index:47;background:rgba(255,255,255,.96);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;max-width:min(320px,calc(100vw - 28px));max-height:55vh;overflow:auto;font-size:14px;">
+    <button id="bgmBtn" aria-label="背景音乐" style="position:fixed;left:8px;top:calc(50% - 62px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;width:36px;height:36px;padding:0;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:16px;cursor:pointer;">🎵</button>
+    <button id="bgmNext" aria-label="下一首" style="position:fixed;left:8px;top:calc(50% - 18px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;width:36px;height:36px;padding:0;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:16px;cursor:pointer;">⏭</button>
+    <button id="bgmList" aria-label="选歌" style="position:fixed;left:8px;top:calc(50% + 26px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;width:36px;height:36px;padding:0;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:16px;cursor:pointer;">🎧</button>
+    <div id="bgmPanel" style="display:none;position:fixed;left:8px;top:calc(50% + 70px);z-index:47;background:rgba(255,255,255,.96);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;max-width:min(320px,calc(100vw - 28px));max-height:55vh;overflow:auto;font-size:14px;">
       <div id="bgmNow" style="font-weight:700;margin:2px 2px 8px;">🎵 背景音乐</div>
       <div id="bgmSongs"></div>
     </div>
@@ -3855,7 +3855,7 @@
           b.addEventListener('click',function(e){
             e.stopPropagation();
             started=true;
-            if(player && player.playVideoAt){ player.playVideoAt(i); playing=true; btn.textContent='🎵 播放中'; }
+            if(player && player.playVideoAt){ player.playVideoAt(i); playing=true; btn.textContent='⏸'; }
             nowEl.textContent='🎵 正在放：'+name;
           });
           songsEl.appendChild(b);
@@ -3868,7 +3868,7 @@
           if(player || !window.YT || !YT.Player) return;
           player=new YT.Player('bgmPlayer',{height:'1',width:'1',videoId:'Sdh16YlinNE',
             playerVars:{autoplay:0,loop:1,playlist:'Sdh16YlinNE,Kg-mW8SyNVg,ypRTzt1KrF8,7gcCRAl58u4,7arOrCfvumQ,YmyCA91xJ5Y,JT_HHHbE2a0,m0z1XfphYzU,38viJ7KRFak,FcyP7sIeWaE,yXQViqx6GMY',playsinline:1},
-            events:{onReady:function(){ if(started){ player.playVideo(); playing=true; btn.textContent='🎵 播放中'; } },
+            events:{onReady:function(){ if(started){ player.playVideo(); playing=true; btn.textContent='⏸'; } },
               onStateChange:function(e){ try{ var idx=player.getPlaylistIndex(); if(idx>=0 && bgmNames[idx]) nowEl.textContent='🎵 正在放：'+bgmNames[idx]; }catch(err){} }}});
         }
         if(!window.YT){ var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
@@ -3877,20 +3877,20 @@
         if(window.YT && YT.Player) makePlayer();
         function start(){
           if(started) return; started=true;
-          if(player && player.playVideo){ player.playVideo(); playing=true; btn.textContent='🎵 播放中'; }
+          if(player && player.playVideo){ player.playVideo(); playing=true; btn.textContent='⏸'; }
         }
         document.addEventListener('pointerdown',start,{once:false});
         var nextBtn=document.getElementById('bgmNext');
         nextBtn.addEventListener('click',function(e){
           e.stopPropagation();
           if(!started){ start(); return; }
-          if(player && player.nextVideo){ player.nextVideo(); playing=true; btn.textContent='🎵 播放中'; }
+          if(player && player.nextVideo){ player.nextVideo(); playing=true; btn.textContent='⏸'; }
         });
         btn.addEventListener('click',function(e){
           e.stopPropagation();
           if(!started){ start(); return; }
-          if(playing){ player.pauseVideo(); playing=false; btn.textContent='🎵 背景音乐'; }
-          else { player.playVideo(); playing=true; btn.textContent='🎵 播放中'; }
+          if(playing){ player.pauseVideo(); playing=false; btn.textContent='🎵'; }
+          else { player.playVideo(); playing=true; btn.textContent='⏸'; }
         });
       })();
     </script>
