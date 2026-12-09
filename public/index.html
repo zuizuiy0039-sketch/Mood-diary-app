@@ -692,14 +692,14 @@
       .corner-cat {
         position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 44; width: 150px;
-        animation: dogWalk 33.2s linear infinite; will-change: left;
+        animation: dogWalk 24.99s linear infinite; will-change: left;
       }
       /* 金毛狗狗在页面底部来回散步，走到头自然转身（和动图同步） */
       @keyframes dogWalk {
         0% { left: 12px; }
-        27.1% { left: calc(100vw - 178px); }
-        47.0% { left: calc(100vw - 178px); }
-        80.1% { left: 12px; }
+        24.5% { left: calc(100vw - 178px); }
+        46.9% { left: calc(100vw - 178px); }
+        77.6% { left: 12px; }
         100% { left: 12px; }
       }
 
@@ -1798,7 +1798,7 @@
     <div class="corner-cat">
       <div class="cat-bubble" id="catBubble" role="status"></div>
       <button type="button" class="cat-btn" id="catBtn" aria-label="角落里的金毛狗狗，点一下和它说话">
-        <img class="dog-img" src="/dog.webp?v=16"   alt="" draggable="false" />
+        <img class="dog-img" src="/dog.webp?v=17"   alt="" draggable="false" />
       </button>
     </div>
 
