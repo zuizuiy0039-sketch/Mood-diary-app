@@ -1903,6 +1903,12 @@
           fest = { key: "halloween", greet: "🎃 万圣节快乐", particle: { shape: "circle", colors: ["#ffa94d", "#e8590c", "#ffd8a8"], count: 55 } };
         } else if (inRange(1101, 228)) {
           fest = { particle: { shape: "snow", colors: ["#ffffff"], count: 70 } };
+        } else if (m >= 3 && m <= 5) {
+          fest = { key: "spring", greet: "🌸 春天到啦，花瓣飘飘", particle: { shape: "petal", colors: ["#ffc9d6", "#ffb3c8", "#ffe3ec"], count: 45 } };
+        } else if (m >= 6 && m <= 8) {
+          fest = { key: "summernight", greet: "✨ 夏夜的萤火虫", particle: { shape: "firefly", colors: ["#ffe066", "#fff3bf", "#d3f9d8"], count: 40 } };
+        } else if (m >= 9 && m <= 11) {
+          fest = { key: "autumn", greet: "🍁 秋天到啦，枫叶飘飘", particle: { shape: "petal", colors: ["#ffa94d", "#ff8787", "#ffd8a8", "#e8590c"], count: 45 } };
         }
         if (fest) {
           window.__festParticle = fest.particle;
@@ -2923,7 +2929,7 @@
         function draw() {
           ctx.clearRect(0, 0, W, H);
           ctx.shadowColor = "rgba(122, 168, 201, .55)";
-          ctx.shadowBlur = cfg.shape === "snow" ? 3 : 0;
+          ctx.shadowBlur = cfg.shape === "snow" ? 3 : (cfg.shape === "firefly" ? 12 : 0); ctx.shadowColor = cfg.shape === "firefly" ? "rgba(255,224,102,.9)" : "rgba(122,168,201,.55)";
           for (var i = 0; i < flakes.length; i++) {
             var f = flakes[i];
             var x = f.x + Math.sin(f.phase) * f.sway * 0.35;
