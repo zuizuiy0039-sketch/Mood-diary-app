@@ -690,17 +690,17 @@
 
       /* ---------- 角落小猫 ---------- */
       .corner-cat {
-        position: fixed; left: 140px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 44; width: 150px;
         animation: dogWalk 41.16s linear infinite; will-change: left;
       }
       /* 金毛狗狗在页面底部来回散步，走到头自然转身（和动图同步） */
       @keyframes dogWalk {
-        0% { left: 140px; }
+        0% { left: 12px; }
         24.5% { left: calc(100vw - 196px); }
         46.9% { left: calc(100vw - 196px); }
-        77.6% { left: 140px; }
-        100% { left: 140px; }
+        77.6% { left: 12px; }
+        100% { left: 12px; }
       }
 
       .dog-img { width: 150px; height: auto; display: block; }
@@ -3835,10 +3835,10 @@
 
   
     <div id="bgmPlayer" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
-    <button id="bgmBtn" aria-label="背景音乐" style="position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:46;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:8px 14px;background:linear-gradient(135deg,rgba(255,183,213,.92),rgba(255,138,180,.92));color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(190,60,110,.45);box-shadow:0 6px 18px rgba(244,114,182,.45),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(6px);font-size:14px;cursor:pointer;">🎵 背景音乐</button>
-    <button id="bgmNext" aria-label="下一首" style="position:fixed;left:14px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:46;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:8px 14px;background:linear-gradient(135deg,rgba(255,183,213,.92),rgba(255,138,180,.92));color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(190,60,110,.45);box-shadow:0 6px 18px rgba(244,114,182,.45),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(6px);font-size:14px;cursor:pointer;">⏭ 下一首</button>
-    <button id="bgmList" aria-label="选歌" style="position:fixed;left:14px;bottom:calc(102px + env(safe-area-inset-bottom,0px));z-index:46;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:8px 14px;background:linear-gradient(135deg,rgba(255,183,213,.92),rgba(255,138,180,.92));color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(190,60,110,.45);box-shadow:0 6px 18px rgba(244,114,182,.45),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(6px);font-size:14px;cursor:pointer;">🎧 选歌</button>
-    <div id="bgmPanel" style="display:none;position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:47;background:rgba(255,255,255,.96);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;max-width:min(320px,calc(100vw - 28px));max-height:55vh;overflow:auto;font-size:14px;">
+    <button id="bgmBtn" aria-label="背景音乐" style="position:fixed;left:14px;top:calc(50% - 72px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:8px 14px;background:rgba(255,240,246,.38);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:14px;cursor:pointer;">🎵 背景音乐</button>
+    <button id="bgmNext" aria-label="下一首" style="position:fixed;left:14px;top:calc(50% - 28px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:8px 14px;background:rgba(255,240,246,.38);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:14px;cursor:pointer;">⏭ 下一首</button>
+    <button id="bgmList" aria-label="选歌" style="position:fixed;left:14px;top:calc(50% + 16px);z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:8px 14px;background:rgba(255,240,246,.38);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:14px;cursor:pointer;">🎧 选歌</button>
+    <div id="bgmPanel" style="display:none;position:fixed;left:14px;top:calc(50% + 60px);z-index:47;background:rgba(255,255,255,.96);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;max-width:min(320px,calc(100vw - 28px));max-height:55vh;overflow:auto;font-size:14px;">
       <div id="bgmNow" style="font-weight:700;margin:2px 2px 8px;">🎵 背景音乐</div>
       <div id="bgmSongs"></div>
     </div>
