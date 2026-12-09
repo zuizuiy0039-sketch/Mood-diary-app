@@ -233,8 +233,8 @@ app.get('/api/bgm-audio', async (req, res) => {
     for (const h of ['content-length', 'content-range', 'accept-ranges']) {
       const v = upstream.headers.get(h); if (v) res.set(h, v);
     }
-    const buf = Buffer.from(await upstream.arrayBuffer());
-    res.send(buf);
+    const { Readable } = require('stream');
+    Readable.fromWeb(upstream.body).pipe(res);
   } catch (e) { res.status(502).end(); }
 });
 
