@@ -3885,6 +3885,9 @@
           holder.innerHTML='<audio id="bgmAudio" autoplay src="/api/bgm-audio?bvid='+bvids[idx]+'"></audio>';
           var au=document.getElementById('bgmAudio');
           if(au){ au.play().catch(function(){}); au.onended=function(){ play(idx+1); }; }
+          // 预加载下一首，跳歌更顺
+          var nx=document.createElement('audio'); nx.preload='auto';
+          nx.src='/api/bgm-audio?bvid='+bvids[(idx+1)%bvids.length];
           clearTimeout(timer);
           timer=setTimeout(function(){ play(idx+1); }, durs[idx]*1000);
         }
