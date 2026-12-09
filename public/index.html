@@ -2198,6 +2198,14 @@
         renderCalendar();
       });
       renderCalendar();
+      // 日历点点跟上新发的心情
+      fetch("/api/entries").then(function (r) { return r.json(); }).then(function (entries) {
+        if (!entries || !entries.length) return;
+        entries.forEach(function (e) {
+          if (e && e.date && e.mood && MOOD_COLORS[e.mood]) publicMoods[e.date] = e.mood;
+        });
+        renderCalendar();
+      }).catch(function () {});
 
       // ---------- 照片大图查看（合照、照片墙、心情分享、日记里配的照片都能点开） ----------
       var lb = $("lightbox"), lbImg = $("lbImg"), lbCap = $("lbCap");
