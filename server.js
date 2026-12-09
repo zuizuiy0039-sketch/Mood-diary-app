@@ -23,6 +23,7 @@ const FOOD_PATH = 'data/food.json';
 const SCENERY_PATH = 'data/scenery.json';
 const FOODMAP_PATH = 'data/foodmap.json';
 const RSS_STATS_PATH = 'data/rss-stats.json';
+const GUESTBOOK_PATH = 'data/guestbook.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -748,6 +749,43 @@ app.post('/api/like', async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'like_failed' });
   }
+});
+
+
+// ---------- 留言板 ----------
+const guestHits = new Map();
+app.get('/api/guestbook', async (req, res) => {
+  try {
+    const cached = cacheGet('guestbook');
+    if (cached) return res.json(cached);
+    if (!process.env.GITHUB_TOKEN) return res.json([]);
+    const { data } = await ghReadJson(GUESTBOOK_PATH, []);
+    const list = Array.isArray(data) ? data : [];
+    cache.guestbook = { data: list, at: Date.now() };
+    res.json(list);
+  } catch (err) { console.error(err); res.json([]); }
+});
+app.post('/api/guestbook', async (req, res) => {
+  const b = req.body || {};
+  const name = String(b.name || '').trim().slice(0, 20) || '路过的小伙伴';
+  const text = String(b.text || '').trim().slice(0, 200);
+  if (!text) return res.status(400).json({ error: 'empty' });
+  const ip = req.headers['x-forwarded-for'] || req.ip || '';
+  const last = guestHits.get(ip) || 0;
+  if (Date.now() - last < 60 * 1000) return res.status(429).json({ error: 'too_fast' });
+  guestHits.set(ip, Date.now());
+  try {
+    const item = await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(GUESTBOOK_PATH, []);
+      const list = Array.isArray(data) ? data : [];
+      const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), name, text, date: todayJST() };
+      list.unshift(it);
+      await ghWriteJson(GUESTBOOK_PATH, list.slice(0, 200), sha, '新留言');
+      cache.guestbook = { data: list.slice(0, 200), at: Date.now() };
+      return it;
+    });
+    res.json({ ok: true, item });
+  } catch (err) { console.error(err); res.status(500).json({ error: 'save_failed' }); }
 });
 
 // ---------- 合照 ----------
