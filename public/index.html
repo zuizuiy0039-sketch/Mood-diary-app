@@ -628,7 +628,7 @@
 
       /* ---------- 爱心按钮（纯玩，不保存） ---------- */
       .love-btn {
-        position: fixed; right: 16px; bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+        position: fixed; right: 16px; bottom: calc(118px + env(safe-area-inset-bottom, 0px));
         z-index: 45; border: 1.5px solid var(--line); cursor: pointer;
         background: var(--card); color: var(--ink);
         border-radius: 999px; padding: 9px 16px 9px 13px;
@@ -679,19 +679,19 @@
       /* ---------- 角落小猫 ---------- */
       .corner-cat {
         position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-        z-index: 44; width: 122px;
+        z-index: 44; width: 150px;
         animation: dogWalk 18.03s ease-in-out infinite;
       }
       /* 金毛狗狗在页面底部来回散步，走到头自然转身（和动图同步） */
       @keyframes dogWalk {
         0% { left: 12px; }
-        33.7% { left: calc(100vw - 150px); }
-        45.9% { left: calc(100vw - 150px); }
+        33.7% { left: calc(100vw - 178px); }
+        45.9% { left: calc(100vw - 178px); }
         88.8% { left: 12px; }
         100% { left: 12px; }
       }
 
-      .dog-img { width: 122px; height: auto; display: block; }
+      .dog-img { width: 150px; height: auto; display: block; }
       .cat-btn { border: 0; background: transparent; cursor: pointer; padding: 0; width: 122px; min-height: 0; display: block; }
       .dog-sprite {
         width: 122px; height: 87px; display: block;
