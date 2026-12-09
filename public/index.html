@@ -1338,7 +1338,21 @@
           </div>
         </div>
 
-        <div class="card">
+                <div class="card">
+          <h2>💬 留言板</h2>
+          <p class="hint">路过的小伙伴，留句话再走吧 💗</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <input type="text" id="gbName" maxlength="20" placeholder="你的名字（可不填）" style="flex:1 1 120px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);" />
+          </div>
+          <div style="margin-bottom:8px;">
+            <textarea id="gbText" maxlength="200" rows="2" placeholder="想对 YANG 说的话……" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);resize:vertical;"></textarea>
+          </div>
+          <button class="btn" id="gbSubmit" type="button">留言 💗</button>
+          <p id="gbNote" style="font-size:13px;color:var(--ink-soft);margin:8px 0 0;min-height:1.2em;"></p>
+          <div id="gbList" style="margin-top:12px;"></div>
+        </div>
+
+<div class="card">
           <h2>💑 我们的合照</h2>
           <style>
             #photoForm { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 12px 13px; margin: 10px 0 14px; }
@@ -4000,6 +4014,42 @@
             img.src=reader.result;
           };
           reader.readAsDataURL(f);
+        });
+      })();
+    </script>
+
+    <script>
+      (function(){
+        var listEl=document.getElementById('gbList'); if(!listEl) return;
+        function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+        function addItem(it,prepend){
+          var div=document.createElement('div');
+          div.style.cssText='background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;';
+          div.innerHTML='<div style="font-weight:700;font-size:14px;">'+esc(it.name)+' <span style="font-weight:400;color:var(--ink-soft);font-size:12px;">'+esc(it.date)+'</span></div><div style="font-size:14px;margin-top:4px;white-space:pre-wrap;">'+esc(it.text)+'</div>';
+          if(prepend) listEl.insertBefore(div,listEl.firstChild); else listEl.appendChild(div);
+        }
+        fetch('/api/guestbook').then(function(r){return r.json();}).then(function(list){
+          if(!list||!list.length){ listEl.innerHTML='<p class="hint">还没有留言，来当第一个吧 🌸</p>'; return; }
+          list.forEach(function(it){ addItem(it,false); });
+        }).catch(function(){});
+        var btn=document.getElementById('gbSubmit'),note=document.getElementById('gbNote');
+        btn.addEventListener('click',function(){
+          var text=document.getElementById('gbText').value.trim();
+          if(!text){ note.textContent='先写点什么哦'; note.style.color='#c62828'; return; }
+          btn.disabled=true; note.textContent='发送中……'; note.style.color='';
+          fetch('/api/guestbook',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name:document.getElementById('gbName').value.trim(),text:text})})
+          .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+          .then(function(res){
+            btn.disabled=false;
+            if(res.ok&&res.d&&res.d.item){
+              note.textContent='留言成功啦 💗'; note.style.color='#2e7d32';
+              var hint=listEl.querySelector('.hint'); if(hint) hint.remove();
+              addItem(res.d.item,true);
+              document.getElementById('gbText').value='';
+            } else if(res.d&&res.d.error==='too_fast'){ note.textContent='留得太快啦，等一分钟再来'; note.style.color='#c62828'; }
+            else { note.textContent='发送失败，请稍后再试'; note.style.color='#c62828'; }
+          }).catch(function(){ btn.disabled=false; note.textContent='发送失败，请稍后再试'; note.style.color='#c62828'; });
         });
       })();
     </script>
