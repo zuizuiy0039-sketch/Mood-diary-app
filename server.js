@@ -215,6 +215,29 @@ app.get('/dog.webp', (req, res) => { res.set('Content-Type', 'image/webp'); res.
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
+// 背景音乐音频流（B站音源，国内也能听）：取音频地址后转发
+const BGM_BVIDS = new Set(['BV1npxc6qE1J','BV1y82uB2ET4','BV1dV411B7Xi','BV1Tk4y1m7jH','BV154K86ZEMV','BV1bs411Z7qB','BV1tspje3Ejz','BV1ZrubzJEci','BV1LG411k7Bi','BV11J4m1473i','BV1mT411x7iQ','BV1zD4y1W7Gq','BV19T411Z7DU','BV1jZbf6zECo','BV1LT3E66ETC']);
+app.get('/api/bgm-audio', async (req, res) => {
+  const bvid = String(req.query.bvid || '');
+  if (!BGM_BVIDS.has(bvid)) return res.status(400).end();
+  const headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36', Referer: 'https://www.bilibili.com/' };
+  try {
+    const page = await (await fetch('https://api.bilibili.com/x/player/pagelist?bvid=' + bvid, { headers })).json();
+    const cid = page.data[0].cid;
+    const play = await (await fetch('https://api.bilibili.com/x/player/playurl?bvid=' + bvid + '&cid=' + cid + '&fnval=16&fourk=1', { headers })).json();
+    const audios = play.data.dash.audio.slice().sort((a, b) => b.bandwidth - a.bandwidth);
+    const url = audios[0].baseUrl || audios[0].base_url;
+    const upstream = await fetch(url, { headers: { ...headers, ...(req.headers.range ? { Range: req.headers.range } : {}) } });
+    res.status(upstream.status);
+    res.set('Content-Type', upstream.headers.get('content-type') || 'audio/mp4');
+    for (const h of ['content-length', 'content-range', 'accept-ranges']) {
+      const v = upstream.headers.get(h); if (v) res.set(h, v);
+    }
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.send(buf);
+  } catch (e) { res.status(502).end(); }
+});
+
 // ---------- RSS 订阅 ----------
 const SITE_URL = 'https://mood-diary-app.onrender.com';
 function escXml(s) {
