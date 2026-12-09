@@ -451,9 +451,10 @@ app.post('/api/entries', async (req, res) => {
   if (text.length > 500) return res.status(400).json({ error: 'bad_text' });
   if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return res.status(400).json({ error: 'bad_video_url' });
   try {
-    let photoUrl = '';
-    const photoRaw = String(b.photo || '');
-    if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    const photoRaws = (Array.isArray(b.photos) ? b.photos : [b.photo]).map((p) => String(p || '')).filter(Boolean).slice(0, 4);
+    const photoUrls = [];
+    for (const raw of photoRaws) photoUrls.push(await saveImageDataUrl(raw));
+    const photoUrl = photoUrls[0] || '';
     if (videoUrl) videoUrl = await resolveVideoUrl(videoUrl);
     if (!text && !photoUrl && !videoUrl) return res.status(400).json({ error: 'bad_text' });
     const entry = await serializeWrite(async () => {
@@ -468,6 +469,7 @@ app.post('/api/entries', async (req, res) => {
         text,
         fun,
         photo: photoUrl,
+        photos: photoUrls,
         videoUrl,
       };
       list.unshift(item);
