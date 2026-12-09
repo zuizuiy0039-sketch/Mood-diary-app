@@ -3834,6 +3834,27 @@
       </script>
 
   
+    <div id="dreamLayer" aria-hidden="true" style="position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;background:radial-gradient(600px 300px at 15% 0%,rgba(255,182,213,.28),transparent 70%),radial-gradient(700px 350px at 85% 10%,rgba(173,216,255,.25),transparent 70%),radial-gradient(800px 400px at 50% 110%,rgba(216,180,254,.22),transparent 70%);"></div>
+    <style>
+      @keyframes dreamTwinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.25)}}
+      @keyframes dreamFloat{0%{transform:translateY(0)}100%{transform:translateY(-18px)}}
+      .dream-star{position:absolute;color:#fff;text-shadow:0 0 8px rgba(255,182,213,.95),0 0 16px rgba(173,216,255,.8);animation:dreamTwinkle 2.8s ease-in-out infinite;}
+    </style>
+    <script>
+      (function(){
+        var layer=document.getElementById('dreamLayer'); if(!layer) return;
+        var chars=['✦','✧','⋆','✩'];
+        for(var i=0;i<42;i++){
+          var s=document.createElement('span'); s.className='dream-star';
+          s.textContent=chars[i%chars.length];
+          s.style.left=(Math.random()*98)+'%'; s.style.top=(Math.random()*96)+'%';
+          s.style.fontSize=(8+Math.random()*13)+'px';
+          s.style.animationDelay=(Math.random()*2.8)+'s';
+          s.style.animationDuration=(2.2+Math.random()*2.4)+'s';
+          layer.appendChild(s);
+        }
+      })();
+    </script>
     <div id="bgmPlayer" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
     <button id="bgmBtn" aria-label="背景音乐" style="position:fixed;right:8px;top:70px;z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;width:36px;height:36px;padding:0;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:16px;cursor:pointer;">🎵<span style="position:absolute;top:-7px;right:-7px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));pointer-events:none;">🎄</span></button>
     <button id="bgmNext" aria-label="下一首" style="position:fixed;right:8px;top:114px;z-index:46;border:1px solid rgba(255,255,255,.65);border-radius:999px;width:36px;height:36px;padding:0;background:rgba(255,255,255,.14);color:#c2185b;font-weight:700;box-shadow:0 6px 20px rgba(190,90,130,.25),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);font-size:16px;cursor:pointer;">⏭<span style="position:absolute;top:-7px;right:-7px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));pointer-events:none;">❄️</span></button>
