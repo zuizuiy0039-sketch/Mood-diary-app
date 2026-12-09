@@ -1604,8 +1604,6 @@
 
         <div class="card">
           <h2>我的歌单</h2>
-          <button class="btn" id="continuousSong">▶️ 连续播放</button>
-          <p class="hint" id="shuffleNote">点连续播放，轮着放</p>
           <div id="songList"></div>
         </div>
       </section>
@@ -2605,7 +2603,7 @@
           setTimeout(buildMainPlayer, 3000);
         }
       }
-      $("continuousSong").addEventListener("click", function () {
+      var __cs=$("continuousSong"); if(__cs) __cs.addEventListener("click", function () {
         var btn = $("continuousSong");
         if (continuousOn) {
           stopContinuousPlayback();
