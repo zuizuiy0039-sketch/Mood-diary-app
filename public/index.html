@@ -541,7 +541,7 @@
       /* ---------- 圣诞彩灯（纯装饰，不接收点击；仅圣诞季由脚本加 .xmas-on 显示） ---------- */
       .xmas-lights {
         display: none; justify-content: space-between; align-items: flex-start;
-        height: 38px; padding: 0 6px; pointer-events: none;
+        height: 34px; padding: 2px 6px 0; pointer-events: none;
       }
       body.xmas-on .xmas-lights { display: flex; }
       .xmas-lights .bulb {
@@ -575,6 +575,11 @@
       @media (prefers-reduced-motion: reduce) {
         .xmas-lights .bulb::after { animation: none; }
       }
+
+      .xmas-lights .sock { font-size: 21px; line-height: 1; display: inline-block; transform-origin: top center; animation: sockSwing 2.6s ease-in-out infinite; }
+      .xmas-lights .sock:nth-child(2n) { animation-delay: .6s; }
+      .xmas-lights .sock:nth-child(3n) { animation-delay: 1.2s; }
+      @keyframes sockSwing { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
       .xmas-greet {
         display: none; align-items: center; gap: 6px;
         margin-top: 12px; margin-left: 8px; padding: 6px 12px;
@@ -813,10 +818,10 @@
       </div>
 
       <div class="xmas-lights" aria-hidden="true">
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span>
+        <span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span>
+        <span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span>
+        <span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span><span class="sock">🧦</span>
       </div>
 
       <header class="hello">
