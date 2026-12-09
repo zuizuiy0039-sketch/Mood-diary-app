@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" /></noscript>
     <link rel="icon" type="image/png" href="/apple-touch-icon.png" />
@@ -28,7 +28,7 @@
       // 先按系统外观定好白天/夜晚，避免页面打开时闪一下
       (function () {
         var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.setAttribute("data-mode", dark ? "dark" : "light");
+        document.documentElement.setAttribute("data-mode", "light");
       })();
     </script>
     <style>
@@ -801,11 +801,7 @@
       .panel[hidden] { display: none; }
       footer { text-align: center; font-size: 12.5px; color: var(--ink-soft); padding: 10px 0 0; }
     </style>
-  <style id="glassStyle">
-.card{background:rgba(255,255,255,.52)!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(255,255,255,.65)!important;box-shadow:0 10px 34px rgba(190,120,160,.18)!important;}
-:root[data-mode="dark"] .card{background:rgba(70,58,86,.55)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 10px 34px rgba(0,0,0,.35)!important;}
-</style>
-</head>
+  </head>
   <body>
     <canvas id="snowCanvas" aria-hidden="true"></canvas>
     <div class="snow-ground" aria-hidden="true">
@@ -2040,7 +2036,7 @@
       (function () {
         var root = document.documentElement;
         var mq = window.matchMedia("(prefers-color-scheme: dark)");
-        var modeChoice = "auto";
+        var modeChoice = "light";
         function applyMode() {
           var dark = modeChoice === "dark" || (modeChoice === "auto" && mq.matches);
           root.setAttribute("data-mode", dark ? "dark" : "light");
