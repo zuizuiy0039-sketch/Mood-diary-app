@@ -3074,8 +3074,8 @@
         });
 
         // ---------- 写心情表单 ----------
-        var note = document.getElementById("wallNote");
-        var btn = document.getElementById("wallSubmit");
+        var note = document.getElementById("wfNote");
+        var btn = document.getElementById("wfSubmit");
         if (!btn) return;
         // 发布表单的照片：选好后先压到最长边 2400px、JPEG 0.92 再发
         var wfPhotoFile = null;
@@ -3127,7 +3127,7 @@
         }
         btn.addEventListener("click", function () {
           var text = document.getElementById("wfText").value.trim();
-          var pw = document.getElementById("wallPassword").value;
+          var pw = document.getElementById("wfPassword").value;
           var videoUrl = document.getElementById("wfVideoUrl").value.trim();
           if (!text && !wfPhotoFile && !videoUrl) { note.textContent = "写一句话、加一张照片或贴一个视频链接再发布哦"; note.className = "wf-note err"; return; }
           if (!pw) { note.textContent = "请输入发布密码"; note.className = "wf-note err"; return; }
@@ -3944,6 +3944,62 @@
           e.stopPropagation();
           if(!started){ play(0); return; }
           if(playing) stop(); else play(idx);
+        });
+      })();
+    </script>
+
+    <script>
+      (function(){
+        var grid=document.getElementById('wallGrid'); if(!grid) return;
+        function addWall(p){
+          if(!p||!p.url) return;
+          var fig=document.createElement('figure'); fig.className='w3';
+          var img=document.createElement('img'); img.src=p.url; img.loading='lazy';
+          img.alt='照片墙'+(p.caption?'：'+p.caption:''); img.style.cursor='pointer';
+          img.addEventListener('click',function(){
+            var lb=document.getElementById('lightbox'),li=document.getElementById('lbImg'),lc=document.getElementById('lbCap');
+            if(lb&&li){ li.src=p.url; li.alt=img.alt; if(lc) lc.textContent=p.caption||''; lb.classList.add('open'); }
+          });
+          fig.appendChild(img); grid.insertBefore(fig,grid.firstChild);
+        }
+        fetch('/api/photos?kind=wall').then(function(r){return r.json();}).then(function(list){
+          if(list&&list.length) list.slice().reverse().forEach(addWall);
+        }).catch(function(){});
+        var fi=document.getElementById('wallFile'),nm=document.getElementById('wallName'),note=document.getElementById('wallNote'),btn=document.getElementById('wallSubmit');
+        if(!fi||!btn) return;
+        fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; nm.textContent=f?f.name:'还没选照片'; });
+        function fail(m){ note.textContent=m; note.style.color='#c62828'; note.style.fontWeight='700'; }
+        btn.addEventListener('click',function(){
+          var f=fi.files&&fi.files[0], pw=document.getElementById('wallPassword').value;
+          if(!f){fail('先选一张照片哦');return;}
+          if(!pw){fail('请输入发布密码');return;}
+          btn.disabled=true; note.textContent='上传中……'; note.style.color=''; note.style.fontWeight='';
+          var reader=new FileReader();
+          reader.onerror=function(){btn.disabled=false;fail('这张照片读不出来，换一张试试');};
+          reader.onload=function(){
+            var img=new Image();
+            img.onerror=function(){btn.disabled=false;fail('这张照片读不出来，换一张试试');};
+            img.onload=function(){
+              var scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
+              var c=document.createElement('canvas');
+              c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+              c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+              c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+              fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({password:pw,kind:'wall',image:c.toDataURL('image/jpeg',0.92),caption:document.getElementById('wallCaption').value.trim()})})
+              .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+              .then(function(res){
+                btn.disabled=false;
+                if(res.ok&&res.d&&res.d.photo){
+                  note.textContent='上传成功啦 💗'; note.style.color='#2e7d32'; note.style.fontWeight='700';
+                  addWall(res.d.photo); fi.value=''; document.getElementById('wallCaption').value=''; nm.textContent='还没选照片';
+                } else if(res.d&&res.d.error==='wrong_password') fail('密码不对');
+                else fail('上传失败，请稍后再试');
+              }).catch(function(){btn.disabled=false;fail('上传失败，请稍后再试');});
+            };
+            img.src=reader.result;
+          };
+          reader.readAsDataURL(f);
         });
       })();
     </script>
