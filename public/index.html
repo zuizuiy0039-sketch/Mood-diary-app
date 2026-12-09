@@ -692,7 +692,7 @@
       .corner-cat {
         position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 44; width: 150px;
-        animation: dogWalk 46s ease-in-out infinite;
+        animation: dogWalk 46s linear infinite; will-change: left;
       }
       /* 金毛狗狗在页面底部来回散步，走到头自然转身（和动图同步） */
       @keyframes dogWalk {
