@@ -1604,9 +1604,8 @@
 
         <div class="card">
           <h2>我的歌单</h2>
-          <button class="btn" id="shuffleSong">🔀 随机播放</button>
           <button class="btn" id="continuousSong">▶️ 连续播放</button>
-          <p class="hint" id="shuffleNote">随机放一首，或连续轮着放</p>
+          <p class="hint" id="shuffleNote">点连续播放，轮着放</p>
           <div id="songList"></div>
         </div>
       </section>
@@ -2619,7 +2618,7 @@
         }
       });
       var lastShuffleIdx = -1;
-      $("shuffleSong").addEventListener("click", function () {
+      var __sh=$("shuffleSong"); if(__sh) __sh.addEventListener("click", function () {
         if (!songs.length) return;
         if (continuousOn) {
           stopContinuousPlayback();
