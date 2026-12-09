@@ -808,4 +808,20 @@ app.post('/api/photos', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('mood-diary-app listening on ' + PORT));
+app.listen(PORT, () => {
+  console.log('mood-diary-app listening on ' + PORT);
+  // 预热背景音乐地址缓存，第一首也快
+  (async () => {
+    const headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36', Referer: 'https://www.bilibili.com/' };
+    for (const bvid of BGM_BVIDS) {
+      try {
+        const page = await (await fetch('https://api.bilibili.com/x/player/pagelist?bvid=' + bvid, { headers })).json();
+        const cid = page.data[0].cid;
+        const play = await (await fetch('https://api.bilibili.com/x/player/playurl?bvid=' + bvid + '&cid=' + cid + '&fnval=16&fourk=1', { headers })).json();
+        const audios = play.data.dash.audio.slice().sort((a, b) => b.bandwidth - a.bandwidth);
+        bgmUrlCache.set(bvid, { url: audios[0].baseUrl || audios[0].base_url, at: Date.now() });
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 400));
+    }
+  })();
+});
