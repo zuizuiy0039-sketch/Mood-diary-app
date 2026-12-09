@@ -3845,5 +3845,35 @@
         })();
       </script>
 
-  </body>
+  
+    <div id="bgmPlayer" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+    <button id="bgmBtn" aria-label="背景音乐" style="position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:46;border:0;border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:14px;cursor:pointer;">🎵 飞鸟和蝉</button>
+    <script>
+      (function(){
+        var started=false, playing=false, player=null;
+        var btn=document.getElementById('bgmBtn');
+        function makePlayer(){
+          if(player || !window.YT || !YT.Player) return;
+          player=new YT.Player('bgmPlayer',{height:'1',width:'1',videoId:'Sdh16YlinNE',
+            playerVars:{autoplay:0,loop:1,playlist:'Sdh16YlinNE',playsinline:1},
+            events:{onReady:function(){ if(started){ player.playVideo(); playing=true; btn.textContent='🎵 播放中'; } }}});
+        }
+        if(!window.YT){ var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
+        var prev=window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady=function(){ if(prev) prev(); makePlayer(); };
+        if(window.YT && YT.Player) makePlayer();
+        function start(){
+          if(started) return; started=true;
+          if(player && player.playVideo){ player.playVideo(); playing=true; btn.textContent='🎵 播放中'; }
+        }
+        document.addEventListener('pointerdown',start,{once:false});
+        btn.addEventListener('click',function(e){
+          e.stopPropagation();
+          if(!started){ start(); return; }
+          if(playing){ player.pauseVideo(); playing=false; btn.textContent='🎵 飞鸟和蝉'; }
+          else { player.playVideo(); playing=true; btn.textContent='🎵 播放中'; }
+        });
+      })();
+    </script>
+</body>
 </html>
