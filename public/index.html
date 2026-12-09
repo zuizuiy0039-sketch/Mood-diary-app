@@ -2752,10 +2752,10 @@
           var img = document.querySelector(".dog-img");
           if (!c || !img) return;
           c.style.animation = "none";
-          var src = img.getAttribute("src");
+          var src = img.getAttribute("src").split("&t=")[0];
           img.removeAttribute("src");
           void c.offsetWidth;
-          img.setAttribute("src", src);
+          img.setAttribute("src", src + "&t=" + Date.now());
           c.style.animation = "";
         }
         if (document.readyState === "complete") syncDog();
