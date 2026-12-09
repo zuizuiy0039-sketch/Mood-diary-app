@@ -756,14 +756,15 @@ function sortPhotos(arr) {
 }
 
 app.get('/api/photos', async (req, res) => {
+  const kind = req.query.kind === 'wall' ? 'wall' : 'couple';
   try {
     const cached = cacheGet('photos');
-    if (cached) return res.json(cached);
+    if (cached) return res.json(cached.filter(p => (p.kind || 'couple') === kind));
     if (!process.env.GITHUB_TOKEN) return res.json([]);
     const { data } = await ghReadJson(PHOTOS_PATH, []);
     const list = sortPhotos(Array.isArray(data) ? data : []);
     cache.photos = { data: list, at: Date.now() };
-    res.json(list);
+    res.json(list.filter(p => (p.kind || 'couple') === kind));
   } catch (err) {
     console.error(err);
     res.json([]);
@@ -793,6 +794,7 @@ app.post('/api/photos', async (req, res) => {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
         url,
         caption,
+        kind: b.kind === 'wall' ? 'wall' : 'couple',
         date: todayJST(),
       };
       list.unshift(item);
