@@ -2187,16 +2187,7 @@
           });
           // 把当前页签写进链接尾巴（比如 #scenery），这样分享链接时朋友能直接打开那个页签
           try { history.replaceState(null, "", "#" + t.getAttribute("data-tab")); } catch (e) {}
-          // 点进“喜欢的歌”页签就自动开始连续播放（这一“点”就是浏览器要的手势，歌才能出声）；
-          // 每个打开只自动放一次，手动停了之后再切页签不会重放。
-          // 从分享链接直接打开歌单时不自动放（没有手势，浏览器也不让出声）。
-          if (t.getAttribute("data-tab") === "song" && !window.__fromHash && !window.__songAutoStarted && !continuousOn && typeof continuousPlay === "function" && typeof songs !== "undefined" && songs.length) {
-            window.__songAutoStarted = true;
-            continuousOn = true;
-            var cb = $("continuousSong");
-            if (cb) cb.textContent = "⏸ 停止连续播放";
-            continuousPlay(continuousIdx >= 0 ? continuousIdx : 0);
-          }
+          // 喜欢的歌页签不再自动播放（2026-12-09 YANG 要求），想听点连续播放按钮。
         });
       });
 
