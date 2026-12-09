@@ -690,17 +690,17 @@
 
       /* ---------- 角落小猫 ---------- */
       .corner-cat {
-        position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        position: fixed; left: 140px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 44; width: 150px;
         animation: dogWalk 41.16s linear infinite; will-change: left;
       }
       /* 金毛狗狗在页面底部来回散步，走到头自然转身（和动图同步） */
       @keyframes dogWalk {
-        0% { left: 12px; }
+        0% { left: 140px; }
         24.5% { left: calc(100vw - 196px); }
         46.9% { left: calc(100vw - 196px); }
-        77.6% { left: 12px; }
-        100% { left: 12px; }
+        77.6% { left: 140px; }
+        100% { left: 140px; }
       }
 
       .dog-img { width: 150px; height: auto; display: block; }
