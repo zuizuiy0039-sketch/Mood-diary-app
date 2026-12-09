@@ -1814,7 +1814,7 @@
     </div>
 
     <button type="button" class="love-btn" id="loveBtn" aria-label="送一颗爱心">
-      <span class="love-heart" aria-hidden="true">❤️</span>
+      <span class="love-heart" aria-hidden="true">👣</span>
       <span id="loveCount">0</span>
     </button>
 
@@ -2667,7 +2667,7 @@
         var serverOk = false;
         var btn = $("loveBtn");
         var label = $("loveCount");
-        var hearts = ["❤️", "💗", "💖", "🩷"];
+        var hearts = ["👣", "🐾", "👣", "🐾"];
         fetch("/api/likes").then(function (r) { return r.json(); }).then(function (d) {
           if (d && typeof d.count === "number") { count = d.count; label.textContent = count; serverOk = true; }
         }).catch(function () {});
