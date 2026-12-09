@@ -3882,7 +3882,9 @@
           idx=((i%bvids.length)+bvids.length)%bvids.length;
           started=true; playing=true; setBtn();
           nowEl.textContent='🎵 正在放：'+bgmNames[idx];
-          holder.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid='+bvids[idx]+'&autoplay=1&danmaku=0&high_quality=1" width="320" height="180" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+          holder.innerHTML='<audio id="bgmAudio" autoplay src="/api/bgm-audio?bvid='+bvids[idx]+'"></audio>';
+          var au=document.getElementById('bgmAudio');
+          if(au){ au.play().catch(function(){}); au.onended=function(){ play(idx+1); }; }
           clearTimeout(timer);
           timer=setTimeout(function(){ play(idx+1); }, durs[idx]*1000);
         }
