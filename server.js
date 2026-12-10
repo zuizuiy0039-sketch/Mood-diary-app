@@ -217,7 +217,7 @@ app.get('/dog.webp', (req, res) => { res.set('Content-Type', 'image/webp'); res.
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // 背景音乐音频流（B站音源，国内也能听）：取音频地址后转发
-const BGM_BVIDS = new Set(['BV1npxc6qE1J','BV1y82uB2ET4','BV1dV411B7Xi','BV1Tk4y1m7jH','BV154K86ZEMV','BV1bs411Z7qB','BV1tspje3Ejz','BV1ZrubzJEci','BV19CqsBSE5r','BV11J4m1473i','BV1mT411x7iQ','BV1zD4y1W7Gq','BV19T411Z7DU','BV1jZbf6zECo','BV1LT3E66ETC','BV12hBDBmEDN','BV1tY411B7T9']);
+const BGM_BVIDS = new Set(['BV1npxc6qE1J','BV1y82uB2ET4','BV1dV411B7Xi','BV1Tk4y1m7jH','BV154K86ZEMV','BV1bs411Z7qB','BV1tspje3Ejz','BV1ZrubzJEci','BV19CqsBSE5r','BV11J4m1473i','BV1mT411x7iQ','BV1zD4y1W7Gq','BV19T411Z7DU','BV1jZbf6zECo','BV1LT3E66ETC','BV12hBDBmEDN','BV1tY411B7T9','BV1de4y1S73F']);
 const bgmUrlCache = new Map();
 app.get('/api/bgm-audio', async (req, res) => {
   const bvid = String(req.query.bvid || '');
