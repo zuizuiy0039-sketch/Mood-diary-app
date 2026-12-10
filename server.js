@@ -215,6 +215,10 @@ const DOG_IMG = Buffer.from('UklGRuT7GABXRUJQVlA4WAoAAAASAAAA5QAAlwAAQU5JTQYAAAA
 app.get('/dog.webp', (req, res) => { res.set('Content-Type', 'image/webp'); res.set('Cache-Control', 'public, max-age=86400'); res.send(DOG_IMG); });
 
 
+
+let visitCount=0,visitDay='';
+app.get('/api/visit',(req,res)=>{const today=new Date().toISOString().slice(0,10);if(visitDay!==today){visitDay=today;visitCount=0;}visitCount++;res.json({today:visitCount});});
+app.get('/api/visits',(req,res)=>{res.json({today:visitCount,day:visitDay});});
 app.get('/robots.txt',(req,res)=>{res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: https://mood-diary-app.onrender.com/sitemap.xml\n');});
 app.get('/sitemap.xml',(req,res)=>{res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mood-diary-app.onrender.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>');});
 app.get('/api/health', (req, res) => res.json({ ok: true }));
