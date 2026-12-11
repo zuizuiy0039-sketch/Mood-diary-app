@@ -3909,7 +3909,7 @@
         // 背景音乐：海外用YouTube（快），国内时区用B站音频流（能听）
         var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
         var useBili = (tz==='Asia/Shanghai' || tz==='Asia/Chongqing' || tz==='Asia/Harbin' || tz==='Asia/Urumqi');
-        var started=false, playing=false, idx=0, timer=null, player=null;
+        var started=false, playing=false, idx=Math.floor(Math.random()*18), timer=null, player=null;function randNext(){var n;do{n=Math.floor(Math.random()*bgmNames.length)}while(n===idx);return n};
         var btn=document.getElementById('bgmBtn');
         var bgmNames=['飞鸟和蝉 - 任然','小幸运 - 田馥甄','ドラえもん - 星野源','SUN - 星野源','孤独的人 - CNBLUE','Love Girl - CNBLUE','夏天的风 - 温岚','晚安 - 颜人中','クリスマスソング - back number','爱我还是他 - 陶喆','爱很简单 - 陶喆','黑色柳丁 - 陶喆','就是爱你 - 陶喆','今天没回家 - 陶喆','王八蛋 - 陶喆','Santa Tell Me - Ariana Grande','Lemon - 米津玄師','夜に駆ける - YOASOBI'];
         var ytIds=['Sdh16YlinNE','Kg-mW8SyNVg','ypRTzt1KrF8','7gcCRAl58u4','7arOrCfvumQ','YmyCA91xJ5Y','JT_HHHbE2a0','FcyP7sIeWaE','JfgOjtq440o','A6g2NPROeYY','lhtaCBSL9AE','VC4KT__tx5g','WVaOxR0ajw4','Oi0evKHUzzQ','Pd29yMpEc4c','jnXxxKZ57Tw','SX_ViT4Ra7k','j1hft9Wjq9U'];
@@ -3926,10 +3926,10 @@
           if(useBili){
             holder.innerHTML='<audio id="bgmAudio" autoplay src="/api/bgm-audio?bvid='+bvids[idx]+'"></audio>';
             var au=document.getElementById('bgmAudio');
-            if(au){ au.play().catch(function(){}); au.onended=function(){ play(idx+1); }; }
+            if(au){ au.play().catch(function(){}); au.onended=function(){ play(randNext()); }; }
             var nx=document.createElement('audio'); nx.preload='auto';
-            nx.src='/api/bgm-audio?bvid='+bvids[(idx+1)%bvids.length];
-            timer=setTimeout(function(){ if(playing) play(idx+1); }, durs[idx]*1000);
+            nx.src='/api/bgm-audio?bvid='+bvids[(randNext())%bvids.length];
+            timer=setTimeout(function(){ if(playing) play(randNext()); }, durs[idx]*1000);
           } else if(player && player.playVideoAt){
             player.playVideoAt(idx);
           }
@@ -3965,7 +3965,7 @@
         }
         document.addEventListener('pointerdown',function(){ if(!started) play(0); });
         document.getElementById('bgmNext').addEventListener('click',function(e){
-          e.stopPropagation(); play(idx+1);
+          e.stopPropagation(); play(randNext());
         });
         btn.addEventListener('click',function(e){
           e.stopPropagation();
