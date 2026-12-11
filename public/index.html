@@ -3909,12 +3909,12 @@
         // 背景音乐：海外用YouTube（快），国内时区用B站音频流（能听）
         var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
         var useBili = (tz==='Asia/Shanghai' || tz==='Asia/Chongqing' || tz==='Asia/Harbin' || tz==='Asia/Urumqi');
-        var started=false, playing=false, idx=Math.floor(Math.random()*28), timer=null, player=null;function randNext(){var n;do{n=Math.floor(Math.random()*28)}while(n===idx);return n};
+        var started=false, playing=false, idx=Math.floor(Math.random()*1), timer=null, player=null;function randNext(){var n;do{n=Math.floor(Math.random()*1)}while(n===idx);return n};
         var btn=document.getElementById('bgmBtn');
-        var bgmNames=['IRIS OUT - 米津玄師','ライラック - Mrs. GREEN APPLE','lulu. - Mrs. GREEN APPLE','爆裂愛してる - M!LK','AIZO - King Gnu','ROSE - HANA','Soranji - Mrs. GREEN APPLE','花束 - back number','Choosin Texas - Ella Langley','Man I Need - Olivia Dean','Janice STFU - Drake','Golden - HUNTR/X','The Fate of Ophelia - Taylor Swift','Birds of a Feather - Billie Eilish','Espresso - Sabrina Carpenter','Die With A Smile - Bruno Mars','Abracadabra - Lady Gaga','Azizam - Ed Sheeran','Summer - 久石让','Merry Christmas Mr. Lawrence - 坂本龙一','River Flows in You - Yiruma','Nuvole Bianche - Einaudi','Canon in D - 钢琴','Romance de Amor - 吉他','Lo-fi 纯音乐','爵士钢琴纯音乐','钢琴白噪音','安妮的仙境 - 轻音乐'];
-        var ytIds=['LmZD-TU96q4','QjrkrVmC-8M','MjeiIal1ZR0','NlFhnnFF16g','zz2a9Q2Wru0','rGPd0FyjQ9w','QjrkrVmC-8M','meZPD28Y7xE','LmZD-TU96q4','jmgbib69I0c','QjrkrVmC-8M','MjeiIal1ZR0','NlFhnnFF16g','nYIYFKTs-6w','eVli-tstM5E','kPa7bsKwL-c','zz2a9Q2Wru0','meZPD28Y7xE','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4','LmZD-TU96q4'];
-        var bvids=['BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4'];
-        var durs=[300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300];
+        var bgmNames=[];
+        var ytIds=[];
+        var bvids=[];
+        var durs=[];
         var panel=document.getElementById('bgmPanel'), nowEl=document.getElementById('bgmNow'), songsEl=document.getElementById('bgmSongs');
         var holder=document.getElementById('bgmPlayer');
         function setBtn(){ btn.innerHTML=(playing?'⏸':'🎵')+'<span style="position:absolute;top:-7px;right:-7px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));pointer-events:none;">🎄</span>'; }
@@ -4067,5 +4067,5 @@
         });
       })();
     </script>
-<script>fetch('/api/visit').catch(()=>{});</script></body>
+<script>fetch('/api/visit').catch(()=>{});</script><style>#bgmBtn,#bgmNext,#bgmList,#bgmPanel{display:none!important}</style></body>
 </html>
