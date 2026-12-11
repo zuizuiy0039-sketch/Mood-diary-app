@@ -2616,7 +2616,7 @@
         if (ytMainPlayer && ytMainReady) {
           try {
             ytMainPlayer.setLoop(true);
-            ytMainPlayer.loadPlaylist({ playlist: allIds, index: 0 });
+            ytMainPlayer.loadPlaylist({ playlist: allIds, index: idx });
             continuousViaApi = true;
             return;
           } catch (e) {}
