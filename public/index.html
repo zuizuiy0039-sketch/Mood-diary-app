@@ -3964,6 +3964,7 @@
           if(window.YT && YT.Player) makePlayer();
         }
         
+        document.addEventListener('pointerdown',function(){ if(!started) play(idx); });
         document.getElementById('bgmNext').addEventListener('click',function(e){
           e.stopPropagation(); play(randNext());
         });
