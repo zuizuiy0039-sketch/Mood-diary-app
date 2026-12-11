@@ -3963,13 +3963,13 @@
           window.onYouTubeIframeAPIReady=function(){ if(prev) prev(); makePlayer(); };
           if(window.YT && YT.Player) makePlayer();
         }
-        document.addEventListener('pointerdown',function(){ if(!started) play(0); });
+        document.addEventListener('pointerdown',function(){ if(!started) play(idx); });
         document.getElementById('bgmNext').addEventListener('click',function(e){
           e.stopPropagation(); play(randNext());
         });
         btn.addEventListener('click',function(e){
           e.stopPropagation();
-          if(!started){ play(0); return; }
+          if(!started){ play(idx); return; }
           if(playing) stop(); else play(idx);
         });
       })();
