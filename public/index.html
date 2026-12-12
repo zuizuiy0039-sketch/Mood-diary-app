@@ -3954,7 +3954,7 @@
           function makePlayer(){
             if(player || !window.YT || !YT.Player) return;
             player=new YT.Player('bgmPlayer',{height:'1',width:'1',videoId:ytIds[idx],
-              playerVars:{autoplay:0,loop:1,playlist:ytIds.join(','),playsinline:1},
+              playerVars:{autoplay:0,playsinline:1},
               events:{onReady:function(){ if(started && playing) try{player.loadVideoById(ytIds[idx]);}catch(e){player.playVideoAt(idx);} },
                 onStateChange:function(){ try{ var j=player.getPlaylistIndex(); if(j>=0 && bgmNames[j]){ idx=j; nowEl.textContent='🎵 正在放：'+bgmNames[j]; } }catch(err){} }}});
           }
