@@ -3889,7 +3889,7 @@
           var s=document.createElement('span'); s.className='dream-star';
           s.textContent=chars[i%chars.length];
           s.style.left=(Math.random()*98)+'%'; s.style.top=(Math.random()*96)+'%';
-          s.style.fontSize=(8+Math.random()*103)+'px';
+          s.style.fontSize=(8+Math.random()*303)+'px';
           s.style.animationDelay=(Math.random()*2.8)+'s';
           s.style.animationDuration=(2.2+Math.random()*2.4)+'s';
           layer.appendChild(s);
@@ -3909,12 +3909,12 @@
         // 背景音乐：海外用YouTube（快），国内时区用B站音频流（能听）
         var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
         var useBili = (tz==='Asia/Shanghai' || tz==='Asia/Chongqing' || tz==='Asia/Harbin' || tz==='Asia/Urumqi');
-        var started=false, playing=false, idx=Math.floor(Math.random()*10), timer=null, player=null;function randNext(){var n;do{n=Math.floor(Math.random()*10)}while(n===idx);return n};
+        var started=false, playing=false, idx=Math.floor(Math.random()*30), timer=null, player=null;function randNext(){var n;do{n=Math.floor(Math.random()*30)}while(n===idx);return n};
         var btn=document.getElementById('bgmBtn');
-        var bgmNames=['晴天 - 周杰伦','江南 - 林俊杰','十年 - 陈奕迅','光年之外 - 邓紫棋','消愁 - 毛不易','麻雀 - 李荣浩','一笑倾城 - 汪苏泷','素颜 - 许嵩','演员 - 薛之谦','爱很简单 - 陶喆'];
-        var ytIds=['DYptgVvkVLQ','G97_rOdHcnY','DYptgVvkVLQ','T4SimnaiktU','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','XaN3kUz4KSw','lhtaCBSL9AE'];
-        var bvids=['BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4'];
-        var durs=[300,300,300,300,300,300,300,300,300,300];
+        var bgmNames=['晴天 - 周杰伦','江南 - 林俊杰','十年 - 陈奕迅','光年之外 - 邓紫棋','消愁 - 毛不易','麻雀 - 李荣浩','一笑倾城 - 汪苏泷','素颜 - 许嵩','演员 - 薛之谦','爱很简单 - 陶喆','ドラえもん - 星野源','SUN - 星野源','クリスマスソング - back number','Lemon - 米津玄師','夜に駆ける - YOASOBI','First Love - 宇多田光','マリーゴールド - あいみょん','Pretender - Official髭男dism','きらり - 藤井風','怪獣の花唄 - Vaundy','Santa Tell Me - Ariana Grande','Die With A Smile - Bruno Mars','Espresso - Sabrina Carpenter','Birds of a Feather - Billie Eilish','The Fate of Ophelia - Taylor Swift','Azizam - Ed Sheeran','Abracadabra - Lady Gaga','Man I Need - Olivia Dean','Choosin Texas - Ella Langley','Golden - HUNTR/X'];
+        var ytIds=['DYptgVvkVLQ','G97_rOdHcnY','DYptgVvkVLQ','T4SimnaiktU','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','XaN3kUz4KSw','lhtaCBSL9AE','ypRTzt1KrF8','7gcCRAl58u4','JfgOjtq440o','SX_ViT4Ra7k','j1hft9Wjq9U','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','jnXxxKZ57Tw','kPa7bsKwL-c','eVli-tstM5E','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ','DYptgVvkVLQ'];
+        var bvids=['BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4','BV1y82uB2ET4'];
+        var durs=[300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300];
         var panel=document.getElementById('bgmPanel'), nowEl=document.getElementById('bgmNow'), songsEl=document.getElementById('bgmSongs');
         var holder=document.getElementById('bgmPlayer');
         function setBtn(){ btn.innerHTML=(playing?'⏸':'🎵')+'<span style="position:absolute;top:-7px;right:-7px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));pointer-events:none;">🎄</span>'; }
