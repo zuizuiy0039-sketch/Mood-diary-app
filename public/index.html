@@ -3946,6 +3946,7 @@
           b.addEventListener('click',function(e){ e.stopPropagation(); play(i); });
           songsEl.appendChild(b);
         });
+        panel.addEventListener('pointerdown',function(e){e.stopPropagation();});
         document.getElementById('bgmList').addEventListener('click',function(e){
           e.stopPropagation();
           panel.style.display = panel.style.display==='none' ? 'block' : 'none';
