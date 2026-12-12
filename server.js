@@ -682,9 +682,9 @@ app.post('/api/foodmap', async (req, res) => {
     return res.status(400).json({ error: 'bad_location' });
   }
   try {
-    let photoUrl = '';
-    const photoRaw = String(b.photo || '');
-    if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+    let photoUrls=[]; const raws=Array.isArray(b.photos)&&b.photos.length?b.photos.slice(0,6):(b.photo?[b.photo]:[]);
+    for(const r of raws){ if(r) photoUrls.push(await saveImageDataUrl(String(r))); }
+    let photoUrl=photoUrls[0]||'';
     const entry = await serializeWrite(async () => {
       const { data, sha } = await ghReadJson(FOODMAP_PATH, []);
       const list = Array.isArray(data) ? data : [];
@@ -696,6 +696,7 @@ app.post('/api/foodmap', async (req, res) => {
         lat: Math.round(lat * 1e6) / 1e6,
         lng: Math.round(lng * 1e6) / 1e6,
         photo: photoUrl,
+        photos: photoUrls,
       };
       list.unshift(item);
       await ghWriteJson(FOODMAP_PATH, list, sha, '新增美食地图 ' + name);
