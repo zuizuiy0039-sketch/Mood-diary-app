@@ -3965,6 +3965,9 @@
           if(window.YT && YT.Player) makePlayer();
         }
         
+        document.getElementById('bgmNext').addEventListener('pointerdown',function(e){e.stopPropagation();});
+        document.getElementById('bgmBtn').addEventListener('pointerdown',function(e){e.stopPropagation();});
+        document.getElementById('bgmList').addEventListener('pointerdown',function(e){e.stopPropagation();});
         document.addEventListener('pointerdown',function(){ if(!started) play(idx); });
         document.getElementById('bgmNext').addEventListener('click',function(e){
           e.stopPropagation(); play(randNext());
