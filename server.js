@@ -203,6 +203,7 @@ function sortEntries(arr) {
 }
 
 // ---------- 页面 ----------
+app.get('/roppongi.mp4',(req,res)=>{try{const b=Buffer.from(require('fs').readFileSync(path.join(__dirname,'public','vid.b64'),'utf8'),'base64');res.type('video/mp4').send(b);}catch(e){res.status(404).end();}});
 app.use(express.static(path.join(__dirname, 'public')));
 
 
