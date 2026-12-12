@@ -3924,11 +3924,7 @@
           nowEl.textContent='🎵 正在放：'+bgmNames[idx];
           clearTimeout(timer);
           if(useBili){
-            holder.innerHTML='<audio id="bgmAudio" autoplay src="/api/bgm-audio?bvid='+bvids[idx]+'"></audio>';
-            var au=document.getElementById('bgmAudio');
-            if(au){ au.play().catch(function(){}); au.onended=function(){ play(randNext()); }; }
-            var nx=document.createElement('audio'); nx.preload='auto';
-            nx.src='/api/bgm-audio?bvid='+bvids[(randNext())%bvids.length];
+            holder.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid='+bvids[idx]+'&autoplay=1&danmaku=0" allow="autoplay" style="width:1px;height:1px;border:0"></iframe>';
             timer=setTimeout(function(){ if(playing) play(randNext()); }, durs[idx]*1000);
           } else if(player && player.playVideoAt){
             player.playVideoAt(idx);
