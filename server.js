@@ -493,6 +493,7 @@ app.post('/api/entries', async (req, res) => {
   const weather = String(b.weather || '').slice(0, 20);
   const sleep = String(b.sleep || '').slice(0, 20);
   const fun = String(b.fun || '').trim().slice(0, 200);
+  const location = String(b.location || '').trim().slice(0, 100);
   let videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
   if (!MOODS.includes(mood)) return res.status(400).json({ error: 'bad_mood' });
   if (text.length > 500) return res.status(400).json({ error: 'bad_text' });
@@ -515,6 +516,7 @@ app.post('/api/entries', async (req, res) => {
         sleep,
         text,
         fun,
+        location,
         photo: photoUrl,
         photos: photoUrls,
         videoUrl,
