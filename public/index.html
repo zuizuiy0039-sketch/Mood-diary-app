@@ -492,13 +492,13 @@
       .tl-desc { font-size: 13.5px; color: var(--ink-soft); margin: 2px 0 0; line-height: 1.6; }
 
       /* ---------- 我们的合照 ---------- */
-      .couple-grid { columns: 2; column-gap: 10px; margin-top: 12px; }
+      .couple-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
       .couple-grid figure { margin: 0 0 12px; break-inside: avoid; }
       .couple-thumb {
         display: block; width: 100%; padding: 0; border: 0; background: none;
         cursor: pointer; border-radius: 12px; overflow: hidden;
       }
-      .couple-thumb img { width: 100%; height: auto; display: block; }
+      .couple-thumb img { width:100%; aspect-ratio:4/5; object-fit:cover; display:block; } .couple-grid figure img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:12px;}
       .couple-grid figcaption { font-size: 12.5px; color: var(--ink-soft); text-align: center; padding: 5px 2px 0; }
 
       /* ---------- 温馨小角落 ---------- */
