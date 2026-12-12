@@ -3924,7 +3924,7 @@
           nowEl.textContent='🎵 正在放：'+bgmNames[idx];
           clearTimeout(timer);
           if(useBili){
-            holder.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid='+bvids[idx]+'&autoplay=1&danmaku=0" allow="autoplay" style="width:1px;height:1px;border:0"></iframe>';
+            holder.style.cssText='position:fixed;left:8px;bottom:8px;width:240px;height:135px;z-index:45;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.25)'; holder.innerHTML='<iframe src="https://player.bilibili.com/player.html?bvid='+bvids[idx]+'&autoplay=1&danmaku=0" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0"></iframe>';
             timer=setTimeout(function(){ if(playing) play(randNext()); }, durs[idx]*1000);
           } else if(player && player.playVideoAt){
             player.playVideoAt(idx);
