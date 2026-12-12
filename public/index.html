@@ -1660,7 +1660,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="gdPhoto">📷 加一张好物照片</label>
-              <input type="file" class="hidden-file" id="gdPhoto" accept="image/*" />
+              <input type="file" class="hidden-file" id="gdPhoto" accept="image/*" multiple />
               <span class="photo-preview" id="gdPhotoPreview">
                 <img id="gdPhotoImg" alt="已选的好物照片预览" />
                 <span>已选好啦</span>
@@ -1758,7 +1758,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="fdPhoto">📷 加一张美食照片</label>
-              <input type="file" class="hidden-file" id="fdPhoto" accept="image/*" />
+              <input type="file" class="hidden-file" id="fdPhoto" accept="image/*" multiple />
               <span class="photo-preview" id="fdPhotoPreview">
                 <img id="fdPhotoImg" alt="已选的美食照片预览" />
                 <span>已选好啦</span>
@@ -1799,7 +1799,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="scPhoto">📷 加一张美景照片</label>
-              <input type="file" class="hidden-file" id="scPhoto" accept="image/*" />
+              <input type="file" class="hidden-file" id="scPhoto" accept="image/*" multiple />
               <span class="photo-preview" id="scPhotoPreview">
                 <img id="scPhotoImg" alt="已选的美景照片预览" />
                 <span>已选好啦</span>
@@ -3410,7 +3410,7 @@
           var h = '<div class="share-entry"><div class="meta" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px; color:var(--ink-soft);">'
             + '<span>' + esc(fmtDate(e.date)) + '</span></div>'
             + (e.text ? '<p class="text" style="margin:7px 0 0; font-size:14.5px; white-space:pre-wrap; word-break:break-word;">' + esc(e.text) + '</p>' : '')
-            + (e.photo ? '<div class="share-photo"><img src="' + esc(e.photo) + '" data-lb="' + esc(e.photo) + '" alt="' + esc(cfg.photoAlt) + '" loading="lazy" /></div>' : '')
+            + ((e.photos&&e.photos.length?e.photos:(e.photo?[e.photo]:[])).map(function(ph){return '<div class="share-photo"><img src="'+esc(ph)+'" data-lb="'+esc(ph)+'" alt="'+esc(cfg.photoAlt)+'" loading="lazy" /></div>';}).join(''))
             + '</div>';
           return h;
         }
@@ -3435,10 +3435,10 @@
         var note = document.getElementById(cfg.noteId);
         var btn = document.getElementById(cfg.submitId);
         if (!btn) return;
-        var photoFile = null;
+        var photoFile = null; var photoFiles=[];
         var photoInput = document.getElementById(cfg.photoId);
         function clearPhoto() {
-          photoFile = null;
+          photoFile = null; photoFiles=[];
           if (photoInput) photoInput.value = "";
           var im = document.getElementById(cfg.photoImgId);
           if (im) im.removeAttribute("src");
@@ -3449,7 +3449,7 @@
           photoInput.addEventListener("change", function () {
             var f = this.files && this.files[0];
             if (!f) return;
-            photoFile = f;
+            photoFiles = Array.prototype.slice.call(this.files).slice(0,6); photoFile = f;
             var reader = new FileReader();
             reader.onload = function () {
               document.getElementById(cfg.photoImgId).src = String(reader.result);
@@ -3490,12 +3490,12 @@
           btn.disabled = true;
           note.textContent = "发布中……";
           note.className = "pf-note";
-          var photoP = photoFile ? compressImageFile(photoFile) : Promise.resolve("");
+          var photoP = photoFiles.length ? Promise.all(photoFiles.map(compressImageFile)) : Promise.resolve([]);
           photoP.then(function (photoData) {
             return fetch(cfg.api, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ password: pw, text: text, photo: photoData })
+              body: JSON.stringify({ password: pw, text: text, photo: photoData[0]||"", photos: photoData })
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
           }).then(function (res) {
             btn.disabled = false;
@@ -3632,10 +3632,10 @@
           if (mk) { map.setView(mk.getLatLng(), Math.max(map.getZoom(), 15)); mk.openPopup(); }
         });
         // 加店表单
-        var photoFile = null;
+        var photoFile = null; var photoFiles=[];
         var photoInput = document.getElementById("fmPhoto");
         function clearPhoto() {
-          photoFile = null;
+          photoFile = null; photoFiles=[];
           if (photoInput) photoInput.value = "";
           var im = document.getElementById("fmPhotoImg");
           if (im) im.removeAttribute("src");
@@ -3646,7 +3646,7 @@
           photoInput.addEventListener("change", function () {
             var f = this.files && this.files[0];
             if (!f) return;
-            photoFile = f;
+            photoFiles = Array.prototype.slice.call(this.files).slice(0,6); photoFile = f;
             var reader = new FileReader();
             reader.onload = function () {
               document.getElementById("fmPhotoImg").src = String(reader.result);
