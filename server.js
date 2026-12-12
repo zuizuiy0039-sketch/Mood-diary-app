@@ -618,9 +618,10 @@ function makePhotoShareRoutes(apiBase, filePath, cacheKey, label) {
     if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
     const text = String(b.text || '').trim().slice(0, 500);
     try {
-      let photoUrl = '';
-      const photoRaw = String(b.photo || '');
-      if (photoRaw) photoUrl = await saveImageDataUrl(photoRaw);
+      let photoUrl = ''; let photoUrls=[];
+      const raws = Array.isArray(b.photos)&&b.photos.length ? b.photos.slice(0,6) : (b.photo?[b.photo]:[]);
+      for (const r of raws) { if (r) photoUrls.push(await saveImageDataUrl(String(r))); }
+      photoUrl = photoUrls[0]||'';
       if (!text && !photoUrl) return res.status(400).json({ error: 'bad_text' });
       const entry = await serializeWrite(async () => {
         const { data, sha } = await ghReadJson(filePath, []);
@@ -630,6 +631,7 @@ function makePhotoShareRoutes(apiBase, filePath, cacheKey, label) {
           date: todayJST(),
           text,
           photo: photoUrl,
+          photos: photoUrls,
         };
         list.unshift(item);
         await ghWriteJson(filePath, list, sha, '新增' + label + ' ' + item.date);
