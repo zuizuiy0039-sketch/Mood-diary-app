@@ -859,6 +859,20 @@ app.post('/api/photos', async (req, res) => {
   }
 });
 
+app.post('/api/photos/delete', async (req, res) => {
+  const b = req.body || {};
+  if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
+  try {
+    await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(PHOTOS_PATH, []);
+      const list = (Array.isArray(data) ? data : []).filter(x => x.url !== b.url);
+      await ghWriteJson(PHOTOS_PATH, list, sha, '删除照片');
+      cache.photos = { data: sortPhotos(list), at: Date.now() };
+    });
+    res.json({ ok: true });
+  } catch (err) { console.error(err); res.status(500).json({ error: 'save_failed' }); }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log('mood-diary-app listening on ' + PORT);
