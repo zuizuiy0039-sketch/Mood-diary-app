@@ -3949,7 +3949,7 @@
         panel.addEventListener('pointerdown',function(e){e.stopPropagation();});
         document.getElementById('bgmList').addEventListener('click',function(e){
           e.stopPropagation();
-          panel.style.display = panel.style.display==='none' ? 'block' : 'none';
+          panel.style.display = (panel.style.display==='none'||!panel.style.display) ? 'block' : 'none';
         });
         if(!useBili){
           function makePlayer(){
