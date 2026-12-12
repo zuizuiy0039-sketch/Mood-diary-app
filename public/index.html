@@ -4040,5 +4040,19 @@
  sync();
 })();
 </script>
+<script>
+setTimeout(function(){
+ document.querySelectorAll('figure img').forEach(function(img){
+  if(img.src.indexOf('raw.githubusercontent.com')<0) return;
+  var fig=img.closest('figure'); if(!fig||fig.querySelector('.del-photo')) return;
+  fig.style.position='relative';
+  var b=document.createElement('button');b.className='del-photo';b.textContent='🗑';
+  b.style.cssText='position:absolute;top:6px;right:6px;z-index:5;border:0;border-radius:999px;background:rgba(255,255,255,.85);padding:4px 8px;cursor:pointer;';
+  b.addEventListener('click',function(ev){ev.stopPropagation();var pw=prompt('输入发布密码删除这张照片');if(!pw)return;
+   fetch('/api/photos/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,url:img.src})}).then(function(r){if(r.ok){fig.remove();}else alert('密码不对');});});
+  fig.appendChild(b);
+ });
+},1500);
+</script>
 </body>
 </html>
