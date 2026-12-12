@@ -1277,7 +1277,7 @@
           <div id="wallForm" style="background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 13px;margin:10px 0 14px;">
             <div class="group-label">📷 上传一张到照片墙（只有我能传）</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center;">
-              <input type="file" id="wallFile" accept="image/*" style="font:inherit;font-size:14px;max-width:100%;" />
+              <input type="file" id="wallFile" accept="image/*" multiple style="font:inherit;font-size:14px;max-width:100%;" />
               <span id="wallName" style="font-size:13px;color:var(--ink-soft);">还没选照片</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -1373,7 +1373,7 @@
             <div class="group-label">📷 上传一张我们的合照（只有我能传）</div>
             <div class="pf-row">
               <label class="photo-btn" for="pfFile">选照片</label>
-              <input type="file" class="hidden-file" id="pfFile" accept="image/*" />
+              <input type="file" class="hidden-file" id="pfFile" accept="image/*" multiple />
               <span class="pf-name" id="pfName">还没选照片</span>
             </div>
             <div class="pf-row">
@@ -1726,8 +1726,8 @@
               <input type="text" id="fmComment" maxlength="200" placeholder="一句话，比如：咖喱超好吃" />
             </div>
             <div class="photo-pick">
-              <label class="photo-btn" for="fmPhoto">📷 加一张照片（可选）</label>
-              <input type="file" class="hidden-file" id="fmPhoto" accept="image/*" />
+              <label class="photo-btn" for="fmPhoto">📷 加照片（可多张）</label>
+              <input type="file" class="hidden-file" id="fmPhoto" accept="image/*" multiple />
               <span class="photo-preview" id="fmPhotoPreview">
                 <img id="fmPhotoImg" alt="已选的照片预览" />
                 <span>已选好啦</span>
@@ -3567,7 +3567,7 @@
           var nav = "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lng;
           return '<div class="fm-popup"><div class="fm-name">🍜 ' + esc2(p.name) + "</div>"
             + (p.comment ? '<div class="fm-comment">' + esc2(p.comment) + "</div>" : "")
-            + (p.photo ? '<img src="' + esc2(p.photo) + '" alt="' + esc2(p.name) + '" />' : "")
+            + ((p.photos&&p.photos.length?p.photos:(p.photo?[p.photo]:[])).map(function(ph){return '<img src="'+esc2(ph)+'" alt="'+esc2(p.name)+'" />';}).join(""))
             + '<br /><a href="' + nav + '" target="_blank" rel="noopener">🧭 导航去这里</a></div>';
         }
         function renderList() {
@@ -3693,12 +3693,12 @@
           submitBtn.disabled = true;
           note.textContent = "保存中……";
           note.className = "pf-note";
-          var photoP = photoFile ? compress(photoFile) : Promise.resolve("");
+          var photoP = photoFiles.length ? Promise.all(photoFiles.map(compress)) : Promise.resolve([]);
           photoP.then(function (photoData) {
             return fetch("/api/foodmap", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ password: pw, name: name, comment: comment, lat: pickedLatLng.lat, lng: pickedLatLng.lng, photo: photoData })
+              body: JSON.stringify({ password: pw, name: name, comment: comment, lat: pickedLatLng.lat, lng: pickedLatLng.lng, photo: photoData[0]||"", photos: photoData })
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
           }).then(function (res) {
             submitBtn.disabled = false;
@@ -3783,7 +3783,7 @@
         if (!fileInput || !submitBtn) return;
         fileInput.addEventListener("change", function () {
           var f = fileInput.files && fileInput.files[0];
-          if (nameEl) nameEl.textContent = f ? f.name : "还没选照片";
+          if (nameEl) nameEl.textContent = fileInput.files.length ? ('已选 '+fileInput.files.length+' 张') : "还没选照片";
         });
         function fail(msg) { note.textContent = msg; note.className = "pf-note err"; }
         submitBtn.addEventListener("click", function () {
@@ -3795,6 +3795,10 @@
           submitBtn.disabled = true;
           note.textContent = "上传中……";
           note.className = "pf-note";
+          var files=Array.prototype.slice.call(fileInput.files).slice(0,9), fi2=0;
+          function uploadNext(){
+          if(fi2>=files.length){submitBtn.disabled=false;note.textContent="上传成功啦 💗";note.className="pf-note ok";fileInput.value="";document.getElementById("pfCaption").value="";if(nameEl)nameEl.textContent="还没选照片";return;}
+          var f=files[fi2++];
           var reader = new FileReader();
           reader.onerror = function () { submitBtn.disabled = false; fail("这张照片读不出来，换一张试试"); };
           reader.onload = function () {
@@ -3818,14 +3822,8 @@
                   caption: document.getElementById("pfCaption").value.trim()
                 })
               }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
-                submitBtn.disabled = false;
                 if (res.ok && res.d && res.d.photo) {
-                  note.textContent = "上传成功啦 💗";
-                  note.className = "pf-note ok";
-                  addPhotoFigure(res.d.photo, true);
-                  fileInput.value = "";
-                  document.getElementById("pfCaption").value = "";
-                  if (nameEl) nameEl.textContent = "还没选照片";
+                  addPhotoFigure(res.d.photo, true); uploadNext();
                 } else if (res.d && res.d.error === "wrong_password") {
                   fail("密码不对");
                 } else if (res.d && res.d.error === "too_large") {
@@ -3838,6 +3836,8 @@
             img.src = reader.result;
           };
           reader.readAsDataURL(f);
+          }
+          uploadNext();
         });
       })();
 </script>
@@ -3998,13 +3998,17 @@
         }).catch(function(){});
         var fi=document.getElementById('wallFile'),nm=document.getElementById('wallName'),note=document.getElementById('wallNote'),btn=document.getElementById('wallSubmit');
         if(!fi||!btn) return;
-        fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; nm.textContent=f?f.name:'还没选照片'; });
+        fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; nm.textContent=fi.files.length?('已选 '+fi.files.length+' 张'):'还没选照片'; });
         function fail(m){ note.textContent=m; note.style.color='#c62828'; note.style.fontWeight='700'; }
         btn.addEventListener('click',function(){
           var f=fi.files&&fi.files[0], pw=document.getElementById('wallPassword').value;
           if(!f){fail('先选一张照片哦');return;}
           if(!pw){fail('请输入发布密码');return;}
           btn.disabled=true; note.textContent='上传中……'; note.style.color=''; note.style.fontWeight='';
+          var files=Array.prototype.slice.call(fi.files).slice(0,9), fi2=0;
+          function uploadNext(){
+          if(fi2>=files.length){btn.disabled=false;note.textContent='上传成功啦 💗';note.style.color='#2e7d32';note.style.fontWeight='700';fi.value='';document.getElementById('wallCaption').value='';nm.textContent='还没选照片';return;}
+          var f=files[fi2++];
           var reader=new FileReader();
           reader.onerror=function(){btn.disabled=false;fail('这张照片读不出来，换一张试试');};
           reader.onload=function(){
@@ -4020,10 +4024,8 @@
                 body:JSON.stringify({password:pw,kind:'wall',image:c.toDataURL('image/jpeg',0.92),caption:document.getElementById('wallCaption').value.trim()})})
               .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
               .then(function(res){
-                btn.disabled=false;
                 if(res.ok&&res.d&&res.d.photo){
-                  note.textContent='上传成功啦 💗'; note.style.color='#2e7d32'; note.style.fontWeight='700';
-                  addWall(res.d.photo); fi.value=''; document.getElementById('wallCaption').value=''; nm.textContent='还没选照片';
+                  addWall(res.d.photo); uploadNext();
                 } else if(res.d&&res.d.error==='wrong_password') fail('密码不对');
                 else fail('上传失败，请稍后再试');
               }).catch(function(){btn.disabled=false;fail('上传失败，请稍后再试');});
@@ -4031,6 +4033,8 @@
             img.src=reader.result;
           };
           reader.readAsDataURL(f);
+          }
+          uploadNext();
         });
       })();
     </script>
