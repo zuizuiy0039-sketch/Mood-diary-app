@@ -4069,5 +4069,5 @@ setInterval(function(){
  });
 },1500);
 </script>
-</body>
+<script>setInterval(function(){document.querySelectorAll('.share-entry').forEach(function(e){if(e.textContent.indexOf('2026-12-12')>-1&&!e.querySelector('.roppongi-vid')){var d=document.createElement('div');d.className='share-video roppongi-vid';d.innerHTML='<video controls playsinline preload="metadata" src="/roppongi.mp4"></video>';e.appendChild(d);}});},1500);</script></body>
 </html>
