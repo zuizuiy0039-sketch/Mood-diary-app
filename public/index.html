@@ -2727,6 +2727,7 @@
         if (document.readyState === "complete") syncDog();
         else window.addEventListener("load", syncDog);
         document.addEventListener("visibilitychange", function(){ if (!document.hidden) syncDog(); });
+        setInterval(function(){ if (!document.hidden) syncDog(); }, 41160);
       })();
 
       // ---------- 角落金毛狗狗（点一下说话，陪你逛页面） ----------
