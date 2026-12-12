@@ -1192,6 +1192,7 @@
             </div>
             <div class="wf-row">
               <input type="text" id="wfFun" maxlength="200" placeholder="好玩的事（可不填）" />
+              <input type="text" id="wfLocation" maxlength="100" placeholder="📍 地点（可不填）" />
               <input type="password" id="wfPassword" placeholder="发布密码" autocomplete="off" />
             </div>
             <button class="btn" id="wfSubmit" type="button">发布 💗</button>
@@ -3076,6 +3077,7 @@
             + '<span class="tag">' + esc(e.mood) + '</span>'
             + (e.weather ? '<span class="tag w">' + esc(e.weather) + '</span>' : '')
             + (e.sleep ? '<span class="tag s">睡眠 · ' + esc(e.sleep) + '</span>' : '')
+            + (e.location ? '<span class="tag">📍 ' + esc(e.location) + '</span>' : '')
             + '</div><p class="text" style="margin:7px 0 0; font-size:14.5px; white-space:pre-wrap; word-break:break-word;">' + esc(e.text) + '</p>'
             + (e.fun ? '<p class="fun"><span class="fun-label">好玩的事：</span>' + esc(e.fun) + '</p>' : '')
             + (e.photo ? '<div class="share-photo"><img src="' + esc(e.photo) + '" data-lb="' + esc(e.photo) + '" alt="心情照片" loading="lazy" /></div>' : '')
@@ -3173,6 +3175,7 @@
               sleep: document.getElementById("wfSleep").value,
               text: text,
               fun: document.getElementById("wfFun").value.trim(),
+              location: document.getElementById("wfLocation").value.trim(),
               photo: photoData,
               videoUrl: videoUrl
             })
@@ -3183,7 +3186,7 @@
               note.textContent = "发布成功啦 💗";
               note.className = "wf-note ok";
               document.getElementById("wfText").value = "";
-              document.getElementById("wfFun").value = "";
+              document.getElementById("wfFun").value = ""; document.getElementById("wfLocation").value = "";
               document.getElementById("wfVideoUrl").value = "";
               clearWfPhoto();
               var tmp = document.createElement("div");
