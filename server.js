@@ -873,6 +873,22 @@ app.post('/api/photos/delete', async (req, res) => {
   } catch (err) { console.error(err); res.status(500).json({ error: 'save_failed' }); }
 });
 
+app.post('/api/delete-entry', async (req, res) => {
+  const b = req.body || {};
+  if (b.password !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'wrong_password' });
+  const paths = { entries: ENTRIES_PATH, baby: BABY_PATH, food: FOOD_PATH, scenery: SCENERY_PATH, goods: GOODS_PATH };
+  const path = paths[b.type]; if (!path) return res.status(400).json({ error: 'bad_type' });
+  try {
+    await serializeWrite(async () => {
+      const { data, sha } = await ghReadJson(path, []);
+      const list = (Array.isArray(data) ? data : []).filter(x => x.id !== b.id);
+      await ghWriteJson(path, list, sha, '删除一条');
+      if (cache[b.type]) delete cache[b.type];
+    });
+    res.json({ ok: true });
+  } catch (err) { console.error(err); res.status(500).json({ error: 'save_failed' }); }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log('mood-diary-app listening on ' + PORT);
