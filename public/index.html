@@ -855,13 +855,13 @@
         <button class="rss-btn" id="followBtn" type="button">🔔 点一下关注</button>
         <button class="rss-btn rss-btn2" id="copyRss" type="button">📋 复制订阅链接</button>
         <p class="rss-tip" id="followTip">关注后，我发了新心情，你的手机就会提醒你。</p>
-        <div class="rss-steps">
-          <div class="rss-steps-title">怎么关注 💡</div>
+        <details class="rss-steps"><summary style="cursor:pointer;font-weight:700;">怎么关注 💡</summary>
+          
           <p><b>iPhone / iPad：</b>① 用 Safari 打开这个页面 ② 点分享 → 添加到主屏幕 ③ 从主屏幕的图标打开 ④ 点“关注”，允许通知</p>
           <p><b>在微信里打开：</b>点右上角 ··· → 在 Safari 中打开，再按上面 4 步</p>
           <p><b>安卓手机：</b>用 Chrome 打开，直接点“关注”，允许通知</p>
           <p><b>喜欢用阅读器：</b>点“复制订阅链接”，粘贴到阅读器里就行</p>
-        </div>
+        </details>
         <script>
           (function () {
             var b = document.getElementById('copyRss');
@@ -4022,5 +4022,16 @@
         });
       })();
     </script>
-<script>fetch('/api/visit').catch(()=>{});</script></body>
+<script>fetch('/api/visit').catch(()=>{});</script><script>
+(function(){
+['writeForm','babyForm','foodForm','sceneryForm','goodsForm','wallForm','photoForm','foodMapForm'].forEach(function(id){
+ var el=document.getElementById(id); if(!el) return;
+ var btn=document.createElement('button'); btn.type='button'; btn.textContent='✏️ 写一条';
+ btn.style.cssText='display:block;margin:8px auto;padding:8px 18px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);font-weight:700;cursor:pointer;font:inherit;';
+ el.style.display='none'; el.parentNode.insertBefore(btn,el);
+ btn.addEventListener('click',function(){var open=el.style.display!=='none';el.style.display=open?'none':'';btn.textContent=open?'✏️ 写一条':'收起来 ↑';});
+});
+})();
+</script>
+</body>
 </html>
