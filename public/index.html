@@ -4036,5 +4036,15 @@
 <script>
 (function(){var m=document.getElementById('walkMap');if(m){var c=m.closest('.card');if(c)c.style.display='none';}})();
 </script>
+<script>
+(function(){
+ var heads=['🏠 温馨小角落','🚶‍♀️ 散步去过的地方','💑 我们的合照','🖼️ 照片墙','🐾 留言板'];
+ var cards=[];
+ document.querySelectorAll('h2').forEach(function(h){if(heads.indexOf(h.textContent.trim())>=0){var c=h.closest('.card');if(c)cards.push(c);}});
+ function sync(){var sel=document.querySelector('.tab[aria-selected="true"]');var mood=!sel||sel.getAttribute('data-tab')==='mood';cards.forEach(function(c){c.style.display=mood?'':'none';});}
+ document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){setTimeout(sync,50);});});
+ sync();
+})();
+</script>
 </body>
 </html>
