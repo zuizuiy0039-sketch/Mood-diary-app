@@ -3931,7 +3931,7 @@
             nx.src='/api/bgm-audio?bvid='+bvids[(randNext())%bvids.length];
             timer=setTimeout(function(){ if(playing) play(randNext()); }, durs[idx]*1000);
           } else if(player && player.playVideoAt){
-            player.playVideoAt(idx);
+            try{player.loadPlaylist(ytIds,idx);}catch(e){player.playVideoAt(idx);}
           }
         }
         function stop(){
