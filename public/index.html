@@ -4062,7 +4062,7 @@ setInterval(function(){
   var map={mood:'entries',baby:'baby',food:'food',scenery:'scenery',goods:'goods'};type=map[type];if(!type)return;
   el.style.position='relative';
   var b=document.createElement('button');b.className='del-entry';b.textContent='🗑';
-  b.style.cssText='position:absolute;top:4px;right:4px;border:0;border-radius:999px;background:rgba(255,255,255,.85);padding:3px 7px;cursor:pointer;';
+  b.style.cssText='position:absolute;bottom:4px;right:4px;opacity:.55;border:0;border-radius:999px;background:rgba(255,255,255,.85);padding:3px 7px;cursor:pointer;';
   b.addEventListener('click',function(){var pw=prompt('输入发布密码删除这一条');if(!pw)return;
    fetch('/api/delete-entry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,type:type,id:el.getAttribute('data-eid')})}).then(function(r){if(r.ok)el.remove();else alert('密码不对');});});
   el.appendChild(b);
