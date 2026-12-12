@@ -1,5 +1,20 @@
 [
   {
+    "id": "mxk7xriniagd9v",
+    "date": "2026-12-12",
+    "mood": "超开心",
+    "weather": "晴天",
+    "sleep": "睡得香",
+    "text": "今天去了六本木圣诞集市 还看了灯。",
+    "fun": "六本木看集市和灯",
+    "location": "六本木",
+    "photo": "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/mxk7xnvo-rfgek8.jpg",
+    "photos": [
+      "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/mxk7xnvo-rfgek8.jpg"
+    ],
+    "videoUrl": ""
+  },
+  {
     "id": "mxic5llexn0f9j",
     "date": "2026-12-11",
     "mood": "超开心",
