@@ -1179,8 +1179,8 @@
               <textarea id="wfText" maxlength="500" placeholder="今天想写下来的话……（最多500字）"></textarea>
             </div>
             <div class="photo-pick" style="margin-top:8px;">
-              <label class="photo-btn" for="wfPhoto">📷 加一张照片</label>
-              <input type="file" class="hidden-file" id="wfPhoto" accept="image/*" />
+              <label class="photo-btn" for="wfPhoto">📷 加照片（可多张）</label>
+              <input type="file" class="hidden-file" id="wfPhoto" accept="image/*" multiple />
               <span class="photo-preview" id="wfPhotoPreview">
                 <img id="wfPhotoImg" alt="已选的照片预览" />
                 <span>已选好啦</span>
@@ -3080,7 +3080,7 @@
             + (e.location ? '<span class="tag">📍 ' + esc(e.location) + '</span>' : '')
             + '</div><p class="text" style="margin:7px 0 0; font-size:14.5px; white-space:pre-wrap; word-break:break-word;">' + esc(e.text) + '</p>'
             + (e.fun ? '<p class="fun"><span class="fun-label">好玩的事：</span>' + esc(e.fun) + '</p>' : '')
-            + (e.photo ? '<div class="share-photo"><img src="' + esc(e.photo) + '" data-lb="' + esc(e.photo) + '" alt="心情照片" loading="lazy" /></div>' : '')
+            + ((e.photos&&e.photos.length?e.photos:(e.photo?[e.photo]:[])).map(function(ph){return '<div class="share-photo"><img src="'+esc(ph)+'" data-lb="'+esc(ph)+'" alt="心情照片" loading="lazy" /></div>';}).join(''))
             + videoHtml(e.videoUrl || '')
             + (photosByDate[dateText] || '')
             + '</div>';
@@ -3107,10 +3107,10 @@
         var btn = document.getElementById("wfSubmit");
         if (!btn) return;
         // 发布表单的照片：选好后先压到最长边 2400px、JPEG 0.92 再发
-        var wfPhotoFile = null;
+        var wfPhotoFile = null; var wfPhotoFiles=[];
         var wfPhotoInput = document.getElementById("wfPhoto");
         function clearWfPhoto() {
-          wfPhotoFile = null;
+          wfPhotoFile = null; wfPhotoFiles=[];
           if (wfPhotoInput) wfPhotoInput.value = "";
           var im = document.getElementById("wfPhotoImg");
           if (im) im.removeAttribute("src");
@@ -3121,7 +3121,7 @@
           wfPhotoInput.addEventListener("change", function () {
             var f = this.files && this.files[0];
             if (!f) return;
-            wfPhotoFile = f;
+            wfPhotoFiles=Array.prototype.slice.call(this.files).slice(0,6); wfPhotoFile = f;
             var reader = new FileReader();
             reader.onload = function () {
               document.getElementById("wfPhotoImg").src = String(reader.result);
@@ -3163,7 +3163,7 @@
           btn.disabled = true;
           note.textContent = "发布中……";
           note.className = "wf-note";
-          var photoP = wfPhotoFile ? compressImageFile(wfPhotoFile) : Promise.resolve("");
+          var photoP = wfPhotoFiles.length ? Promise.all(wfPhotoFiles.map(compressImageFile)) : Promise.resolve([]);
           photoP.then(function (photoData) {
             return fetch("/api/entries", {
             method: "POST",
@@ -3176,7 +3176,7 @@
               text: text,
               fun: document.getElementById("wfFun").value.trim(),
               location: document.getElementById("wfLocation").value.trim(),
-              photo: photoData,
+              photo: photoData[0]||"", photos: photoData,
               videoUrl: videoUrl
             })
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
