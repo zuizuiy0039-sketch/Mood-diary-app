@@ -4038,10 +4038,10 @@
 </script>
 <script>
 (function(){
- var heads=['🏠 温馨小角落','🚶‍♀️ 散步去过的地方','💑 我们的合照','🖼️ 照片墙','🐾 留言板'];
+ var heads=['🏠 温馨小角落','🚶‍♀️ 散步去过的地方','💑 我们的合照','📸 照片墙','🐾 留言板'];
  var cards=[];
  document.querySelectorAll('h2').forEach(function(h){if(heads.indexOf(h.textContent.trim())>=0){var c=h.closest('.card');if(c)cards.push(c);}});
- function sync(){var sel=document.querySelector('.tab[aria-selected="true"]');var mood=!sel||sel.getAttribute('data-tab')==='mood';cards.forEach(function(c){c.style.display=mood?'':'none';});}
+ function sync(){var sel=document.querySelector('.tab[aria-selected="true"]');var mood=!sel||sel.getAttribute('data-tab')==='mood';cards.forEach(function(c){if(mood)c.style.removeProperty('display');else c.style.setProperty('display','none','important');});}
  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){setTimeout(sync,50);});});
  sync();
 })();
