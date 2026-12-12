@@ -224,7 +224,7 @@ app.get('/sitemap.xml',(req,res)=>{res.type('application/xml').send('<?xml versi
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // 背景音乐音频流（B站音源，国内也能听）：取音频地址后转发
-const BGM_BVIDS = new Set(['BV1npxc6qE1J','BV1y82uB2ET4','BV1dV411B7Xi','BV1Tk4y1m7jH','BV154K86ZEMV','BV1bs411Z7qB','BV1tspje3Ejz','BV1ZrubzJEci','BV19CqsBSE5r','BV11J4m1473i','BV1mT411x7iQ','BV1zD4y1W7Gq','BV19T411Z7DU','BV1jZbf6zECo','BV1LT3E66ETC','BV12hBDBmEDN','BV1tY411B7T9','BV1de4y1S73F','BV1xK4y1u7oK','BV1KK411D7Ep']);
+const BGM_BVIDS = new Set(['BV1d4411N7zD','BV1Sy4y1R75J','BV1iR4y127wd','BV1Zv4y1B71T','BV1UM4y187WJ','BV1cw411s7DH','BV1Um4y1L7EH','BV1S34y1K7uV','BV1i14y117hX','BV1T7411x78Y','BV1ve411y7HD','BV1jv41147tS','BV19CqsBSE5r','BV1cY41117NG','BV1de4y1S73F','BV1RD4y177gq','BV12UW3zQEdZ','BV1M4411K7xk','BV1ycFwz8Esw','BV16p4y1o7ge','BV12hBDBmEDN','BV12HxgefErZ','BV1KNVVzeEyh','BV1P1421q7Qj','BV1oFxRzwExL','BV14As16NEgy','BV1q7PDeME6g','BV1Gi2vBBE6y','BV17QEe63EGE','BV1QBhszHEyj','BV154K86ZEMV','BV1bs411Z7qB','BV18q9YByEJx','BV1RT411F7zi','BV1Kv42127E4','BV1TQ486PE8u','BV1ppCtzVE5B','BV1FDAHeFEyg','BV1dg4y1j7Eg','BV1Pr4y1X7Dv']);
 const bgmUrlCache = new Map();
 app.get('/api/bgm-audio', async (req, res) => {
   const bvid = String(req.query.bvid || '');
