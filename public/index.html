@@ -3993,7 +3993,7 @@
         }
         fetch('/api/guestbook').then(function(r){return r.json();}).then(function(list){
           if(!list||!list.length){ listEl.innerHTML='<p class="hint">还没有留言，来当第一个吧 🌸</p>'; return; }
-          list.forEach(function(it){ addItem(it,false); });
+          list.slice(0,5).forEach(function(it){ addItem(it,false); }); if(list.length>5){var b=document.createElement('button');b.textContent='看以前的留言 ↓';b.style.cssText='display:block;margin:10px auto;padding:8px 18px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);font-weight:700;cursor:pointer;';b.onclick=function(){list.slice(5).forEach(function(it){addItem(it,false);});b.remove();};listEl.appendChild(b);}
         }).catch(function(){});
         var btn=document.getElementById('gbSubmit'),note=document.getElementById('gbNote');
         btn.addEventListener('click',function(){
