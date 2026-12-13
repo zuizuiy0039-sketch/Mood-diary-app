@@ -542,6 +542,8 @@ app.post('/api/entries', async (req, res) => {
 
 // ---------- 宝宝日记 ----------
 app.get('/api/baby', async (req, res) => {
+  if (!process.env.EDIT_PASSWORD) return res.status(503).json({ error: 'not_configured' });
+  if (req.get('x-diary-password') !== process.env.EDIT_PASSWORD) return res.status(403).json({ error: 'password_required' });
   try {
     const cached = cacheGet('baby');
     if (cached) return res.json(cached);
