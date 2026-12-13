@@ -3216,13 +3216,38 @@
             + '</div>';
           return h;
         }
-        fetch("/api/baby").then(function (r) { return r.json(); }).then(function (entries) {
-          if (!entries || !entries.length) {
-            list.innerHTML = '<div class="empty"><span class="big">🍼</span>还没有宝宝记录，先写下第一条吧</div>';
-            return;
-          }
-          list.innerHTML = entries.map(renderBabyEntry).join("");
-        }).catch(function () {});
+        function loadBaby(pw) {
+          return fetch("/api/baby", { headers: { "x-diary-password": pw } }).then(function (r) {
+            if (!r.ok) throw new Error("wrong_password");
+            return r.json();
+          }).then(function (entries) {
+            try { sessionStorage.setItem("babyPw", pw); } catch (e) {}
+            if (!entries || !entries.length) {
+              list.innerHTML = '<div class="empty"><span class="big">🍼</span>还没有宝宝记录，先写下第一条吧</div>';
+              return;
+            }
+            list.innerHTML = entries.map(renderBabyEntry).join("");
+          });
+        }
+        function showBabyLock(msg) {
+          list.innerHTML = '<div class="empty"><span class="big">🔒</span>宝宝日记要输发布密码才能看'
+            + '<div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+            + '<input type="password" id="babyLockPw" placeholder="发布密码" style="padding:9px 12px;border-radius:999px;border:1px solid var(--line,#e8d5d5);font-size:14px">'
+            + '<button type="button" id="babyLockBtn" style="padding:9px 18px;border-radius:999px;border:0;background:#e88ca0;color:#fff;font-size:14px">打开</button></div>'
+            + (msg ? '<div style="margin-top:8px;color:#c0392b;font-size:13px">' + msg + '</div>' : '')
+            + '</div>';
+          var go = function () {
+            var pw = document.getElementById("babyLockPw").value;
+            if (!pw) { showBabyLock("请输入发布密码"); return; }
+            loadBaby(pw).catch(function () { showBabyLock("密码不对"); });
+          };
+          document.getElementById("babyLockBtn").addEventListener("click", go);
+          document.getElementById("babyLockPw").addEventListener("keydown", function (ev) { if (ev.key === "Enter") go(); });
+        }
+        var savedBabyPw = "";
+        try { savedBabyPw = sessionStorage.getItem("babyPw") || ""; } catch (e) {}
+        if (savedBabyPw) { loadBaby(savedBabyPw).catch(function () { showBabyLock(""); }); }
+        else { showBabyLock(""); }
         // 动态渲染的宝宝照片：点一下打开大图
         list.addEventListener("click", function (ev) {
           var img = ev.target && ev.target.closest ? ev.target.closest("img[data-lb]") : null;
