@@ -1779,15 +1779,7 @@
           </div>
         </div>
         <div class="card"><h2>我的日志</h2><div id="jrList"><p class="hint">还没有日志，写第一篇吧。</p></div></div>
-        <div class="card"><h2>💬 日志评论</h2>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <input id="jcName" type="text" maxlength="20" placeholder="你的名字（可以不写）" style="font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-            <textarea id="jcText" maxlength="300" placeholder="写一句评论……" style="font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:64px;resize:vertical"></textarea>
-            <button class="btn" id="jcBtn" type="button">发表评论</button>
-            <p id="jcNote" style="font-size:13px;margin:0;min-height:1.2em"></p>
-          </div>
-          <div id="jcList" style="margin-top:12px"></div>
-        </div>
+
       </section>
       <footer>慢慢写，不着急 · 今天的记录只属于今天的这个页面</footer>
     </div>
@@ -4149,8 +4141,38 @@ setInterval(function(){
    el.innerHTML=list.map(function(e){
     return '<article style="padding:14px 0;border-bottom:1px solid var(--line)"><div style="font-size:13px;color:var(--ink-soft)">'+esc(e.date)+'</div>'
      +(e.title?'<h3 style="margin:6px 0;font-size:18px">'+esc(e.title)+'</h3>':'')
-     +'<div style="white-space:pre-wrap;line-height:1.9;font-size:15px">'+esc(e.text)+'</div></article>';
+     +'<div style="white-space:pre-wrap;line-height:1.9;font-size:15px">'+esc(e.text)+'</div>'
+     +'<div class="jc-box" data-jid="'+esc(e.id)+'" style="margin-top:12px"></div></article>';
    }).join('');
+   loadComments();
+  }).catch(function(){});
+ }
+ function loadComments(){
+  fetch('/api/journal-comments').then(function(r){return r.json();}).then(function(list){
+   document.querySelectorAll('.jc-box').forEach(function(box){
+    var jid=box.getAttribute('data-jid');
+    var mine=list.filter(function(c){return c.journalId===jid;});
+    box.innerHTML='<div style="font-size:14px;font-weight:700;margin-bottom:6px">💬 评论</div>'
+     +(mine.length?mine.map(function(c){return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="font-size:13px;color:var(--ink-soft)">'+esc(c.name)+' · '+esc(c.date)+'</div><div style="white-space:pre-wrap;line-height:1.7">'+esc(c.text)+'</div></div>';}).join(''):'<p class="hint">还没有评论。</p>')
+     +'<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">'
+     +'<input class="jc-name" type="text" maxlength="20" placeholder="你的名字（可以不写）" style="font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">'
+     +'<textarea class="jc-text" maxlength="300" placeholder="写一句评论……" style="font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:56px;resize:vertical"></textarea>'
+     +'<button class="btn jc-btn" type="button">发表评论</button><p class="jc-note" style="font-size:13px;margin:0;min-height:1.2em"></p></div>';
+    var b=box.querySelector('.jc-btn');
+    b.onclick=function(){
+     var name=box.querySelector('.jc-name').value.trim();
+     var text=box.querySelector('.jc-text').value.trim();
+     var note=box.querySelector('.jc-note');
+     if(!text){note.textContent='先写点什么哦';note.style.color='#c62828';return;}
+     b.disabled=true;note.textContent='发表中……';note.style.color='';
+     fetch('/api/journal-comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,text:text,journalId:jid})})
+     .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+     .then(function(res){b.disabled=false;
+      if(res.ok){loadComments();}
+      else{note.textContent='没发表成功，等一下再试';note.style.color='#c62828';}
+     }).catch(function(){b.disabled=false;note.textContent='没发表成功，等一下再试';note.style.color='#c62828';});
+    };
+   });
   }).catch(function(){});
  }
  load();
