@@ -1779,6 +1779,15 @@
           </div>
         </div>
         <div class="card"><h2>我的日志</h2><div id="jrList"><p class="hint">还没有日志，写第一篇吧。</p></div></div>
+        <div class="card"><h2>💬 日志评论</h2>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input id="jcName" type="text" maxlength="20" placeholder="你的名字（可以不写）" style="font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+            <textarea id="jcText" maxlength="300" placeholder="写一句评论……" style="font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:64px;resize:vertical"></textarea>
+            <button class="btn" id="jcBtn" type="button">发表评论</button>
+            <p id="jcNote" style="font-size:13px;margin:0;min-height:1.2em"></p>
+          </div>
+          <div id="jcList" style="margin-top:12px"></div>
+        </div>
       </section>
       <footer>慢慢写，不着急 · 今天的记录只属于今天的这个页面</footer>
     </div>
@@ -4159,6 +4168,35 @@ setInterval(function(){
    if(res.ok){note.textContent='发布好啦 💗';note.style.color='#2e7d32';document.getElementById('jrTitle').value='';document.getElementById('jrText').value='';load();}
    else{note.textContent=(res.d&&res.d.error==='wrong_password')?'密码不对':'没发布成功，等一下再试';note.style.color='#c62828';}
   }).catch(function(){btn.disabled=false;note.textContent='没发布成功，等一下再试';note.style.color='#c62828';});
+ };
+})();
+</script>
+<script>
+(function(){
+ function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+ function load(){
+  fetch('/api/journal-comments').then(function(r){return r.json();}).then(function(list){
+   var el=document.getElementById('jcList');if(!el)return;
+   if(!list.length){el.innerHTML='<p class="hint">还没有评论。</p>';return;}
+   el.innerHTML=list.map(function(e){
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="font-size:13px;color:var(--ink-soft)">'+esc(e.name)+' · '+esc(e.date)+'</div><div style="white-space:pre-wrap;line-height:1.7">'+esc(e.text)+'</div></div>';
+   }).join('');
+  }).catch(function(){});
+ }
+ load();
+ var btn=document.getElementById('jcBtn');
+ if(btn)btn.onclick=function(){
+  var name=document.getElementById('jcName').value.trim();
+  var text=document.getElementById('jcText').value.trim();
+  var note=document.getElementById('jcNote');
+  if(!text){note.textContent='先写点什么哦';note.style.color='#c62828';return;}
+  btn.disabled=true;note.textContent='发表中……';note.style.color='';
+  fetch('/api/journal-comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,text:text})})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+  .then(function(res){btn.disabled=false;
+   if(res.ok){note.textContent='发表好啦 💗';note.style.color='#2e7d32';document.getElementById('jcText').value='';load();}
+   else{note.textContent='没发表成功，等一下再试';note.style.color='#c62828';}
+  }).catch(function(){btn.disabled=false;note.textContent='没发表成功，等一下再试';note.style.color='#c62828';});
  };
 })();
 </script></body>
