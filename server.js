@@ -26,6 +26,7 @@ const RSS_STATS_PATH = 'data/rss-stats.json';
 const VISIT_STATS_PATH = 'data/visit-stats.json';
 const GUESTBOOK_PATH = 'data/guestbook.json';
 const JOURNAL_PATH = 'data/journal.json';
+const JOURNAL_COMMENTS_PATH = 'data/journal-comments.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -690,7 +691,33 @@ app.post('/api/journal', async (req,res)=>{
     res.json({entry});
     sendPushToAll({text:(title||'写了一篇日志')},'日志').catch(()=>{});
   }catch(e){console.error(e);res.status(500).json({error:'save_failed'});}
+})
+app.get('/api/journal-comments', async (req,res)=>{
+  try{const cached=cacheGet('journalComments');if(cached)return res.json(cached);
+  if(!process.env.GITHUB_TOKEN)return res.json([]);
+  const {data}=await ghReadJson(JOURNAL_COMMENTS_PATH,[]);const list=Array.isArray(data)?data:[];
+  cache.journalComments={data:list,at:Date.now()};res.json(list);}catch(e){console.error(e);res.json([]);}
 });
+app.post('/api/journal-comments', async (req,res)=>{
+  const b=req.body||{};
+  const name=String(b.name||'').trim().slice(0,20)||'路过的小伙伴';
+  const text=String(b.text||'').trim().slice(0,300);
+  if(!text)return res.status(400).json({error:'bad_text'});
+  try{
+    const entry=await serializeWrite(async()=>{
+      const {data,sha}=await ghReadJson(JOURNAL_COMMENTS_PATH,[]);
+      const list=Array.isArray(data)?data:[];
+      const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:todayJST(),name,text};
+      list.unshift(item);
+      const trimmed=list.slice(0,200);
+      await ghWriteJson(JOURNAL_COMMENTS_PATH,trimmed,sha,'新增日志评论');
+      cache.journalComments={data:trimmed,at:Date.now()};
+      return item;
+    });
+    res.json({entry});
+  }catch(e){console.error(e);res.status(500).json({error:'save_failed'});}
+});
+;
 
 
 // ---------- 美食地图：吃过的好吃的店，标在地图上 ----------
