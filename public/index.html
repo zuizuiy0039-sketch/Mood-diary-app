@@ -4099,5 +4099,19 @@ setInterval(function(){
  });
 },1500);
 </script>
-<script>setInterval(function(){document.querySelectorAll('#panel-mood .share-entry').forEach(function(e){if(e.textContent.indexOf('2026年12月12日')>-1&&!e.querySelector('.roppongi-vid')){var d=document.createElement('div');d.className='share-video roppongi-vid';d.innerHTML='<video controls playsinline preload="metadata" src="/roppongi.mp4"></video>';e.appendChild(d);}});},1500);</script></body>
+<script>setInterval(function(){document.querySelectorAll('#panel-mood .share-entry').forEach(function(e){if(e.textContent.indexOf('2026年12月12日')>-1&&!e.querySelector('.roppongi-vid')){var d=document.createElement('div');d.className='share-video roppongi-vid';d.innerHTML='<video controls playsinline preload="metadata" src="/roppongi.mp4"></video>';e.appendChild(d);}});},1500);</script><script>
+(function(){
+ var btn=document.createElement('button');btn.textContent='👀 看看有几个人来过';btn.style.cssText='display:block;margin:18px auto 30px;padding:8px 16px;border:1px solid #f3c6d3;border-radius:999px;background:#fff;color:#b45a7a;font-size:14px;cursor:pointer';
+ btn.onclick=function(){
+  var pw=prompt('输发布密码看看');if(!pw)return;
+  fetch('/api/baby',{headers:{'x-diary-password':pw}}).then(function(r){
+   if(!r.ok){alert('密码不对');return;}
+   return fetch('/api/visits').then(function(r2){return r2.json();}).then(function(d){
+    alert('今天来了 '+d.todayPeople+' 个人，打开 '+d.today+' 次\n总共 '+d.peopleTotal+' 人次，打开 '+d.total+' 次\n（从 '+d.since+' 开始算）');
+   });
+  }).catch(function(){alert('没查到，等一下再试');});
+ };
+ document.body.appendChild(btn);
+})();
+</script></body>
 </html>
