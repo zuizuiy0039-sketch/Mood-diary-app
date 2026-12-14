@@ -1067,6 +1067,7 @@
         <button class="tab" role="tab" aria-selected="false" data-tab="goods">🛍️ 好物分享</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="food">🍜 美食</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="scenery">🌄 美景</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="journal">📖 日志</button>
       </nav>
 
       <!-- ============ 心情日记 ============ -->
@@ -1350,7 +1351,22 @@
           </div>
         </div>
 
-                <div class="card">
+                
+      <section class="panel" id="panel-journal" role="tabpanel" hidden>
+        <div class="card">
+          <h2>📖 写一篇日志</h2>
+          <p class="hint">想写长一点的时候，就写在这里。</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input id="jrTitle" type="text" maxlength="80" placeholder="标题（可以不写）" style="font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+            <textarea id="jrText" maxlength="10000" placeholder="慢慢写……" style="font:inherit;font-size:15px;line-height:1.8;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:180px;resize:vertical"></textarea>
+            <input id="jrPw" type="password" placeholder="发布密码" style="font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+            <button class="btn" id="jrBtn" type="button">发布日志</button>
+            <p id="jrNote" style="font-size:13px;margin:0;min-height:1.2em"></p>
+          </div>
+        </div>
+        <div class="card"><h2>我的日志</h2><div id="jrList"><p class="hint">还没有日志，写第一篇吧。</p></div></div>
+      </section>
+<div class="card">
           <h2>🐾 留言板</h2>
           <p class="hint">路过的小伙伴，踩个小爪印再走吧 🐾</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -4112,6 +4128,38 @@ setInterval(function(){
   }).catch(function(){alert('没查到，等一下再试');});
  };
  document.body.appendChild(btn);
+})();
+</script>
+<script>
+(function(){
+ function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+ function load(){
+  fetch('/api/journal').then(function(r){return r.json();}).then(function(list){
+   var el=document.getElementById('jrList');if(!el)return;
+   if(!list.length){el.innerHTML='<p class="hint">还没有日志，写第一篇吧。</p>';return;}
+   el.innerHTML=list.map(function(e){
+    return '<article style="padding:14px 0;border-bottom:1px solid var(--line)"><div style="font-size:13px;color:var(--ink-soft)">'+esc(e.date)+'</div>'
+     +(e.title?'<h3 style="margin:6px 0;font-size:18px">'+esc(e.title)+'</h3>':'')
+     +'<div style="white-space:pre-wrap;line-height:1.9;font-size:15px">'+esc(e.text)+'</div></article>';
+   }).join('');
+  }).catch(function(){});
+ }
+ load();
+ var btn=document.getElementById('jrBtn');
+ if(btn)btn.onclick=function(){
+  var title=document.getElementById('jrTitle').value.trim();
+  var text=document.getElementById('jrText').value.trim();
+  var pw=document.getElementById('jrPw').value;
+  var note=document.getElementById('jrNote');
+  if(!text){note.textContent='先写点什么哦';note.style.color='#c62828';return;}
+  btn.disabled=true;note.textContent='发布中……';note.style.color='';
+  fetch('/api/journal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title,text:text,password:pw})})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+  .then(function(res){btn.disabled=false;
+   if(res.ok){note.textContent='发布好啦 💗';note.style.color='#2e7d32';document.getElementById('jrTitle').value='';document.getElementById('jrText').value='';load();}
+   else{note.textContent=(res.d&&res.d.error==='wrong_password')?'密码不对':'没发布成功，等一下再试';note.style.color='#c62828';}
+  }).catch(function(){btn.disabled=false;note.textContent='没发布成功，等一下再试';note.style.color='#c62828';});
+ };
 })();
 </script></body>
 </html>
