@@ -4153,11 +4153,20 @@ setInterval(function(){
     var jid=box.getAttribute('data-jid');
     var mine=list.filter(function(c){return c.journalId===jid;});
     box.innerHTML='<div style="font-size:14px;font-weight:700;margin-bottom:6px">💬 评论</div>'
-     +(mine.length?mine.map(function(c){return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="font-size:13px;color:var(--ink-soft)">'+esc(c.name)+' · '+esc(c.date)+'</div><div style="white-space:pre-wrap;line-height:1.7">'+esc(c.text)+'</div></div>';}).join(''):'<p class="hint">还没有评论。</p>')
+     +(mine.length?mine.map(function(c){return '<div style="padding:8px 0;border-top:1px solid var(--line);position:relative"><div style="font-size:13px;color:var(--ink-soft)">'+esc(c.name)+' · '+esc(c.date)+'</div><div style="white-space:pre-wrap;line-height:1.7">'+esc(c.text)+'</div><button type="button" class="jc-del" data-id="'+esc(c.id)+'" style="position:absolute;right:0;bottom:4px;border:none;background:none;cursor:pointer;font-size:14px">🗑</button></div>';}).join(''):'<p class="hint">还没有评论。</p>')
      +'<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">'
      +'<input class="jc-name" type="text" maxlength="20" placeholder="你的名字（可以不写）" style="font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">'
      +'<textarea class="jc-text" maxlength="300" placeholder="写一句评论……" style="font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:56px;resize:vertical"></textarea>'
      +'<button class="btn jc-btn" type="button">发表评论</button><p class="jc-note" style="font-size:13px;margin:0;min-height:1.2em"></p></div>';
+    box.querySelectorAll('.jc-del').forEach(function(db){
+     db.onclick=function(){
+      var pw=prompt('输发布密码删除这条评论');if(!pw)return;
+      fetch('/api/journal-comments/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:db.getAttribute('data-id'),password:pw})})
+      .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+      .then(function(res){if(res.ok)loadComments();else alert((res.d&&res.d.error==='wrong_password')?'密码不对':'没删掉，等一下再试');})
+      .catch(function(){alert('没删掉，等一下再试');});
+     };
+    });
     var b=box.querySelector('.jc-btn');
     b.onclick=function(){
      var name=box.querySelector('.jc-name').value.trim();
@@ -4169,7 +4178,7 @@ setInterval(function(){
      .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
      .then(function(res){b.disabled=false;
       if(res.ok){loadComments();}
-      else{note.textContent='没发表成功，等一下再试';note.style.color='#c62828';}
+      else{note.textContent=(res.d&&res.d.error==='too_fast')?'太快啦，等一分钟再发':'没发表成功，等一下再试';note.style.color='#c62828';}
      }).catch(function(){b.disabled=false;note.textContent='没发表成功，等一下再试';note.style.color='#c62828';});
     };
    });
@@ -4217,7 +4226,7 @@ setInterval(function(){
   .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
   .then(function(res){btn.disabled=false;
    if(res.ok){note.textContent='发表好啦 💗';note.style.color='#2e7d32';document.getElementById('jcText').value='';load();}
-   else{note.textContent='没发表成功，等一下再试';note.style.color='#c62828';}
+   else{note.textContent=(res.d&&res.d.error==='too_fast')?'太快啦，等一分钟再发':'没发表成功，等一下再试';note.style.color='#c62828';}
   }).catch(function(){btn.disabled=false;note.textContent='没发表成功，等一下再试';note.style.color='#c62828';});
  };
 })();
