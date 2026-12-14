@@ -1352,20 +1352,6 @@
         </div>
 
                 
-      <section class="panel" id="panel-journal" role="tabpanel" hidden>
-        <div class="card">
-          <h2>📖 写一篇日志</h2>
-          <p class="hint">想写长一点的时候，就写在这里。</p>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <input id="jrTitle" type="text" maxlength="80" placeholder="标题（可以不写）" style="font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-            <textarea id="jrText" maxlength="10000" placeholder="慢慢写……" style="font:inherit;font-size:15px;line-height:1.8;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:180px;resize:vertical"></textarea>
-            <input id="jrPw" type="password" placeholder="发布密码" style="font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-            <button class="btn" id="jrBtn" type="button">发布日志</button>
-            <p id="jrNote" style="font-size:13px;margin:0;min-height:1.2em"></p>
-          </div>
-        </div>
-        <div class="card"><h2>我的日志</h2><div id="jrList"><p class="hint">还没有日志，写第一篇吧。</p></div></div>
-      </section>
 <div class="card">
           <h2>🐾 留言板</h2>
           <p class="hint">路过的小伙伴，踩个小爪印再走吧 🐾</p>
@@ -1780,6 +1766,20 @@
         </div>
       </section>
 
+      <section class="panel" id="panel-journal" role="tabpanel" hidden>
+        <div class="card">
+          <h2>📖 写一篇日志</h2>
+          <p class="hint">想写长一点的时候，就写在这里。</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input id="jrTitle" type="text" maxlength="80" placeholder="标题（可以不写）" style="font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+            <textarea id="jrText" maxlength="10000" placeholder="慢慢写……" style="font:inherit;font-size:15px;line-height:1.8;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:180px;resize:vertical"></textarea>
+            <input id="jrPw" type="password" placeholder="发布密码" style="font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+            <button class="btn" id="jrBtn" type="button">发布日志</button>
+            <p id="jrNote" style="font-size:13px;margin:0;min-height:1.2em"></p>
+          </div>
+        </div>
+        <div class="card"><h2>我的日志</h2><div id="jrList"><p class="hint">还没有日志，写第一篇吧。</p></div></div>
+      </section>
       <footer>慢慢写，不着急 · 今天的记录只属于今天的这个页面</footer>
     </div>
 
