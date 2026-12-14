@@ -698,7 +698,11 @@ app.get('/api/journal-comments', async (req,res)=>{
   const {data}=await ghReadJson(JOURNAL_COMMENTS_PATH,[]);const list=Array.isArray(data)?data:[];
   cache.journalComments={data:list,at:Date.now()};res.json(list);}catch(e){console.error(e);res.json([]);}
 });
+const jcLastByIp={};
 app.post('/api/journal-comments', async (req,res)=>{
+  const ip=req.ip||'unknown';
+  if(jcLastByIp[ip]&&Date.now()-jcLastByIp[ip]<60*1000)return res.status(429).json({error:'too_fast'});
+  jcLastByIp[ip]=Date.now();
   const b=req.body||{};
   const name=String(b.name||'').trim().slice(0,20)||'路过的小伙伴';
   const text=String(b.text||'').trim().slice(0,300);
@@ -717,7 +721,23 @@ app.post('/api/journal-comments', async (req,res)=>{
     });
     res.json({entry});
   }catch(e){console.error(e);res.status(500).json({error:'save_failed'});}
+})
+app.post('/api/journal-comments/delete', async (req,res)=>{
+  if(!process.env.EDIT_PASSWORD)return res.status(503).json({error:'not_configured'});
+  const b=req.body||{};
+  if(b.password!==process.env.EDIT_PASSWORD)return res.status(403).json({error:'wrong_password'});
+  const id=String(b.id||'');
+  try{
+    await serializeWrite(async()=>{
+      const {data,sha}=await ghReadJson(JOURNAL_COMMENTS_PATH,[]);
+      const list=(Array.isArray(data)?data:[]).filter(function(c){return c.id!==id;});
+      await ghWriteJson(JOURNAL_COMMENTS_PATH,list,sha,'删除日志评论');
+      cache.journalComments={data:list,at:Date.now()};
+    });
+    res.json({ok:true});
+  }catch(e){console.error(e);res.status(500).json({error:'delete_failed'});}
 });
+;
 ;
 
 
