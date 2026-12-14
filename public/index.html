@@ -2176,7 +2176,7 @@
         t.addEventListener("click", function () {
           tabs.forEach(function (x) { x.setAttribute("aria-selected", "false"); });
           t.setAttribute("aria-selected", "true");
-          ["mood", "baby", "song", "goods", "food", "scenery"].forEach(function (k) {
+          ["mood", "baby", "song", "goods", "food", "scenery", "journal"].forEach(function (k) {
             $("panel-" + k).hidden = k !== t.getAttribute("data-tab");
           });
           // 把当前页签写进链接尾巴（比如 #scenery），这样分享链接时朋友能直接打开那个页签
@@ -2188,7 +2188,7 @@
       // 从分享链接打开时，直接跳到链接尾巴写的页签（比如 #scenery 就是美景）
       (function () {
         var h = (location.hash || "").replace("#", "");
-        if (["baby", "song", "goods", "food", "scenery"].indexOf(h) < 0) return;
+        if (["baby", "song", "goods", "food", "scenery", "journal"].indexOf(h) < 0) return;
         setTimeout(function () {
           var t = document.querySelector('.tab[data-tab="' + h + '"]');
           if (!t) return;
