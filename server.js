@@ -218,14 +218,13 @@ app.get('/dog.webp', (req, res) => { res.set('Content-Type', 'image/webp'); res.
 
 
 
-let visitStats={total:0,days:{},since:'2026-12-14'};
+let visitStats={total:0,days:{},peopleDays:{},since:'2026-12-14'};
 let visitStatsPromise=null,visitSinceSave=0,visitLastSaved=0;
-const visitIpsToday=new Set(); let visitIpDay='';
-function loadVisitStats(){if(!visitStatsPromise){visitStatsPromise=(async()=>{try{if(!process.env.GITHUB_TOKEN)return;const {data}=await ghReadJson(VISIT_STATS_PATH,visitStats);if(data&&typeof data.total==='number')visitStats=data;}catch(e){console.error('visit stats load failed',e);}})();}return visitStatsPromise;}
+function loadVisitStats(){if(!visitStatsPromise){visitStatsPromise=(async()=>{try{if(!process.env.GITHUB_TOKEN)return;const {data}=await ghReadJson(VISIT_STATS_PATH,visitStats);if(data&&typeof data.total==='number'){visitStats=data;if(!visitStats.peopleDays)visitStats.peopleDays={};}}catch(e){console.error('visit stats load failed',e);}})();}return visitStatsPromise;}
 loadVisitStats();
 async function saveVisitStats(){if(!process.env.GITHUB_TOKEN)return;visitSinceSave=0;visitLastSaved=Date.now();try{await serializeWrite(async()=>{const {sha}=await ghReadJson(VISIT_STATS_PATH,visitStats);await ghWriteJson(VISIT_STATS_PATH,visitStats,sha,'访问次数统计');});}catch(e){console.error('visit stats save failed',e);}}
-app.get('/api/visit',async(req,res)=>{await loadVisitStats();const day=todayJST();visitStats.total+=1;visitStats.days[day]=(visitStats.days[day]||0)+1;if(visitIpDay!==day){visitIpDay=day;visitIpsToday.clear();}visitIpsToday.add(req.ip||'');visitSinceSave+=1;if(visitSinceSave>=5||Date.now()-visitLastSaved>10*60*1000)saveVisitStats();res.json({today:visitStats.days[day],total:visitStats.total});});
-app.get('/api/visits',async(req,res)=>{await loadVisitStats();const day=todayJST();res.json({total:visitStats.total,today:visitStats.days[day]||0,todayPeople:visitIpDay===day?visitIpsToday.size:0,since:visitStats.since||'2026-12-14',days:visitStats.days});});
+app.get('/api/visit',async(req,res)=>{await loadVisitStats();const day=todayJST();visitStats.total+=1;visitStats.days[day]=(visitStats.days[day]||0)+1;const crypto=require('crypto');const who=crypto.createHash('sha256').update(day+'|'+(req.ip||'')+'|'+(req.headers['user-agent']||'')).digest('hex').slice(0,16);if(!visitStats.peopleDays[day])visitStats.peopleDays[day]=[];if(!visitStats.peopleDays[day].includes(who))visitStats.peopleDays[day].push(who);visitSinceSave+=1;if(visitSinceSave>=5||Date.now()-visitLastSaved>10*60*1000)saveVisitStats();res.json({today:visitStats.days[day],total:visitStats.total});});
+app.get('/api/visits',async(req,res)=>{await loadVisitStats();const day=todayJST();const peopleDays={};let peopleTotal=0;for(const d of Object.keys(visitStats.peopleDays||{})){peopleDays[d]=visitStats.peopleDays[d].length;peopleTotal+=peopleDays[d];}res.json({total:visitStats.total,today:visitStats.days[day]||0,todayPeople:peopleDays[day]||0,peopleTotal,since:visitStats.since||'2026-12-14',days:visitStats.days,peopleDays});});
 app.get('/google7348dae689fece8b.html',(req,res)=>{res.type('text/html').send('google-site-verification: google7348dae689fece8b.html');});
 app.get('/robots.txt',(req,res)=>{res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: https://mood-diary-app.onrender.com/sitemap.xml\n');});
 app.get('/sitemap.xml',(req,res)=>{res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mood-diary-app.onrender.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>');});
