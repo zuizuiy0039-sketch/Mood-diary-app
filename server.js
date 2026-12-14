@@ -702,12 +702,13 @@ app.post('/api/journal-comments', async (req,res)=>{
   const b=req.body||{};
   const name=String(b.name||'').trim().slice(0,20)||'路过的小伙伴';
   const text=String(b.text||'').trim().slice(0,300);
+  const journalId=String(b.journalId||'').trim().slice(0,40);
   if(!text)return res.status(400).json({error:'bad_text'});
   try{
     const entry=await serializeWrite(async()=>{
       const {data,sha}=await ghReadJson(JOURNAL_COMMENTS_PATH,[]);
       const list=Array.isArray(data)?data:[];
-      const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:todayJST(),name,text};
+      const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:todayJST(),name,text,journalId};
       list.unshift(item);
       const trimmed=list.slice(0,200);
       await ghWriteJson(JOURNAL_COMMENTS_PATH,trimmed,sha,'新增日志评论');
