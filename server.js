@@ -228,8 +228,8 @@ async function saveVisitStats(){if(!process.env.GITHUB_TOKEN)return;visitSinceSa
 app.get('/api/visit',async(req,res)=>{await loadVisitStats();const day=todayJST();visitStats.total+=1;visitStats.days[day]=(visitStats.days[day]||0)+1;const crypto=require('crypto');const who=crypto.createHash('sha256').update(day+'|'+(req.ip||'')+'|'+(req.headers['user-agent']||'')).digest('hex').slice(0,16);if(!visitStats.peopleDays[day])visitStats.peopleDays[day]=[];if(!visitStats.peopleDays[day].includes(who))visitStats.peopleDays[day].push(who);visitSinceSave+=1;if(visitSinceSave>=5||Date.now()-visitLastSaved>10*60*1000)saveVisitStats();res.json({today:visitStats.days[day],total:visitStats.total});});
 app.get('/api/visits',async(req,res)=>{await loadVisitStats();const day=todayJST();const peopleDays={};let peopleTotal=0;for(const d of Object.keys(visitStats.peopleDays||{})){peopleDays[d]=visitStats.peopleDays[d].length;peopleTotal+=peopleDays[d];}res.json({total:visitStats.total,today:visitStats.days[day]||0,todayPeople:peopleDays[day]||0,peopleTotal,since:visitStats.since||'2026-12-14',days:visitStats.days,peopleDays});});
 app.get('/google7348dae689fece8b.html',(req,res)=>{res.type('text/html').send('google-site-verification: google7348dae689fece8b.html');});
-app.get('/robots.txt',(req,res)=>{res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: https://mood-diary-app.onrender.com/sitemap.xml\n');});
-app.get('/sitemap.xml',(req,res)=>{res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mood-diary-app.onrender.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>');});
+app.get('/robots.txt',(req,res)=>{res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: https://mood-diary-app-eight.vercel.app/sitemap.xml\n');});
+app.get('/sitemap.xml',(req,res)=>{res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mood-diary-app-eight.vercel.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>');});
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // 背景音乐音频流（B站音源，国内也能听）：取音频地址后转发
@@ -263,7 +263,7 @@ app.get('/api/bgm-audio', async (req, res) => {
 });
 
 // ---------- RSS 订阅 ----------
-const SITE_URL = 'https://mood-diary-app.onrender.com';
+const SITE_URL = 'https://mood-diary-app-eight.vercel.app';
 function escXml(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
