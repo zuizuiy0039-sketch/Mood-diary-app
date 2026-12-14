@@ -25,6 +25,7 @@ const FOODMAP_PATH = 'data/foodmap.json';
 const RSS_STATS_PATH = 'data/rss-stats.json';
 const VISIT_STATS_PATH = 'data/visit-stats.json';
 const GUESTBOOK_PATH = 'data/guestbook.json';
+const JOURNAL_PATH = 'data/journal.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -662,6 +663,35 @@ function makePhotoShareRoutes(apiBase, filePath, cacheKey, label) {
 makePhotoShareRoutes('/api/food', FOOD_PATH, 'food', '美食分享');
 makePhotoShareRoutes('/api/scenery', SCENERY_PATH, 'scenery', '美景分享');
 makePhotoShareRoutes('/api/goods', GOODS_PATH, 'goods', '好物分享');
+// ---------- 日志：长篇 ----------
+app.get('/api/journal', async (req,res)=>{
+  try{const cached=cacheGet('journal');if(cached)return res.json(cached);
+  if(!process.env.GITHUB_TOKEN)return res.json([]);
+  const {data}=await ghReadJson(JOURNAL_PATH,[]);const list=sortEntries(Array.isArray(data)?data:[]);
+  cache.journal={data:list,at:Date.now()};res.json(list);}catch(e){console.error(e);res.json([]);}
+});
+app.post('/api/journal', async (req,res)=>{
+  if(!process.env.EDIT_PASSWORD)return res.status(503).json({error:'not_configured'});
+  const b=req.body||{};
+  if(b.password!==process.env.EDIT_PASSWORD)return res.status(403).json({error:'wrong_password'});
+  const title=String(b.title||'').trim().slice(0,80);
+  const text=String(b.text||'').trim().slice(0,10000);
+  if(!text)return res.status(400).json({error:'bad_text'});
+  try{
+    const entry=await serializeWrite(async()=>{
+      const {data,sha}=await ghReadJson(JOURNAL_PATH,[]);
+      const list=Array.isArray(data)?data:[];
+      const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:todayJST(),title,text};
+      list.unshift(item);
+      await ghWriteJson(JOURNAL_PATH,list,sha,'新增日志 '+item.date);
+      cache.journal={data:sortEntries(list),at:Date.now()};
+      return item;
+    });
+    res.json({entry});
+    sendPushToAll({text:(title||'写了一篇日志')},'日志').catch(()=>{});
+  }catch(e){console.error(e);res.status(500).json({error:'save_failed'});}
+});
+
 
 // ---------- 美食地图：吃过的好吃的店，标在地图上 ----------
 app.get('/api/foodmap', async (req, res) => {
