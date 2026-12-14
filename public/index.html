@@ -4046,7 +4046,7 @@
         });
       })();
     </script>
-<script>fetch('/api/visit').catch(()=>{});</script><script>
+<script>try{if(!localStorage.getItem('nestOwner'))fetch('/api/visit').catch(()=>{});}catch(e){fetch('/api/visit').catch(()=>{});}</script><script>
 (function(){
 ['writeForm','babyForm','foodForm','sceneryForm','goodsForm','wallForm','photoForm','foodMapForm'].forEach(function(id){
  var el=document.getElementById(id); if(!el) return;
@@ -4105,7 +4105,7 @@ setInterval(function(){
  btn.onclick=function(){
   var pw=prompt('输发布密码看看');if(!pw)return;
   fetch('/api/baby',{headers:{'x-diary-password':pw}}).then(function(r){
-   if(!r.ok){alert('密码不对');return;}
+   if(!r.ok){alert('密码不对');return;}try{localStorage.setItem('nestOwner','1');}catch(e){}
    return fetch('/api/visits').then(function(r2){return r2.json();}).then(function(d){
     alert('今天来了 '+d.todayPeople+' 个人，打开 '+d.today+' 次\n总共 '+d.peopleTotal+' 人次，打开 '+d.total+' 次\n（从 '+d.since+' 开始算）');
    });
