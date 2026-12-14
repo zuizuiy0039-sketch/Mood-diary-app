@@ -23,6 +23,7 @@ const FOOD_PATH = 'data/food.json';
 const SCENERY_PATH = 'data/scenery.json';
 const FOODMAP_PATH = 'data/foodmap.json';
 const RSS_STATS_PATH = 'data/rss-stats.json';
+const VISIT_STATS_PATH = 'data/visit-stats.json';
 const GUESTBOOK_PATH = 'data/guestbook.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
@@ -217,9 +218,14 @@ app.get('/dog.webp', (req, res) => { res.set('Content-Type', 'image/webp'); res.
 
 
 
-let visitCount=0,visitDay='';
-app.get('/api/visit',(req,res)=>{const today=new Date().toISOString().slice(0,10);if(visitDay!==today){visitDay=today;visitCount=0;}visitCount++;res.json({today:visitCount});});
-app.get('/api/visits',(req,res)=>{res.json({today:visitCount,day:visitDay});});
+let visitStats={total:0,days:{},since:'2026-12-14'};
+let visitStatsPromise=null,visitSinceSave=0,visitLastSaved=0;
+const visitIpsToday=new Set(); let visitIpDay='';
+function loadVisitStats(){if(!visitStatsPromise){visitStatsPromise=(async()=>{try{if(!process.env.GITHUB_TOKEN)return;const {data}=await ghReadJson(VISIT_STATS_PATH,visitStats);if(data&&typeof data.total==='number')visitStats=data;}catch(e){console.error('visit stats load failed',e);}})();}return visitStatsPromise;}
+loadVisitStats();
+async function saveVisitStats(){if(!process.env.GITHUB_TOKEN)return;visitSinceSave=0;visitLastSaved=Date.now();try{await serializeWrite(async()=>{const {sha}=await ghReadJson(VISIT_STATS_PATH,visitStats);await ghWriteJson(VISIT_STATS_PATH,visitStats,sha,'访问次数统计');});}catch(e){console.error('visit stats save failed',e);}}
+app.get('/api/visit',async(req,res)=>{await loadVisitStats();const day=todayJST();visitStats.total+=1;visitStats.days[day]=(visitStats.days[day]||0)+1;if(visitIpDay!==day){visitIpDay=day;visitIpsToday.clear();}visitIpsToday.add(req.ip||'');visitSinceSave+=1;if(visitSinceSave>=5||Date.now()-visitLastSaved>10*60*1000)saveVisitStats();res.json({today:visitStats.days[day],total:visitStats.total});});
+app.get('/api/visits',async(req,res)=>{await loadVisitStats();const day=todayJST();res.json({total:visitStats.total,today:visitStats.days[day]||0,todayPeople:visitIpDay===day?visitIpsToday.size:0,since:visitStats.since||'2026-12-14',days:visitStats.days});});
 app.get('/google7348dae689fece8b.html',(req,res)=>{res.type('text/html').send('google-site-verification: google7348dae689fece8b.html');});
 app.get('/robots.txt',(req,res)=>{res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: https://mood-diary-app.onrender.com/sitemap.xml\n');});
 app.get('/sitemap.xml',(req,res)=>{res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mood-diary-app.onrender.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>');});
