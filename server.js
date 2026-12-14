@@ -977,7 +977,7 @@ app.post('/api/delete-entry', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+if (require.main === module) app.listen(PORT, () => {
   console.log('mood-diary-app listening on ' + PORT);
   // 预热背景音乐地址缓存，第一首也快
   (async () => {
@@ -994,3 +994,5 @@ app.listen(PORT, () => {
     }
   })();
 });
+
+module.exports = app;
