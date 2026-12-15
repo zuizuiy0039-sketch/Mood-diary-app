@@ -363,9 +363,9 @@ app.post('/api/subscribe', async (req, res) => {
       const idx = list.findIndex((s) => s && s.endpoint === sub.endpoint);
       if (idx >= 0) {
         // 同一个 endpoint 重新关注时，更新成最新的 keys
-        list[idx] = { endpoint: sub.endpoint, keys: sub.keys, created: todayJST() };
+        list[idx] = { endpoint: sub.endpoint, keys: sub.keys, created: todayJST(), host: req.headers.host || '' };
       } else {
-        list.push({ endpoint: sub.endpoint, keys: sub.keys, created: todayJST() });
+        list.push({ endpoint: sub.endpoint, keys: sub.keys, created: todayJST(), host: req.headers.host || '' });
       }
       await ghWriteJson(SUBS_PATH, list, sha, '新增推送订阅');
     });
