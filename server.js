@@ -536,7 +536,7 @@ app.post('/api/entries', async (req, res) => {
       return item;
     });
     // 发完心情就推提醒（不阻塞返回，失败也不影响发帖）
-    sendPushToAll(entry).catch(() => {});
+    await sendPushToAll(entry).catch(() => {});
     res.json({ entry });
   } catch (err) {
     console.error(err);
@@ -600,7 +600,7 @@ app.post('/api/baby', async (req, res) => {
       return item;
     });
     res.json({ entry });
-    sendPushToAll(entry, '宝宝日记').catch(() => {});
+    await sendPushToAll(entry, '宝宝日记').catch(() => {});
   } catch (err) {
     console.error(err);
     if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
@@ -652,7 +652,7 @@ function makePhotoShareRoutes(apiBase, filePath, cacheKey, label) {
         return item;
       });
       res.json({ entry });
-      sendPushToAll(entry, label).catch(() => {});
+      await sendPushToAll(entry, label).catch(() => {});
     } catch (err) {
       console.error(err);
       if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
@@ -689,7 +689,7 @@ app.post('/api/journal', async (req,res)=>{
       return item;
     });
     res.json({entry});
-    sendPushToAll({text:(title||'写了一篇日志')},'日志').catch(()=>{});
+    await sendPushToAll({text:(title||'写了一篇日志')},'日志').catch(()=>{});
   }catch(e){console.error(e);res.status(500).json({error:'save_failed'});}
 })
 app.get('/api/journal-comments', async (req,res)=>{
@@ -791,7 +791,7 @@ app.post('/api/foodmap', async (req, res) => {
       return item;
     });
     res.json({ entry });
-    sendPushToAll({ text: name + (comment ? '：' + comment : ''), photo: photoUrl }, '美食地图').catch(() => {});
+    await sendPushToAll({ text: name + (comment ? '：' + comment : ''), photo: photoUrl }, '美食地图').catch(() => {});
   } catch (err) {
     console.error(err);
     if (err.code === 'bad_image') return res.status(400).json({ error: 'bad_image' });
