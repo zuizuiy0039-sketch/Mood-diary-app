@@ -695,15 +695,15 @@
       .corner-cat {
         position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 44; width: 150px;
-        animation: dogWalk 41.16s linear infinite; will-change: left;
+        animation: dogWalk 20s linear infinite; will-change: left;
       }
       /* 金毛狗狗在页面底部来回散步，走到头自然转身（和动图同步） */
       @keyframes dogWalk {
-        0% { left: 12px; }
-        24.5% { left: calc(100vw - 196px); }
-        46.9% { left: calc(100vw - 196px); }
-        77.6% { left: 12px; }
-        100% { left: 12px; }
+        0% { left: 12px; transform: scaleX(1); }
+        49.9% { left: calc(100vw - 170px); transform: scaleX(1); }
+        50% { left: calc(100vw - 170px); transform: scaleX(-1); }
+        99.9% { left: 12px; transform: scaleX(-1); }
+        100% { left: 12px; transform: scaleX(1); }
       }
 
       .dog-img { width: 150px; height: auto; display: block; }
@@ -1789,7 +1789,7 @@
     <div class="corner-cat">
       <div class="cat-bubble" id="catBubble" role="status"></div>
       <button type="button" class="cat-btn" id="catBtn" aria-label="角落里的金毛狗狗，点一下和它说话">
-        <img class="dog-img" src="/dog.webp?v=37"   alt="" draggable="false" />
+        <img class="dog-img" src="/dog.webp?v=38"   alt="" draggable="false" />
       </button>
     </div>
 
@@ -2751,21 +2751,6 @@
 
       // ---------- 狗狗走路同步：动图和移动同时开始，免得倒着走 ----------
       (function () {
-        function syncDog() {
-          var c = document.querySelector(".corner-cat");
-          var img = document.querySelector(".dog-img");
-          if (!c || !img) return;
-          c.style.animation = "none";
-          var src = img.getAttribute("src").split("&t=")[0];
-          img.removeAttribute("src");
-          void c.offsetWidth;
-          img.setAttribute("src", src + "&t=" + Date.now());
-          c.style.animation = "";
-        }
-        if (document.readyState === "complete") syncDog();
-        else window.addEventListener("load", syncDog);
-        document.addEventListener("visibilitychange", function(){ if (!document.hidden) syncDog(); });
-        setInterval(function(){ if (!document.hidden) syncDog(); }, 41160);
       })();
 
       // ---------- 角落金毛狗狗（点一下说话，陪你逛页面） ----------
