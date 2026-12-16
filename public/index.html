@@ -1812,24 +1812,24 @@
       var babyEntries = [];
       // 《勇气》《昨天》《Love Is A Long Road》《下雨天》《First Love》《我不难过》《演员》《丑八怪》《刚刚好》《你还要我怎样》和《飞鸟和蝉》是做进页面里的自带歌曲，谁打开页面都能直接播放。
       var songs = [
-        { name: "Palette", singer: "IU", url: "https://www.youtube.com/watch?v=d9IxdwEFk1c", audio: "", builtin: true },
-        { name: "夜信", singer: "IU", url: "https://www.youtube.com/watch?v=BzYnNdJhZQw", audio: "", builtin: true },
+        { bili: "BV1Nx411U7a3", name: "Palette", singer: "IU", url: "https://www.youtube.com/watch?v=d9IxdwEFk1c", audio: "", builtin: true },
+        { bili: "BV1Ux411D7py", name: "夜信", singer: "IU", url: "https://www.youtube.com/watch?v=BzYnNdJhZQw", audio: "", builtin: true },
         { name: "桃子", singer: "IU", url: "https://www.youtube.com/watch?v=6W6-opJcEM0", audio: "", builtin: true },
         { name: "二十三", singer: "IU", url: "https://www.youtube.com/watch?v=42Gtm4-Ax2U", audio: "", builtin: true },
-        { name: "Blueming", singer: "IU", url: "https://www.youtube.com/watch?v=D1PvIWdJ8xo", audio: "", builtin: true },
+        { bili: "av76133609", name: "Blueming", singer: "IU", url: "https://www.youtube.com/watch?v=D1PvIWdJ8xo", audio: "", builtin: true },
         { name: "eight", singer: "IU", url: "https://www.youtube.com/watch?v=TgOu00Mf3kI", audio: "", builtin: true },
         { name: "Strawberry Moon", singer: "IU", url: "https://www.youtube.com/watch?v=sqgxcCjD04s", audio: "", builtin: true },
-        { name: "勇气", singer: "梁静茹", url: "https://www.youtube.com/watch?v=nDchQNPuA0k", audio: "", builtin: true },
+        { bili: "BV1ry411z7m5", name: "勇气", singer: "梁静茹", url: "https://www.youtube.com/watch?v=nDchQNPuA0k", audio: "", builtin: true },
         { name: "昨天", singer: "梁静茹", url: "https://www.youtube.com/watch?v=LJe7s0z9Vj0", audio: "", builtin: true },
         { name: "Love Is A Long Road", singer: "Tom Petty", url: "https://www.youtube.com/watch?v=xAgUYyosqVM", audio: "", builtin: true },
-        { name: "下雨天", singer: "南拳妈妈", url: "https://www.youtube.com/watch?v=uu0k4cQS7_8", audio: "", builtin: true },
+        { bili: "BV1aM4m1Q7m8", name: "下雨天", singer: "南拳妈妈", url: "https://www.youtube.com/watch?v=uu0k4cQS7_8", audio: "", builtin: true },
         { name: "First Love", singer: "宇多田光", url: "https://www.youtube.com/watch?v=o1sUaVJUeB0", audio: "", builtin: true },
-        { name: "我不难过", singer: "李荣浩", url: "https://www.youtube.com/watch?v=Ss1rR8s6KeM", audio: "", builtin: true },
+        { bili: "BV1ouCszsE3h", name: "我不难过", singer: "李荣浩", url: "https://www.youtube.com/watch?v=Ss1rR8s6KeM", audio: "", builtin: true },
         { name: "演员", singer: "薛之谦", url: "https://www.youtube.com/watch?v=XaN3kUz4KSw", audio: "", builtin: true },
-        { name: "丑八怪", singer: "薛之谦", url: "https://www.youtube.com/watch?v=mCdi-W2R_AY", audio: "", builtin: true },
+        { bili: "BV1xvxPzKEn7", name: "丑八怪", singer: "薛之谦", url: "https://www.youtube.com/watch?v=mCdi-W2R_AY", audio: "", builtin: true },
         { name: "刚刚好", singer: "薛之谦", url: "https://www.youtube.com/watch?v=rXRKupl-uLo", audio: "", builtin: true },
-        { name: "你还要我怎样", singer: "薛之谦", url: "https://www.youtube.com/watch?v=jwkd9wh59us", audio: "", builtin: true },
-        { name: "飞鸟和蝉", singer: "任然", url: "https://www.youtube.com/watch?v=Sdh16YlinNE", audio: "", builtin: true }
+        { bili: "BV1Ag8v6EEmT", name: "你还要我怎样", singer: "薛之谦", url: "https://www.youtube.com/watch?v=jwkd9wh59us", audio: "", builtin: true },
+        { bili: "BV1npxc6qE1J", name: "飞鸟和蝉", singer: "任然", url: "https://www.youtube.com/watch?v=Sdh16YlinNE", audio: "", builtin: true }
       ];
       var picked = { mood: "", weather: "", sleep: "" };
 
@@ -2422,6 +2422,15 @@
         return m ? m[1] : "";
       }
       function songPlayer(s, i) {
+        var tz2 = ""; try { tz2 = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+        var inMainland = (tz2 === "Asia/Shanghai" || tz2 === "Asia/Chongqing" || tz2 === "Asia/Harbin" || tz2 === "Asia/Urumqi");
+        if (inMainland && s.bili) {
+          var bp = s.bili.indexOf("av") === 0 ? "aid=" + s.bili.slice(2) : "bvid=" + s.bili;
+          return '<div class="yt"><iframe src="https://player.bilibili.com/player.html?' + bp + '&page=1&high_quality=1&danmaku=0" title="哔哩哔哩播放器" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>';
+        }
+        if (inMainland && s.builtin) {
+          return '<a class="ext-link" href="https://search.bilibili.com/all?keyword=' + encodeURIComponent((s.singer || "") + " " + s.name) + '" target="_blank" rel="noopener">在哔哩哔哩听这首 ↗</a>';
+        }
         var yid = s.url ? youtubeId(s.url) : "";
         if (yid) {
           return '<div class="yt"><iframe id="ytSong' + i + '" src="https://www.youtube-nocookie.com/embed/' + yid + '?enablejsapi=1' +
