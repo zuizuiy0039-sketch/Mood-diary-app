@@ -1,9 +1,9 @@
 {
-  "total": 194,
+  "total": 195,
   "days": {
     "2026-12-14": 62,
     "2026-12-15": 130,
-    "2026-12-16": 2
+    "2026-12-16": 3
   },
   "since": "2026-12-14",
   "peopleDays": {
@@ -35,6 +35,17 @@
   },
   "byHost": {
     "mood-diary-eb9kke7b8-zuizui1.vercel.app": {
+      "total": 1,
+      "days": {
+        "2026-12-16": 1
+      },
+      "peopleDays": {
+        "2026-12-16": [
+          "4e362a6dbcd4ce42"
+        ]
+      }
+    },
+    "mood-diary-jn55kebkj-zuizui1.vercel.app": {
       "total": 1,
       "days": {
         "2026-12-16": 1
