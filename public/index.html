@@ -4124,7 +4124,7 @@ setInterval(function(){
   fetch('/api/baby',{headers:{'x-diary-password':pw}}).then(function(r){
    if(!r.ok){alert('密码不对');return;}try{localStorage.setItem('nestOwner','1');}catch(e){}
    return fetch('/api/visits').then(function(r2){return r2.json();}).then(function(d){
-    alert('今天来了 '+d.todayPeople+' 个人，打开 '+d.today+' 次\n总共 '+d.peopleTotal+' 人次，打开 '+d.total+' 次\n（从 '+d.since+' 开始算）');
+    var main={todayPeople:0,today:0},backup={todayPeople:0,today:0};var bh=d.byHost||{};Object.keys(bh).forEach(function(h){var t=(h.indexOf('pages.dev')>=0)?backup:main;t.todayPeople=Math.max(t.todayPeople,bh[h].todayPeople||0);t.today+=(bh[h].today||0);});alert('今天来了 '+d.todayPeople+' 个人，打开 '+d.today+' 次\n主链接：'+main.todayPeople+' 个人，打开 '+main.today+' 次\n备用链接：'+backup.todayPeople+' 个人，打开 '+backup.today+' 次\n总共 '+d.peopleTotal+' 人次，打开 '+d.total+' 次\n（从 '+d.since+' 开始算，分链接从今天开始算）');
    });
   }).catch(function(){alert('没查到，等一下再试');});
  };
