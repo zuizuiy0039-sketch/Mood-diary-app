@@ -120,9 +120,11 @@
       }
 
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
       body {
         margin: 0;
+        overflow-x: clip;
+        touch-action: manipulation;
         font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
         background: radial-gradient(640px 320px at 50% -80px, var(--accent-soft), transparent 70%), var(--bg);
         color: var(--ink);
