@@ -4143,6 +4143,7 @@ setInterval(function(){
     return '<article style="padding:14px 0;border-bottom:1px solid var(--line)"><div style="font-size:13px;color:var(--ink-soft)">'+esc(e.date)+'</div>'
      +(e.title?'<h3 style="margin:6px 0;font-size:18px">'+esc(e.title)+'</h3>':'')
      +'<div style="white-space:pre-wrap;line-height:1.9;font-size:15px">'+esc(e.text)+'</div>'
+     +(e.image?'<img src="'+e.image+'" alt="日志配图" loading="lazy" style="width:100%;border-radius:14px;margin-top:12px;display:block">':'')
      +'<div class="jc-box" data-jid="'+esc(e.id)+'" style="margin-top:12px"></div></article>';
    }).join('');
    loadComments();
