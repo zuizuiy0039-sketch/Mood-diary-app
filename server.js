@@ -350,6 +350,17 @@ app.get('/vapid-public-key', (req, res) => {
   res.json({ publicKey: vapidPublicKey });
 });
 
+app.get('/api/subscribe-count', async (req, res) => {
+  try {
+    const { data } = await ghReadJson(SUBS_PATH, []);
+    const list = Array.isArray(data) ? data : [];
+    const byHost = {};
+    for (const s of list) { const h = (s && s.host) || 'unknown'; byHost[h] = (byHost[h] || 0) + 1; }
+    res.set('Cache-Control', 'no-store');
+    res.json({ count: list.length, byHost });
+  } catch (err) { console.error(err); res.status(500).json({ error: 'read_failed' }); }
+});
+
 app.post('/api/subscribe', async (req, res) => {
   if (!webpush) return res.status(503).json({ error: 'push_not_configured' });
   const sub = req.body && req.body.subscription;
