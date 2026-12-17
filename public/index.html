@@ -808,7 +808,104 @@
       .panel[hidden] { display: none !important; }
       footer { text-align: center; font-size: 12.5px; color: var(--ink-soft); padding: 10px 0 0; }
     </style>
-  <style>.wrap{padding-top:8px!important}.card{margin-bottom:6px!important;padding:8px 12px!important}h1{font-size:22px!important;margin:4px 0!important}</style><style>@media(min-width:1200px){[data-tab="baby"],#tab-baby{display:none!important}}</style><style>body{background:linear-gradient(160deg,#fff1f2,#fdf2f8 35%,#eef2ff 70%,#ecfeff)!important}</style><style>img{border-radius:14px}body{line-height:1.75;letter-spacing:.02em}*{transition:all .25s ease}</style></head>
+  <style>.wrap{padding-top:8px!important}.card{margin-bottom:6px!important;padding:8px 12px!important}h1{font-size:22px!important;margin:4px 0!important}</style><style>@media(min-width:1200px){[data-tab="baby"],#tab-baby{display:none!important}}</style><style>body{background:linear-gradient(160deg,#fff1f2,#fdf2f8 35%,#eef2ff 70%,#ecfeff)!important}</style><style>img{border-radius:14px}body{line-height:1.75;letter-spacing:.02em}*{transition:all .25s ease}</style>
+    <script>
+      // __photoCompressV2: iPad/HEIC compatible photo decode.
+      // Prefer img + objectURL (Safari can decode HEIC/HEIF natively this way);
+      // FileReader dataURL is only a fallback (large dataURLs / HEIC dataURLs often fail on iPad).
+      (function () {
+        function decodeSrc(src) {
+          return new Promise(function (resolve, reject) {
+            var img = new Image();
+            img.decoding = "async";
+            img.onload = function () {
+              if (img.naturalWidth && img.naturalHeight) resolve(img);
+              else reject(new Error("bad_image"));
+            };
+            img.onerror = function () { reject(new Error("bad_image")); };
+            img.src = src;
+          });
+        }
+        function drawToJpeg(img, maxSide, quality) {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          if (!w || !h) throw new Error("bad_image");
+          var scale = Math.min(1, (maxSide || 2400) / Math.max(w, h));
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          var ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("bad_image");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          var out = canvas.toDataURL("image/jpeg", quality || 0.92);
+          if (!out || out.indexOf("data:image/jpeg") !== 0) throw new Error("bad_image");
+          return out;
+        }
+        function viaFileReader(f, maxSide, quality) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onerror = function () { reject(new Error("bad_image")); };
+            reader.onload = function () {
+              decodeSrc(String(reader.result)).then(function (img) {
+                try { resolve(drawToJpeg(img, maxSide, quality)); }
+                catch (e) { reject(new Error("bad_image")); }
+              }, reject);
+            };
+            try { reader.readAsDataURL(f); } catch (e) { reject(new Error("bad_image")); }
+          });
+        }
+        window.__photoCompress = function (f, maxSide, quality) {
+          if (!f) return Promise.reject(new Error("bad_image"));
+          var url = null;
+          try { url = URL.createObjectURL(f); } catch (e) { url = null; }
+          if (!url) return viaFileReader(f, maxSide, quality);
+          return decodeSrc(url).then(function (img) {
+            try { return drawToJpeg(img, maxSide, quality); }
+            finally { try { URL.revokeObjectURL(url); } catch (e) {} }
+          }).catch(function () {
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            return viaFileReader(f, maxSide, quality);
+          });
+        };
+        // Sequential (not Promise.all): several large iPad photos at once can exhaust memory.
+        window.__photoCompressAll = function (files, maxSide, quality) {
+          var list = Array.prototype.slice.call(files || []);
+          var out = [];
+          var chain = Promise.resolve();
+          list.forEach(function (f) {
+            chain = chain.then(function () {
+              return window.__photoCompress(f, maxSide, quality).then(function (d) { out.push(d); });
+            });
+          });
+          return chain.then(function () { return out; });
+        };
+        window.__photoPreview = function (f, imgEl, previewEl) {
+          if (!f || !imgEl) return;
+          try {
+            if (imgEl.dataset && imgEl.dataset.blobUrl) URL.revokeObjectURL(imgEl.dataset.blobUrl);
+          } catch (e) {}
+          var url = null;
+          try { url = URL.createObjectURL(f); } catch (e) {}
+          if (url) {
+            if (imgEl.dataset) imgEl.dataset.blobUrl = url;
+            imgEl.onerror = function () {
+              // Fallback: compressed JPEG preview (also converts HEIC where Safari allows).
+              window.__photoCompress(f, 1200, 0.85).then(function (d) {
+                imgEl.onerror = null; imgEl.src = d;
+                if (previewEl) previewEl.classList.add("show");
+              }).catch(function () {});
+            };
+            imgEl.src = url;
+            if (previewEl) previewEl.classList.add("show");
+          } else {
+            window.__photoCompress(f, 1200, 0.85).then(function (d) {
+              imgEl.src = d;
+              if (previewEl) previewEl.classList.add("show");
+            }).catch(function () {});
+          }
+        };
+      })();
+    </script>
+  </head>
   <body>
     <canvas id="snowCanvas" aria-hidden="true"></canvas>
     <div class="snow-ground" aria-hidden="true">
@@ -1115,7 +1212,7 @@
           <textarea id="moodText" placeholder="比如：今天宝宝踢得好有劲，天气也好，心情跟着亮起来了……"></textarea>
           <div class="photo-pick">
             <label class="photo-btn" for="moodPhoto">📷 加一张照片</label>
-            <input type="file" class="hidden-file" id="moodPhoto" accept="image/*" />
+            <input type="file" class="hidden-file" id="moodPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" />
             <span class="photo-preview" id="moodPhotoPreview">
               <img id="moodPhotoImg" alt="已选的心情照片预览" />
               <span>已选好啦</span>
@@ -1186,7 +1283,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="wfPhoto">📷 加照片（可多张）</label>
-              <input type="file" class="hidden-file" id="wfPhoto" accept="image/*" multiple />
+              <input type="file" class="hidden-file" id="wfPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
               <span class="photo-preview" id="wfPhotoPreview">
                 <img id="wfPhotoImg" alt="已选的照片预览" />
                 <span>已选好啦</span>
@@ -1283,7 +1380,7 @@
           <div id="wallForm" style="background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 13px;margin:10px 0 14px;">
             <div class="group-label">📷 上传一张到照片墙（只有我能传）</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center;">
-              <input type="file" id="wallFile" accept="image/*" multiple style="font:inherit;font-size:14px;max-width:100%;" />
+              <input type="file" id="wallFile" accept="image/*,.heic,.heif,image/heic,image/heif" multiple style="font:inherit;font-size:14px;max-width:100%;" />
               <span id="wallName" style="font-size:13px;color:var(--ink-soft);">还没选照片</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -1387,7 +1484,7 @@
             <div class="group-label">📷 上传一张我们的合照（只有我能传）</div>
             <div class="pf-row">
               <label class="photo-btn" for="pfFile">选照片</label>
-              <input type="file" class="hidden-file" id="pfFile" accept="image/*" multiple />
+              <input type="file" class="hidden-file" id="pfFile" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
               <span class="pf-name" id="pfName">还没选照片</span>
             </div>
             <div class="pf-row">
@@ -1488,7 +1585,7 @@
           <textarea id="babyText" placeholder="比如：今天笑出声了，小手抓着我的手指不放……"></textarea>
           <div class="photo-pick">
             <label class="photo-btn" for="babyPhoto">📷 加一张宝宝照片</label>
-            <input type="file" class="hidden-file" id="babyPhoto" accept="image/*" />
+            <input type="file" class="hidden-file" id="babyPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" />
             <span class="photo-preview" id="babyPhotoPreview">
               <img id="babyPhotoImg" alt="已选的宝宝照片预览" />
               <span>已选好啦</span>
@@ -1538,7 +1635,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="bfPhoto">📷 加宝宝照片（最多 4 张）</label>
-              <input type="file" class="hidden-file" id="bfPhoto" accept="image/*" multiple />
+              <input type="file" class="hidden-file" id="bfPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
               <span class="photo-preview" id="bfPhotoPreview">
                 <img id="bfPhotoImg" alt="已选的宝宝照片预览" />
                 <span>已选好啦</span>
@@ -1611,7 +1708,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="gdPhoto">📷 加一张好物照片</label>
-              <input type="file" class="hidden-file" id="gdPhoto" accept="image/*" multiple />
+              <input type="file" class="hidden-file" id="gdPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
               <span class="photo-preview" id="gdPhotoPreview">
                 <img id="gdPhotoImg" alt="已选的好物照片预览" />
                 <span>已选好啦</span>
@@ -1677,7 +1774,7 @@
             </div>
             <div class="photo-pick">
               <label class="photo-btn" for="fmPhoto">📷 加照片（可多张）</label>
-              <input type="file" class="hidden-file" id="fmPhoto" accept="image/*" multiple />
+              <input type="file" class="hidden-file" id="fmPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
               <span class="photo-preview" id="fmPhotoPreview">
                 <img id="fmPhotoImg" alt="已选的照片预览" />
                 <span>已选好啦</span>
@@ -1709,7 +1806,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="fdPhoto">📷 加一张美食照片</label>
-              <input type="file" class="hidden-file" id="fdPhoto" accept="image/*" multiple />
+              <input type="file" class="hidden-file" id="fdPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
               <span class="photo-preview" id="fdPhotoPreview">
                 <img id="fdPhotoImg" alt="已选的美食照片预览" />
                 <span>已选好啦</span>
@@ -1750,7 +1847,7 @@
             </div>
             <div class="photo-pick" style="margin-top:8px;">
               <label class="photo-btn" for="scPhoto">📷 加一张美景照片</label>
-              <input type="file" class="hidden-file" id="scPhoto" accept="image/*" multiple />
+              <input type="file" class="hidden-file" id="scPhoto" accept="image/*,.heic,.heif,image/heic,image/heif" multiple />
               <span class="photo-preview" id="scPhotoPreview">
                 <img id="scPhotoImg" alt="已选的美景照片预览" />
                 <span>已选好啦</span>
@@ -2237,13 +2334,11 @@
         $(inputId).addEventListener("change", function () {
           var f = this.files && this.files[0];
           if (!f) return;
-          var reader = new FileReader();
-          reader.onload = function () {
-            state.data = String(reader.result);
+          window.__photoCompress(f, 2400, 0.92).then(function (d) {
+            state.data = d;
             $(imgId).src = state.data;
             $(previewId).classList.add("show");
-          };
-          reader.readAsDataURL(f);
+          }).catch(function () {});
         });
         $(removeId).addEventListener("click", function () {
           state.data = "";
@@ -3092,38 +3187,12 @@
             var f = this.files && this.files[0];
             if (!f) return;
             wfPhotoFiles=Array.prototype.slice.call(this.files).slice(0,6); wfPhotoFile = f;
-            var reader = new FileReader();
-            reader.onload = function () {
-              document.getElementById("wfPhotoImg").src = String(reader.result);
-              document.getElementById("wfPhotoPreview").classList.add("show");
-            };
-            reader.readAsDataURL(f);
+            window.__photoPreview(f, document.getElementById("wfPhotoImg"), document.getElementById("wfPhotoPreview"));
           });
         }
         var wfPhotoRemove = document.getElementById("wfPhotoRemove");
         if (wfPhotoRemove) wfPhotoRemove.addEventListener("click", clearWfPhoto);
-        function compressImageFile(f) {
-          return new Promise(function (resolve, reject) {
-            var reader = new FileReader();
-            reader.onerror = function () { reject(new Error("bad_image")); };
-            reader.onload = function () {
-              var img = new Image();
-              img.onerror = function () { reject(new Error("bad_image")); };
-              img.onload = function () {
-                var maxSide = 2400;
-                var w = img.naturalWidth, h = img.naturalHeight;
-                var scale = Math.min(1, maxSide / Math.max(w, h));
-                var canvas = document.createElement("canvas");
-                canvas.width = Math.max(1, Math.round(w * scale));
-                canvas.height = Math.max(1, Math.round(h * scale));
-                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL("image/jpeg", 0.92));
-              };
-              img.src = reader.result;
-            };
-            reader.readAsDataURL(f);
-          });
-        }
+        function compressImageFile(f) { return window.__photoCompress(f, 2400, 0.92); }
         btn.addEventListener("click", function () {
           var text = document.getElementById("wfText").value.trim();
           var pw = document.getElementById("wfPassword").value;
@@ -3133,7 +3202,7 @@
           btn.disabled = true;
           note.textContent = "发布中……";
           note.className = "wf-note";
-          var photoP = wfPhotoFiles.length ? Promise.all(wfPhotoFiles.map(compressImageFile)) : Promise.resolve([]);
+          var photoP = wfPhotoFiles.length ? window.__photoCompressAll(wfPhotoFiles, 2400, 0.92) : Promise.resolve([]);
           photoP.then(function (photoData) {
             return fetch("/api/entries", {
             method: "POST",
@@ -3169,7 +3238,7 @@
               note.textContent = "照片太大了，换一张小一点的试试";
               note.className = "wf-note err";
             } else if (res.d && res.d.error === "bad_image") {
-              note.textContent = "这张照片读不出来，换一张试试";
+              note.textContent = "这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发";
               note.className = "wf-note err";
             } else if (res.d && res.d.error === "bad_video_url") {
               note.textContent = "视频链接不对，要以 http:// 或 https:// 开头";
@@ -3180,7 +3249,7 @@
             }
           }).catch(function (err) {
             btn.disabled = false;
-            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
+            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发"; }
             else { note.textContent = "发布失败，请稍后再试"; }
             note.className = "wf-note err";
           });
@@ -3303,38 +3372,12 @@
             var files = Array.prototype.slice.call(this.files || []).slice(0, 4);
             if (!files.length) return;
             bfPhotoFiles = files;
-            var reader = new FileReader();
-            reader.onload = function () {
-              document.getElementById("bfPhotoImg").src = String(reader.result);
-              document.getElementById("bfPhotoPreview").classList.add("show");
-            };
-            reader.readAsDataURL(files[0]);
+            window.__photoPreview(files[0], document.getElementById("bfPhotoImg"), document.getElementById("bfPhotoPreview"));
           });
         }
         var bfPhotoRemove = document.getElementById("bfPhotoRemove");
         if (bfPhotoRemove) bfPhotoRemove.addEventListener("click", clearBfPhoto);
-        function compressImageFile(f) {
-          return new Promise(function (resolve, reject) {
-            var reader = new FileReader();
-            reader.onerror = function () { reject(new Error("bad_image")); };
-            reader.onload = function () {
-              var img = new Image();
-              img.onerror = function () { reject(new Error("bad_image")); };
-              img.onload = function () {
-                var maxSide = 2400;
-                var w = img.naturalWidth, h = img.naturalHeight;
-                var scale = Math.min(1, maxSide / Math.max(w, h));
-                var canvas = document.createElement("canvas");
-                canvas.width = Math.max(1, Math.round(w * scale));
-                canvas.height = Math.max(1, Math.round(h * scale));
-                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL("image/jpeg", 0.92));
-              };
-              img.src = reader.result;
-            };
-            reader.readAsDataURL(f);
-          });
-        }
+        function compressImageFile(f) { return window.__photoCompress(f, 2400, 0.92); }
         btn.addEventListener("click", function () {
           var text = document.getElementById("bfText").value.trim();
           var pw = document.getElementById("bfPassword").value;
@@ -3344,7 +3387,7 @@
           btn.disabled = true;
           note.textContent = "发布中……";
           note.className = "bf-note";
-          var photoP = Promise.all(bfPhotoFiles.map(compressImageFile));
+          var photoP = window.__photoCompressAll(bfPhotoFiles, 2400, 0.92);
           photoP.then(function (photoData) {
             return fetch("/api/baby", {
               method: "POST",
@@ -3375,7 +3418,7 @@
             } else if (res.d && res.d.error === "too_large") {
               note.textContent = "照片太大了，换一张小一点的试试"; note.className = "bf-note err";
             } else if (res.d && res.d.error === "bad_image") {
-              note.textContent = "这张照片读不出来，换一张试试"; note.className = "bf-note err";
+              note.textContent = "这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发"; note.className = "bf-note err";
             } else if (res.d && res.d.error === "bad_video_url") {
               note.textContent = "视频链接不对，要以 http:// 或 https:// 开头"; note.className = "bf-note err";
             } else {
@@ -3383,7 +3426,7 @@
             }
           }).catch(function (err) {
             btn.disabled = false;
-            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
+            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发"; }
             else { note.textContent = "发布失败，请稍后再试"; }
             note.className = "bf-note err";
           });
@@ -3449,38 +3492,12 @@
             var f = this.files && this.files[0];
             if (!f) return;
             photoFiles = Array.prototype.slice.call(this.files).slice(0,6); photoFile = f;
-            var reader = new FileReader();
-            reader.onload = function () {
-              document.getElementById(cfg.photoImgId).src = String(reader.result);
-              document.getElementById(cfg.photoPreviewId).classList.add("show");
-            };
-            reader.readAsDataURL(f);
+            window.__photoPreview(f, document.getElementById(cfg.photoImgId), document.getElementById(cfg.photoPreviewId));
           });
         }
         var photoRemove = document.getElementById(cfg.photoRemoveId);
         if (photoRemove) photoRemove.addEventListener("click", clearPhoto);
-        function compressImageFile(f) {
-          return new Promise(function (resolve, reject) {
-            var reader = new FileReader();
-            reader.onerror = function () { reject(new Error("bad_image")); };
-            reader.onload = function () {
-              var img = new Image();
-              img.onerror = function () { reject(new Error("bad_image")); };
-              img.onload = function () {
-                var maxSide = 2400;
-                var w = img.naturalWidth, h = img.naturalHeight;
-                var scale = Math.min(1, maxSide / Math.max(w, h));
-                var canvas = document.createElement("canvas");
-                canvas.width = Math.max(1, Math.round(w * scale));
-                canvas.height = Math.max(1, Math.round(h * scale));
-                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL("image/jpeg", 0.92));
-              };
-              img.src = reader.result;
-            };
-            reader.readAsDataURL(f);
-          });
-        }
+        function compressImageFile(f) { return window.__photoCompress(f, 2400, 0.92); }
         btn.addEventListener("click", function () {
           var text = document.getElementById(cfg.textId).value.trim();
           var pw = document.getElementById(cfg.passwordId).value;
@@ -3489,7 +3506,7 @@
           btn.disabled = true;
           note.textContent = "发布中……";
           note.className = "pf-note";
-          var photoP = photoFiles.length ? Promise.all(photoFiles.map(compressImageFile)) : Promise.resolve([]);
+          var photoP = photoFiles.length ? window.__photoCompressAll(photoFiles, 2400, 0.92) : Promise.resolve([]);
           photoP.then(function (photoData) {
             return fetch(cfg.api, {
               method: "POST",
@@ -3513,13 +3530,13 @@
             } else if (res.d && res.d.error === "too_large") {
               note.textContent = "照片太大了，换一张小一点的试试"; note.className = "pf-note err";
             } else if (res.d && res.d.error === "bad_image") {
-              note.textContent = "这张照片读不出来，换一张试试"; note.className = "pf-note err";
+              note.textContent = "这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发"; note.className = "pf-note err";
             } else {
               note.textContent = "发布失败，请稍后再试"; note.className = "pf-note err";
             }
           }).catch(function (err) {
             btn.disabled = false;
-            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来，换一张试试"; }
+            if (err && err.message === "bad_image") { note.textContent = "这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发"; }
             else { note.textContent = "发布失败，请稍后再试"; }
             note.className = "pf-note err";
           });
@@ -3646,38 +3663,12 @@
             var f = this.files && this.files[0];
             if (!f) return;
             photoFiles = Array.prototype.slice.call(this.files).slice(0,6); photoFile = f;
-            var reader = new FileReader();
-            reader.onload = function () {
-              document.getElementById("fmPhotoImg").src = String(reader.result);
-              document.getElementById("fmPhotoPreview").classList.add("show");
-            };
-            reader.readAsDataURL(f);
+            window.__photoPreview(f, document.getElementById("fmPhotoImg"), document.getElementById("fmPhotoPreview"));
           });
         }
         var photoRemove = document.getElementById("fmPhotoRemove");
         if (photoRemove) photoRemove.addEventListener("click", clearPhoto);
-        function compress(f) {
-          return new Promise(function (resolve, reject) {
-            var reader = new FileReader();
-            reader.onerror = function () { reject(new Error("bad_image")); };
-            reader.onload = function () {
-              var img = new Image();
-              img.onerror = function () { reject(new Error("bad_image")); };
-              img.onload = function () {
-                var maxSide = 1600;
-                var w = img.naturalWidth, h = img.naturalHeight;
-                var scale = Math.min(1, maxSide / Math.max(w, h));
-                var canvas = document.createElement("canvas");
-                canvas.width = Math.max(1, Math.round(w * scale));
-                canvas.height = Math.max(1, Math.round(h * scale));
-                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL("image/jpeg", 0.9));
-              };
-              img.src = reader.result;
-            };
-            reader.readAsDataURL(f);
-          });
-        }
+        function compress(f) { return window.__photoCompress(f, 1600, 0.9); }
         var submitBtn = document.getElementById("fmSubmit");
         submitBtn.addEventListener("click", function () {
           var name = document.getElementById("fmName").value.trim();
@@ -3689,7 +3680,7 @@
           submitBtn.disabled = true;
           note.textContent = "保存中……";
           note.className = "pf-note";
-          var photoP = photoFiles.length ? Promise.all(photoFiles.map(compress)) : Promise.resolve([]);
+          var photoP = photoFiles.length ? window.__photoCompressAll(photoFiles, 1600, 0.9) : Promise.resolve([]);
           photoP.then(function (photoData) {
             return fetch("/api/foodmap", {
               method: "POST",
@@ -3716,7 +3707,7 @@
             } else if (res.d && res.d.error === "too_large") {
               note.textContent = "照片太大了，换一张小一点的试试"; note.className = "pf-note err";
             } else if (res.d && res.d.error === "bad_image") {
-              note.textContent = "这张照片读不出来，换一张试试"; note.className = "pf-note err";
+              note.textContent = "这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发"; note.className = "pf-note err";
             } else {
               note.textContent = "保存失败，请稍后再试"; note.className = "pf-note err";
             }
@@ -3786,7 +3777,7 @@
           var f = fileInput.files && fileInput.files[0];
           var pw = document.getElementById("pfPassword").value;
           if (!f) { fail("先选一张照片哦"); return; }
-          if (!/^image\//.test(f.type || "")) { fail("请选择图片文件"); return; }
+          if (!/^image\//.test(f.type || "") && !/\.(heic|heif|jpg|jpeg|png|webp)$/i.test(f.name || "")) { fail("请选择图片文件"); return; }
           if (!pw) { fail("请输入发布密码"); return; }
           submitBtn.disabled = true;
           note.textContent = "上传中……";
@@ -3795,20 +3786,7 @@
           function uploadNext(){
           if(fi2>=files.length){submitBtn.disabled=false;note.textContent="上传成功啦 💗";note.className="pf-note ok";fileInput.value="";document.getElementById("pfCaption").value="";if(nameEl)nameEl.textContent="还没选照片";return;}
           var f=files[fi2++];
-          var reader = new FileReader();
-          reader.onerror = function () { submitBtn.disabled = false; fail("这张照片读不出来，换一张试试"); };
-          reader.onload = function () {
-            var img = new Image();
-            img.onerror = function () { submitBtn.disabled = false; fail("这张照片读不出来，换一张试试"); };
-            img.onload = function () {
-              var maxSide = 2400;
-              var w = img.naturalWidth, h = img.naturalHeight;
-              var scale = Math.min(1, maxSide / Math.max(w, h));
-              var canvas = document.createElement("canvas");
-              canvas.width = Math.max(1, Math.round(w * scale));
-              canvas.height = Math.max(1, Math.round(h * scale));
-              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-              var dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+          window.__photoCompress(f, 2400, 0.92).then(function (dataUrl) {
               fetch("/api/photos", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -3828,10 +3806,7 @@
                   fail("上传失败，请稍后再试");
                 }
               }).catch(function () { submitBtn.disabled = false; fail("上传失败，请稍后再试"); });
-            };
-            img.src = reader.result;
-          };
-          reader.readAsDataURL(f);
+          }).catch(function () { submitBtn.disabled = false; fail("这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发"); });
           }
           uploadNext();
         });
@@ -4005,19 +3980,9 @@
           function uploadNext(){
           if(fi2>=files.length){btn.disabled=false;note.textContent='上传成功啦 💗';note.style.color='#2e7d32';note.style.fontWeight='700';fi.value='';document.getElementById('wallCaption').value='';nm.textContent='还没选照片';return;}
           var f=files[fi2++];
-          var reader=new FileReader();
-          reader.onerror=function(){btn.disabled=false;fail('这张照片读不出来，换一张试试');};
-          reader.onload=function(){
-            var img=new Image();
-            img.onerror=function(){btn.disabled=false;fail('这张照片读不出来，换一张试试');};
-            img.onload=function(){
-              var scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
-              var c=document.createElement('canvas');
-              c.width=Math.max(1,Math.round(img.naturalWidth*scale));
-              c.height=Math.max(1,Math.round(img.naturalHeight*scale));
-              c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          window.__photoCompress(f,2400,0.92).then(function(dataUrl){
               fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({password:pw,kind:'wall',image:c.toDataURL('image/jpeg',0.92),caption:document.getElementById('wallCaption').value.trim()})})
+                body:JSON.stringify({password:pw,kind:'wall',image:dataUrl,caption:document.getElementById('wallCaption').value.trim()})})
               .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
               .then(function(res){
                 if(res.ok&&res.d&&res.d.photo){
@@ -4025,10 +3990,7 @@
                 } else if(res.d&&res.d.error==='wrong_password') fail('密码不对');
                 else fail('上传失败，请稍后再试');
               }).catch(function(){btn.disabled=false;fail('上传失败，请稍后再试');});
-            };
-            img.src=reader.result;
-          };
-          reader.readAsDataURL(f);
+          }).catch(function(){btn.disabled=false;fail('这张照片读不出来（可能是 HEIC 格式或照片太大），换一张 JPG 试试，或把照片发给暖暖帮你发');});
           }
           uploadNext();
         });
