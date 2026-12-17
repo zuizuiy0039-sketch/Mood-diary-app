@@ -27,6 +27,7 @@ const VISIT_STATS_PATH = 'data/visit-stats.json';
 const GUESTBOOK_PATH = 'data/guestbook.json';
 const JOURNAL_PATH = 'data/journal.json';
 const JOURNAL_COMMENTS_PATH = 'data/journal-comments.json';
+const ENTRY_COMMENTS_PATH = 'data/entry-comments.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -744,6 +745,52 @@ app.post('/api/journal-comments/delete', async (req,res)=>{
       const list=(Array.isArray(data)?data:[]).filter(function(c){return c.id!==id;});
       await ghWriteJson(JOURNAL_COMMENTS_PATH,list,sha,'删除日志评论');
       cache.journalComments={data:list,at:Date.now()};
+    });
+    res.json({ok:true});
+  }catch(e){console.error(e);res.status(500).json({error:'delete_failed'});}
+});
+// ---------- 心情评论：每条心情下面，免密码 ----------
+app.get('/api/entry-comments', async (req,res)=>{
+  try{const cached=cacheGet('entryComments');if(cached)return res.json(cached);
+  if(!process.env.GITHUB_TOKEN)return res.json([]);
+  const {data}=await ghReadJson(ENTRY_COMMENTS_PATH,[]);const list=Array.isArray(data)?data:[];
+  cache.entryComments={data:list,at:Date.now()};res.json(list);}catch(e){console.error(e);res.json([]);}
+});
+const ecLastByIp={};
+app.post('/api/entry-comments', async (req,res)=>{
+  const ip=req.ip||'unknown';
+  if(ecLastByIp[ip]&&Date.now()-ecLastByIp[ip]<60*1000)return res.status(429).json({error:'too_fast'});
+  const b=req.body||{};
+  const name=String(b.name||'').trim().slice(0,20)||'路过的小伙伴';
+  const text=String(b.text||'').trim().slice(0,300);
+  const entryId=String(b.entryId||'').trim().slice(0,40);
+  if(!text||!entryId)return res.status(400).json({error:'bad_text'});
+  ecLastByIp[ip]=Date.now();
+  try{
+    const entry=await serializeWrite(async()=>{
+      const {data,sha}=await ghReadJson(ENTRY_COMMENTS_PATH,[]);
+      const list=Array.isArray(data)?data:[];
+      const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:todayJST(),name,text,entryId};
+      list.unshift(item);
+      const trimmed=list.slice(0,500);
+      await ghWriteJson(ENTRY_COMMENTS_PATH,trimmed,sha,'新增心情评论');
+      cache.entryComments={data:trimmed,at:Date.now()};
+      return item;
+    });
+    res.json({entry});
+  }catch(e){console.error(e);res.status(500).json({error:'save_failed'});}
+})
+app.post('/api/entry-comments/delete', async (req,res)=>{
+  if(!process.env.EDIT_PASSWORD)return res.status(503).json({error:'not_configured'});
+  const b=req.body||{};
+  if(b.password!==process.env.EDIT_PASSWORD)return res.status(403).json({error:'wrong_password'});
+  const id=String(b.id||'');
+  try{
+    await serializeWrite(async()=>{
+      const {data,sha}=await ghReadJson(ENTRY_COMMENTS_PATH,[]);
+      const list=(Array.isArray(data)?data:[]).filter(function(c){return c.id!==id;});
+      await ghWriteJson(ENTRY_COMMENTS_PATH,list,sha,'删除心情评论');
+      cache.entryComments={data:list,at:Date.now()};
     });
     res.json({ok:true});
   }catch(e){console.error(e);res.status(500).json({error:'delete_failed'});}
