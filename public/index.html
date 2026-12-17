@@ -4200,5 +4200,87 @@ setInterval(function(){
   }).catch(function(){btn.disabled=false;note.textContent='没发表成功，等一下再试';note.style.color='#c62828';});
  };
 })();
-</script></body>
+</script><script>
+// ---------- 心情评论：每条心情下面折叠展开，免密码 ----------
+(function(){
+ function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+ var all=[]; var loaded=false; var openState={}; var showAllState={};
+ function mine(eid){return all.filter(function(c){return c.entryId===eid;});}
+ function toggleLabel(eid){var n=mine(eid).length;return '💬 评论'+(n?' · '+n:'')+(openState[eid]?' ↑':' ↓');}
+ function renderBody(wrap){
+  var eid=wrap.getAttribute('data-eid');
+  var body=wrap.querySelector('.ec-body');
+  var list=mine(eid);
+  var shown=showAllState[eid]?list:list.slice(0,5);
+  body.innerHTML=
+   (list.length?shown.map(function(c){return '<div style="padding:8px 0;border-top:1px solid var(--line);position:relative"><div style="font-size:13px;color:var(--ink-soft)">'+esc(c.name)+' · '+esc(c.date)+'</div><div style="white-space:pre-wrap;line-height:1.7;padding-right:28px">'+esc(c.text)+'</div><button type="button" class="ec-del" data-id="'+esc(c.id)+'" aria-label="删除评论" style="position:absolute;right:0;bottom:4px;border:none;background:none;cursor:pointer;font-size:14px;opacity:.6">🗑</button></div>';}).join(''):'<p class="hint" style="margin:6px 0">还没有评论，写一句吧。</p>')
+   +(list.length>5&&!showAllState[eid]?'<button type="button" class="ec-more" style="display:block;margin:6px auto;padding:6px 14px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);font-weight:700;cursor:pointer;font:inherit;font-size:13px">看全部 '+list.length+' 条评论 ↓</button>':'')
+   +'<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">'
+   +'<input class="ec-name" type="text" maxlength="20" placeholder="你的名字（可以不写）" style="font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">'
+   +'<textarea class="ec-text" maxlength="300" placeholder="写一句评论……" style="font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:52px;resize:vertical"></textarea>'
+   +'<button class="btn ec-btn" type="button">发表评论</button><p class="ec-note" style="font-size:13px;margin:0;min-height:1.2em"></p></div>';
+  var more=body.querySelector('.ec-more');
+  if(more)more.onclick=function(){showAllState[eid]=true;renderBody(wrap);};
+  body.querySelectorAll('.ec-del').forEach(function(db){
+   db.onclick=function(){
+    var pw=prompt('输发布密码删除这条评论');if(!pw)return;
+    fetch('/api/entry-comments/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:db.getAttribute('data-id'),password:pw})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+    .then(function(res){
+     if(res.ok){all=all.filter(function(c){return c.id!==db.getAttribute('data-id');});refresh(wrap);}
+     else alert((res.d&&res.d.error==='wrong_password')?'密码不对':'没删掉，等一下再试');
+    }).catch(function(){alert('没删掉，等一下再试');});
+   };
+  });
+  var b=body.querySelector('.ec-btn');
+  b.onclick=function(){
+   var name=body.querySelector('.ec-name').value.trim();
+   var text=body.querySelector('.ec-text').value.trim();
+   var note=body.querySelector('.ec-note');
+   if(!text){note.textContent='先写点什么哦';note.style.color='#c62828';return;}
+   b.disabled=true;note.textContent='发表中……';note.style.color='';
+   fetch('/api/entry-comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,text:text,entryId:eid})})
+   .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+   .then(function(res){
+    if(res.ok&&res.d&&res.d.entry){all.unshift(res.d.entry);refresh(wrap);}
+    else{b.disabled=false;note.textContent=(res.d&&res.d.error==='too_fast')?'太快啦，等一分钟再发':'没发表成功，等一下再试';note.style.color='#c62828';}
+   }).catch(function(){b.disabled=false;note.textContent='没发表成功，等一下再试';note.style.color='#c62828';});
+  };
+ }
+ function refresh(wrap){
+  wrap.querySelector('.ec-toggle').textContent=toggleLabel(wrap.getAttribute('data-eid'));
+  if(openState[wrap.getAttribute('data-eid')])renderBody(wrap);
+ }
+ function scan(){
+  document.querySelectorAll('#panel-mood .share-entry[data-eid]').forEach(function(el){
+   var eid=el.getAttribute('data-eid');if(!eid)return;
+   var wrap=el.querySelector(':scope > .ec-wrap');
+   if(!wrap){
+    wrap=document.createElement('div');wrap.className='ec-wrap';wrap.setAttribute('data-eid',eid);
+    wrap.style.cssText='margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)';
+    wrap.innerHTML='<button type="button" class="ec-toggle" style="border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);font-weight:700;cursor:pointer;font:inherit;font-size:13px;padding:6px 14px"></button><div class="ec-body" style="margin-top:6px"></div>';
+    el.appendChild(wrap);
+    var body=wrap.querySelector('.ec-body');
+    body.hidden=!openState[eid];
+    wrap.querySelector('.ec-toggle').onclick=function(){
+     openState[eid]=!openState[eid];
+     body.hidden=!openState[eid];
+     wrap.querySelector('.ec-toggle').textContent=toggleLabel(eid);
+     if(openState[eid])renderBody(wrap);
+    };
+    if(openState[eid])renderBody(wrap);
+   }
+   wrap.querySelector('.ec-toggle').textContent=toggleLabel(eid);
+  });
+ }
+ function load(){
+  fetch('/api/entry-comments').then(function(r){return r.json();}).then(function(list){
+   all=Array.isArray(list)?list:[];loaded=true;scan();
+   document.querySelectorAll('#panel-mood .ec-wrap').forEach(function(w){refresh(w);});
+  }).catch(function(){loaded=true;scan();});
+ }
+ scan();load();setInterval(scan,1500);
+})();
+</script>
+</body>
 </html>
