@@ -963,6 +963,33 @@
         })();
       </script>
 
+      <a href="#journal" id="latestJournalCard" class="latest-mood-card latest-journal-card" hidden aria-label="看最新日志" style="margin-top:-2px">
+        <span class="latest-mood-head"><span>📖 最新日志</span><span class="latest-mood-date" id="latestJournalDate"></span></span>
+        <span class="latest-mood-text" id="latestJournalTitle" style="display:block;font-weight:700"></span>
+        <span class="latest-mood-go" style="display:block">点这里看日志 ↓</span>
+      </a>
+      <script>
+        (function(){
+          var card=document.getElementById('latestJournalCard');
+          if(!card) return;
+          card.addEventListener('click',function(e){
+            e.preventDefault();
+            var tab=document.querySelector('.tab[data-tab="journal"]');
+            if(tab) tab.click();
+            var nav=document.querySelector('.tabs');
+            if(nav) nav.scrollIntoView({behavior:'smooth',block:'start'});
+          });
+          fetch('/api/journal').then(function(r){return r.json();}).then(function(list){
+            if(!list||!list.length) return;
+            var e=list[0];
+            var d=(e.date||'').split('-');
+            document.getElementById('latestJournalDate').textContent=d.length===3?(Number(d[1])+'月'+Number(d[2])+'日'):(e.date||'');
+            document.getElementById('latestJournalTitle').textContent=e.title?('《'+e.title+'》'):'';
+            if(e.title) card.hidden=false;
+          }).catch(function(){});
+        })();
+      </script>
+
       <header class="hello">
         <div class="date" id="todayLine"></div>
         <h1>今天也要好好记录呀 🌸</h1>
