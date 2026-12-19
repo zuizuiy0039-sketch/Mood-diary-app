@@ -1,5 +1,20 @@
 [
   {
+    "id": "mxu40svl6j0vi1",
+    "date": "2026-12-19",
+    "mood": "超开心",
+    "weather": "晴天",
+    "sleep": "睡得香",
+    "text": "今天超级开心的，出门绕了一圈，吃了一个饭，美美的一天过去了。",
+    "fun": "吃了七宝麻辣烫",
+    "location": "",
+    "photo": "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/mxu40r7o-dl46pb.jpg",
+    "photos": [
+      "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/mxu40r7o-dl46pb.jpg"
+    ],
+    "videoUrl": ""
+  },
+  {
     "id": "mxsoeq2r8spqim",
     "date": "2026-12-18",
     "mood": "平静",
