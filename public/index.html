@@ -1463,7 +1463,8 @@
           </div>
         </div>
 
-        <div class="card">
+        <!-- 散步去过的地方已按 YANG 要求隐藏（2026-12-20），代码保留可恢复 -->
+        <div class="card" style="display:none;">
           <h2>🚶‍♀️ 散步去过的地方</h2>
           <p class="hint">天气好的时候出去走走，这些是最近散步去过的地方。</p>
           <ul class="walk-list">
@@ -1502,7 +1503,7 @@
           </ul>
         </div>
 
-        <div class="card">
+        <div class="card" style="display:none;">
           <h2>🗺️ 散步小地图</h2>
           <p class="hint">散步去过的地方都标在地图上啦。点地图上的标记，或者点上面列表里的地方，两边会一起亮起来；点标记或「去这里散步」，可以打开对应地点的步行导航。</p>
           <div class="walk-map" id="walkMap" role="application" aria-label="散步地点地图：横滨港、大栈桥、山下公园、银杏大道、镰仓海边"></div>
@@ -4112,7 +4113,7 @@
 </script>
 <script>
 (function(){
- var heads=['🏠 温馨小角落','🚶‍♀️ 散步去过的地方','💑 我们的合照','📸 照片墙','🐾 留言板'];
+ var heads=['🏠 温馨小角落','💑 我们的合照','📸 照片墙','🐾 留言板'];
  var cards=[];
  document.querySelectorAll('h2').forEach(function(h){if(heads.indexOf(h.textContent.trim())>=0){var c=h.closest('.card');if(c)cards.push(c);}});
  function sync(){var sel=document.querySelector('.tab[aria-selected="true"]');var mood=!sel||sel.getAttribute('data-tab')==='mood';cards.forEach(function(c){if(mood)c.style.removeProperty('display');else c.style.setProperty('display','none','important');});}
