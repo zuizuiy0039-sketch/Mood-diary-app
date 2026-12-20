@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>宝宝和待产包清单</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:linear-gradient(180deg,#fff3ec,#ffe9f0); color:#5b3a3a; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:24px; margin:8px 0 4px; text-align:center; }
+  .sub { text-align:center; color:#a06a6a; font-size:14px; margin:0 0 6px; }
+  .note { text-align:center; color:#b07d7d; font-size:13px; margin:0 0 16px; }
+  .progress-card { background:#fff; border-radius:18px; padding:14px 18px; box-shadow:0 4px 18px rgba(220,140,140,.18); margin-bottom:16px; }
+  .progress-text { font-size:15px; margin-bottom:8px; }
+  .bar { height:10px; background:#ffe3e3; border-radius:99px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg,#ffb3c2,#ff8fab); border-radius:99px; transition:width .3s; }
+  h2 { font-size:18px; margin:22px 4px 8px; }
+  h3 { font-size:15px; color:#c26d7d; margin:16px 4px 6px; }
+  .card { background:#fff; border-radius:18px; padding:6px 14px; box-shadow:0 4px 18px rgba(220,140,140,.14); }
+  label.item { display:flex; align-items:flex-start; gap:10px; padding:11px 2px; border-bottom:1px solid #ffe9e9; cursor:pointer; font-size:15px; line-height:1.45; }
+  label.item:last-child { border-bottom:none; }
+  label.item input { width:20px; height:20px; margin-top:1px; accent-color:#ff8fab; flex:none; }
+  label.item .detail { color:#b07d7d; font-size:13px; margin-left:6px; white-space:nowrap; }
+  label.item.done .name { color:#c9a3a3; text-decoration:line-through; }
+  .status { text-align:center; font-size:13px; color:#b07d7d; min-height:18px; margin-top:14px; }
+  .status.err { color:#d64545; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍼 宝宝和待产包清单</h1>
+  <p class="sub">待产包按都立墨东医院的清单</p>
+  <p class="note">勾选会保存，打开这个链接的人都能看到</p>
+  <div class="progress-card">
+    <div class="progress-text" id="progressText">加载中…</div>
+    <div class="bar"><div id="progressBar"></div></div>
+  </div>
+  <div id="list"></div>
+  <div class="status" id="status"></div>
+</div>
+<script>
+var GROUPS = [
+  { title: "🎒 待产包", sections: [
+    { name: "分娩时必需", items: [
+      [59,"产褥内裤（前开）","2–3 条"],[60,"产妇卫生巾 M 号（10 片以上）","1 包"],
+      [61,"产妇卫生巾 L 号（10 片以上）","2 包"],[62,"毛巾","2 条"],
+      [63,"前开睡衣（到膝盖）","2 套"],[64,"抽纸","1 盒"],
+      [65,"防滑室内鞋（穿惯的鞋型）",""],[66,"饮料","带吸管"],
+      [67,"瓶装水吸管盖",""],[68,"「すくすくあかちゃん」小册子",""],
+      [69,"诊察卡",""],[70,"住院申请书和同意书",""],[71,"母子健康手册",""],
+      [72,"新生儿筛查申请书","提前写名字"],[73,"宝宝听力检查纸","提前写名字"],
+      [74,"宝宝湿巾（写上妈妈名字）","1 包"],[75,"分娩计划书（すくすくプラン）",""]
+    ]},
+    { name: "住院中（妈妈）", items: [
+      [76,"换洗衣服和内衣",""],[77,"洗漱用品（牙刷、杯子、毛巾）",""],
+      [78,"淋浴用品（洗发水、护发素、沐浴露、毛巾）",""],[79,"现金（贵重物品尽量少）","约 3,000 日元"],
+      [80,"哺乳枕",""],[81,"吸奶器","需要再带"],[82,"零食",""],[83,"ふりかけ（拌饭料）",""]
+    ]},
+    { name: "住院中（宝宝）", items: [
+      [84,"纱布手帕（喂奶用）","2–3 条"],[85,"宝宝出院衣服","一套"],
+      [86,"出院用的包被",""],[87,"纸尿布（医院给 36 片一包）","需要时带 1 包"]
+    ]}
+  ]},
+  { title: "👶 宝宝用品", sections: [
+    { name: "衣物", items: [
+      [15,"短肌着","3–4 件"],[16,"长肌着","3–4 件"],[17,"连体衣","3–4 件"],
+      [18,"袜子","2–3 双"],[19,"手套","2–3 双"]
+    ]},
+    { name: "尿布护理", items: [
+      [20,"NB 码纸尿裤","先买一小包"],[21,"湿巾","2–3 包"],
+      [22,"纱布手帕","4–6 条"],[23,"护臀膏",""]
+    ]},
+    { name: "睡眠", items: [
+      [24,"包被","2 条"],[25,"婴儿床",""],[26,"床垫",""],[27,"被子",""]
+    ]},
+    { name: "洗澡", items: [
+      [28,"婴儿浴盆",""],[29,"沐浴洗发二合一",""],[30,"浴巾","2 条"]
+    ]},
+    { name: "喂养", items: [
+      [31,"奶瓶 160ml（贝亲母乳実感）","2 个"],[32,"奶瓶刷",""]
+    ]},
+    { name: "健康护理", items: [
+      [33,"体温计",""],[34,"指甲剪",""],[35,"鼻吸器",""]
+    ]},
+    { name: "大件", items: [
+      [36,"尿布台",""],[37,"推车",""],[38,"背带",""]
+    ]},
+    { name: "待买（今天看好的）", items: [
+      [49,"婴儿床 · RiZKiZ 木製ベビーベッド 120×70cm — 16,280 日元（不含床垫，配床垫 21,780 日元起）",""],
+      [50,"婴儿床 · KATOJI ハイタイプ ベビーベッド プチホワイト — 19,899 日元（不含床垫）",""],
+      [51,"婴儿床 · KATOJI タチベッド パンジー — 24,800 日元",""],
+      [52,"尿布台 · IKEA SUNDVIK スンドヴィーク — 29,990 日元（最结实，换尿布垫另买）",""],
+      [53,"尿布台 · IKEA SNIGLAR スニーグラル — 9,990 日元（最便宜，垫子约 1,000 日元另买）",""],
+      [54,"奶瓶 · 贝亲母乳実感 160ml 塑料 — 2,970 日元（先买 2 个）",""],
+      [55,"奶瓶 · 贝亲母乳実感 160ml 玻璃 — 2,860 日元（先买 2 个）",""],
+      [56,"床垫 · テイジン 全部洗えるベビーマットレス 70×120cm — 6,999 日元",""],
+      [57,"床垫 · KATOJI ぐうぐうねんね 70×120cm — 12,980 日元",""],
+      [58,"床垫 · HashkuDe 固綿敷布団 70×120cm — 4,510 日元",""]
+    ]}
+  ]}
+];
+var TOTAL = 0;
+GROUPS.forEach(function(g){ g.sections.forEach(function(s){ TOTAL += s.items.length; }); });
+var checked = {};
+var boxes = {};
+var statusEl = document.getElementById("status");
+
+function render() {
+  var list = document.getElementById("list");
+  list.innerHTML = "";
+  GROUPS.forEach(function(g){
+    var h2 = document.createElement("h2"); h2.textContent = g.title; list.appendChild(h2);
+    g.sections.forEach(function(s){
+      var h3 = document.createElement("h3"); h3.textContent = s.name; list.appendChild(h3);
+      var card = document.createElement("div"); card.className = "card";
+      s.items.forEach(function(it){
+        var id = String(it[0]);
+        var label = document.createElement("label");
+        label.className = "item" + (checked[id] ? " done" : "");
+        var box = document.createElement("input");
+        box.type = "checkbox"; box.checked = !!checked[id]; box.disabled = true;
+        box.addEventListener("change", function(){ toggle(id, box, label); });
+        var span = document.createElement("span");
+        var name = document.createElement("span"); name.className = "name"; name.textContent = it[1];
+        span.appendChild(name);
+        if (it[2]) { var d = document.createElement("span"); d.className = "detail"; d.textContent = it[2]; span.appendChild(d); }
+        label.appendChild(box); label.appendChild(span);
+        card.appendChild(label);
+        boxes[id] = { box: box, label: label };
+      });
+      list.appendChild(card);
+    });
+  });
+  updateProgress();
+}
+function updateProgress() {
+  var n = Object.keys(checked).filter(function(k){ return checked[k]; }).length;
+  document.getElementById("progressText").textContent = "准备进度 " + n + " / " + TOTAL;
+  document.getElementById("progressBar").style.width = (TOTAL ? n / TOTAL * 100 : 0) + "%";
+}
+function applyState(state) {
+  checked = state || {};
+  Object.keys(boxes).forEach(function(id){
+    boxes[id].box.checked = !!checked[id];
+    boxes[id].label.className = "item" + (checked[id] ? " done" : "");
+  });
+  updateProgress();
+}
+function setEnabled(on) {
+  Object.keys(boxes).forEach(function(id){ boxes[id].box.disabled = !on; });
+}
+function toggle(id, box, label) {
+  var want = box.checked;
+  checked[id] = want;
+  label.className = "item" + (want ? " done" : "");
+  updateProgress();
+  statusEl.className = "status"; statusEl.textContent = "保存中…";
+  fetch("/api/checklist", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: id, checked: want })
+  }).then(function(r){
+    if (!r.ok) throw new Error("save");
+    return r.json();
+  }).then(function(data){
+    applyState(data.checked || {});
+    statusEl.textContent = "已保存 ✓";
+  }).catch(function(){
+    checked[id] = !want;
+    box.checked = !want;
+    label.className = "item" + (!want ? " done" : "");
+    updateProgress();
+    statusEl.className = "status err";
+    statusEl.textContent = "没保存上，再点一次试试";
+  });
+}
+render();
+fetch("/api/checklist").then(function(r){
+  if (!r.ok) throw new Error("load");
+  return r.json();
+}).then(function(data){
+  applyState(data.checked || {});
+  setEnabled(true);
+}).catch(function(){
+  statusEl.className = "status err";
+  statusEl.textContent = "加载失败，刷新一下试试";
+});
+</script>
+</body>
+</html>
