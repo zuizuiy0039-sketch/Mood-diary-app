@@ -28,6 +28,7 @@ const GUESTBOOK_PATH = 'data/guestbook.json';
 const JOURNAL_PATH = 'data/journal.json';
 const JOURNAL_COMMENTS_PATH = 'data/journal-comments.json';
 const ENTRY_COMMENTS_PATH = 'data/entry-comments.json';
+const CHECKLIST_PATH = 'data/checklist.json';
 const PHOTOS_DIR = 'photos';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 解码后 5MB
 const CACHE_TTL_MS = 60 * 1000;
@@ -798,6 +799,38 @@ app.post('/api/entry-comments/delete', async (req,res)=>{
 ;
 ;
 
+
+// ---------- 宝宝和待产包清单：勾选同步保存，知道链接的人都能打勾 ----------
+const CHECKLIST_IDS = new Set([15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87].map(String));
+app.get('/api/checklist', async (req,res)=>{
+  try{
+    if(!process.env.GITHUB_TOKEN)return res.json({checked:{}});
+    const {data}=await ghReadJson(CHECKLIST_PATH,{checked:{}});
+    const checked=(data&&data.checked&&typeof data.checked==='object')?data.checked:{};
+    res.json({checked});
+  }catch(e){console.error(e);res.status(500).json({error:'load_failed'});}
+});
+const checklistHitsByIp={};
+app.post('/api/checklist', async (req,res)=>{
+  const ip=req.ip||'unknown';
+  const now=Date.now();
+  checklistHitsByIp[ip]=(checklistHitsByIp[ip]||[]).filter(function(t){return now-t<60*1000;});
+  if(checklistHitsByIp[ip].length>=60)return res.status(429).json({error:'too_fast'});
+  checklistHitsByIp[ip].push(now);
+  const b=req.body||{};
+  const id=String(b.id||'');
+  if(!CHECKLIST_IDS.has(id)||typeof b.checked!=='boolean')return res.status(400).json({error:'bad_item'});
+  try{
+    const checked=await serializeWrite(async()=>{
+      const {data,sha}=await ghReadJson(CHECKLIST_PATH,{checked:{}});
+      const cur=(data&&data.checked&&typeof data.checked==='object')?data.checked:{};
+      if(b.checked)cur[id]=true;else delete cur[id];
+      await ghWriteJson(CHECKLIST_PATH,{checked:cur},sha,'更新清单勾选');
+      return cur;
+    });
+    res.json({checked});
+  }catch(e){console.error(e);res.status(500).json({error:'save_failed'});}
+});
 
 // ---------- 美食地图：吃过的好吃的店，标在地图上 ----------
 app.get('/api/foodmap', async (req, res) => {
