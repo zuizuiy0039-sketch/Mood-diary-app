@@ -4347,5 +4347,5 @@ setInterval(function(){
  scan();load();setInterval(scan,1500);
 })();
 </script>
-</body>
+<script>setInterval(function(){document.querySelectorAll('#panel-mood .share-entry').forEach(function(e){if(e.textContent.indexOf('2026年12月21日')>-1&&!e.querySelector('.snow-vid')){var d=document.createElement('div');d.className='share-video snow-vid';d.innerHTML='<video controls playsinline preload="metadata" src="/snow.mp4"></video>';e.appendChild(d);}});},1500);</script></body>
 </html>
