@@ -94,5 +94,14 @@
       "auth": "lhovxcZhmA_eazlpiNdrwA"
     },
     "created": "2026-12-15"
+  },
+  {
+    "endpoint": "https://example.invalid/test-sub-20261222",
+    "keys": {
+      "p256dh": "test",
+      "auth": "test"
+    },
+    "created": "2026-12-22",
+    "host": "mood-diary-app.pages.dev"
   }
 ]
