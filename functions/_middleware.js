@@ -170,8 +170,7 @@ async function proxyNetlify(context, url) {
 // endpoints the old Netlify deployment supports (checked 2026-12-22)
 const NETLIFY_OK = new Set(['/api/entries','/api/baby','/api/food','/api/scenery','/api/goods','/api/journal',
   '/api/journal-comments','/api/foodmap','/api/like','/api/guestbook','/api/photos','/api/photos/delete',
-  '/api/delete-entry','/api/visit','/rss.xml','/xmas-scene.webp','/apple-touch-icon.png','/icon-180.png',
-  '/icon-192.png','/icon-512.png','/og-image.jpg']);
+  '/api/delete-entry','/api/visit','/rss.xml']);
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -190,18 +189,28 @@ export async function onRequest(context) {
 
   try {
     // ----- static-ish assets -----
-    if (p === '/dog.webp' || p === '/snow.mp4' || p === '/roppongi.mp4') {
-      const b64file = p === '/dog.webp' ? '/dog.b64' : p === '/snow.mp4' ? '/snow.b64' : '/vid.b64';
+    // binary assets served from b64 files in public/ (proxying via Netlify corrupted the bytes)
+    const B64_ASSETS = {
+      '/dog.webp': ['/dog.b64', 'image/webp'],
+      '/xmas-scene.webp': ['/xmas.b64', 'image/webp'],
+      '/snow.mp4': ['/snow.b64', 'video/mp4'],
+      '/roppongi.mp4': ['/vid.b64', 'video/mp4'],
+      '/apple-touch-icon.png': ['/icon.b64', 'image/png'],
+      '/icon-180.png': ['/icon.b64', 'image/png'],
+      '/icon-192.png': ['/icon.b64', 'image/png'],
+      '/icon-512.png': ['/icon.b64', 'image/png'],
+      '/og-image.jpg': ['/og.b64', 'image/jpeg'],
+    };
+    if (B64_ASSETS[p]) {
+      const [b64file, contentType] = B64_ASSETS[p];
       const assetRes = env.ASSETS ? await env.ASSETS.fetch(new URL(b64file, url.origin))
         : await fetch(url.origin + b64file);
       if (!assetRes.ok) return new Response(null, { status: 404 });
       const bytes = b64decode(await assetRes.text());
       return new Response(bytes, { headers: {
-        'Content-Type': p === '/dog.webp' ? 'image/webp' : 'video/mp4',
+        'Content-Type': contentType,
         'Cache-Control': 'public, max-age=86400' } });
     }
-    if (p === '/xmas-scene.webp' || p === '/apple-touch-icon.png' || p.startsWith('/icon-') || p === '/og-image.jpg')
-      return proxyNetlify(context, url);
     if (p === '/robots.txt')
       return new Response(`User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain' } });
     if (p === '/sitemap.xml')
