@@ -3951,10 +3951,10 @@
         var useBili = (tz==='Asia/Shanghai' || tz==='Asia/Chongqing' || tz==='Asia/Harbin' || tz==='Asia/Urumqi');
         var started=false, playing=false, idx=Math.floor(Math.random()*20), timer=null, player=null;function randNext(){var n;do{n=Math.floor(Math.random()*20)}while(n===idx);return n};
         var btn=document.getElementById('bgmBtn');
-        var bgmNames=['小情歌 - 苏打绿','红豆 - 王菲','遇见 - 孙燕姿','暖暖 - 梁静茹','宁夏 - 梁静茹','童话 - 光良','告白气球 - 周杰伦','简单爱 - 周杰伦','爱在西元前 - 周杰伦','蒲公英的约定 - 周杰伦','花海 - 周杰伦','说好的幸福呢 - 周杰伦','明明就 - 周杰伦','等你下课 - 周杰伦','Love Story - Taylor Swift','Perfect - Ed Sheeran','Photograph - Ed Sheeran','Someone Like You - Adele','All of Me - John Legend','小幸运 - 田馥甄'];
-        var ytIds=['in8NNzwFa-s','5wmfXve11rM','m4nu_F_9dWU','sqBU8XyMgoc','MmtVl9CssYE','bBcp_ljCBGU','bu7nU9Mhpyo','Y4xCVlyCvX4','5XK2C9w6oVk','Qj6SnA0Fgf8','q1ww6bDjfiI','mLFhTFiX0uM','UBySINroNkw','kfXdP7nZIiE','8xg3vE8Ie_E','2Vv-BfVoq4g','nSDgHBxUbVQ','hLQl3WQQoQ0','450p7goxZqg','_sQSXwdtxlY'];
-        var bvids=['BV1Wx411C7vb','BV1ec41157Je','BV1t24y1G7PD','BV15x4y1s79w','BV1j8LtzhEsa','BV1bM4y1K7py','BV1A3411J7HX','BV1kt411A7mK','BV194411D7oy','BV1YD4y1t7ch','BV1iJ411e7ZH','BV1CB4y1L7gM','BV1h64y1q7az','BV131WPzrEag','BV1WcWq66E5H','BV1P69KBZEjE','BV1qs411D7a9','BV16M411P7e2','BV14a4y1g7Go','BV1y82uB2ET4'];
-        var durs=[273,259,212,243,214,456,218,269,239,249,266,258,262,271,244,265,274,284,271,264];
+        var bgmNames=['知足 - 五月天','那些年 - 胡夏','小手拉大手 - 梁静茹','旅行的意义 - 陈绮贞','温柔 - 五月天','奏 - スキマスイッチ','ひまわりの約束 - 秦基博','チェリー - スピッツ','365日の紙飛行機 - AKB48','さくらんぼ - 大塚愛','Love Lee - AKMU','Ditto - NewJeans','Weekend - 太妍','Travel - BOL4','Darl+ing - SEVENTEEN','I\'m Yours - Jason Mraz','A Thousand Years - Christina Perri','Count on Me - Bruno Mars','Don\'t Know Why - Norah Jones','Yellow - Coldplay'];
+        var ytIds=['_o0oeyCtoFA','xWzlwGVQ6_Q','-pLSraoyGMc','0ZUo_HhB564','nWb_X3ZJQjw','J5Z7tIq7bco','rKsQ-3N-Bks','Eze6-eHmtJg','JUbU6VLV6yI','upODO6OuOOk','EIz09kLzN9k','V37TaRdVUQY','RmuL-BPFi2Q','xRbPAVnqtcs','bTtNV6hgDno','EkHTsc9PU2A','rtOvBOTyX00','6k8cpUkKK4c','tO4dxvguQDk','yKNxeF4KMsY'];
+        var bvids=['BV1xh41127W8','BV1pG4y1x7SZ','BV1AM411X7LG','BV1Cu4y1676M','BV1eA411H7ix','BV1Ux411K7P9','BV1La4y1d73F','BV1Re411x7aX','BV1DT4y1L7QZ','BV1324y1L7tV','BV1oN4y1d7GH','BV1XM4y1E777','BV1wo4y1X7dY','BV1hK421a7gf','BV1e94y1d7Si','BV1ydsXekEHK','BV19s411z7nt','BV1Ko4y1y73Y','BV1Gh4y1f73x','BV1Boe7etEmJ'];
+        var durs=[273,367,247,245,271,346,309,272,305,246,206,277,247,258,206,220,287,197,187,266];
         var panel=document.getElementById('bgmPanel'), nowEl=document.getElementById('bgmNow'), songsEl=document.getElementById('bgmSongs');
         var holder=document.getElementById('bgmPlayer');
         function setBtn(){ btn.innerHTML=(playing?'⏸':'🎵')+'<span style="position:absolute;top:-7px;right:-7px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));pointer-events:none;">🎄</span>'; }
