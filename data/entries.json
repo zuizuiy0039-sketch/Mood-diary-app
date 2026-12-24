@@ -1,5 +1,20 @@
 [
   {
+    "id": "my0xa2l08cf76i",
+    "date": "2026-12-24",
+    "mood": "超开心",
+    "weather": "晴天",
+    "sleep": "睡得香",
+    "text": "今天很开心，祝大家平安夜快乐，完美的一天开启啦！",
+    "fun": "平安夜啦",
+    "location": "",
+    "photo": "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/my0x9zzxaxgfcx.jpg",
+    "photos": [
+      "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/my0x9zzxaxgfcx.jpg"
+    ],
+    "videoUrl": ""
+  },
+  {
     "id": "mxzncyhcnj7oia",
     "date": "2026-12-23",
     "mood": "超开心",
