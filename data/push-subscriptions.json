@@ -94,5 +94,14 @@
       "auth": "lhovxcZhmA_eazlpiNdrwA"
     },
     "created": "2026-12-15"
+  },
+  {
+    "endpoint": "https://web.push.apple.com/QMjDbGoIh-z89E1oL3rHEYyX_0oHTb9hGMHy5s2J2xw2K-YB8XnvVfqLGQmTqlfXCdisOLZzj8oqUA0uAQiWjtjf75pcqImYg4zveCg4k5Y5AVAbHoZ7k5V_HyZEeKHzILv_l_Ov1hr66m4XPF8RmUss3yo0jLLvHtxsreF-qsY",
+    "keys": {
+      "p256dh": "BLLdKaSvMiLutgEgfthCloOiFPeeP-MtrljoiIxXyfNI-Upy0rWWjpNY7Dttyknm91Wkis38OCyMXh4NSNHTw5g",
+      "auth": "F_JcDOizzZf5_pdSD3GDDQ"
+    },
+    "created": "2026-12-24",
+    "host": "mood-diary-app.pages.dev"
   }
 ]
