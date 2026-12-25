@@ -1955,7 +1955,7 @@
     <div class="corner-cat">
       <div class="cat-bubble" id="catBubble" role="status"></div>
       <button type="button" class="cat-btn" id="catBtn" aria-label="角落里的金毛狗狗，点一下和它说话">
-        <img class="dog-img" src="/dog.webp?v=53"   alt="" draggable="false" />
+        <img class="dog-img" src="/dog.webp?v=54"   alt="" draggable="false" />
       </button>
     </div>
 
@@ -2026,7 +2026,7 @@
           document.body.classList.add("xmas-on");
           fest = { particle: { shape: "snow", colors: ["#ffffff"], count: 90 } };
         } else if (inRange(1226, 107)) {
-          fest = { key: "newyear", greet: "🎍 新年快乐 · 愿新的一年暖暖的", particle: { shape: "circle", colors: ["#f2c14e", "#e8837a", "#ffffff"], count: 70 } };
+          fest = { key: "newyear", fireworks: true, greet: "🎍 新年快乐 · 愿新的一年暖暖的", particle: { shape: "circle", colors: ["#f2c14e", "#e8837a", "#ffffff"], count: 70 } };
         } else if (inRange(210, 214)) {
           fest = { key: "valentine", greet: "💝 情人节快乐", particle: { shape: "heart", colors: ["#f783ac", "#e8590c", "#faa2c1"], count: 45 } };
         } else if (inRange(320, 410)) {
@@ -2047,7 +2047,7 @@
           fest = { key: "autumn", greet: "🍁 秋天到啦，枫叶飘飘", particle: { shape: "petal", colors: ["#ffa94d", "#ff8787", "#ffd8a8", "#e8590c"], count: 45 } };
         }
         if (fest) {
-          window.__festParticle = fest.particle;
+          window.__festParticle = fest.particle; window.__festFireworks = !!fest.fireworks;
           if (fest.particle && fest.particle.shape === "snow") {
             document.body.classList.add("snow-on");
           }
@@ -3026,6 +3026,39 @@
         var W = 0, H = 0, flakes = [];
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var COUNT = cfg.count || 70;
+        var fireworks = [], lastLaunch = 0;
+        var FW_COLORS = ["#f2c14e", "#e8837a", "#ffd8a8", "#ffffff", "#faa2c1"];
+        function launchFirework(now) {
+          var cx = W * (0.15 + Math.random() * 0.7);
+          var cy = H * (0.12 + Math.random() * 0.3);
+          var color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+          var parts = [];
+          var n = 34 + Math.floor(Math.random() * 14);
+          for (var i = 0; i < n; i++) {
+            var ang = (i / n) * Math.PI * 2 + Math.random() * 0.15;
+            var sp = 1.1 + Math.random() * 2.0;
+            parts.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1 });
+          }
+          fireworks.push({ parts: parts, color: color, born: now });
+        }
+        function drawFireworks(now) {
+          if (!window.__festFireworks || reduceMotion) return;
+          if (now - lastLaunch > 2600 + Math.random() * 1400) { launchFirework(now); lastLaunch = now; }
+          for (var i = fireworks.length - 1; i >= 0; i--) {
+            var fw = fireworks[i];
+            var age = (now - fw.born) / 1600;
+            if (age >= 1) { fireworks.splice(i, 1); continue; }
+            ctx.fillStyle = fw.color;
+            ctx.shadowBlur = 8; ctx.shadowColor = fw.color;
+            for (var j = 0; j < fw.parts.length; j++) {
+              var p = fw.parts[j];
+              p.x += p.vx; p.y += p.vy; p.vy += 0.022; p.vx *= 0.985; p.vy *= 0.99;
+              ctx.globalAlpha = Math.max(0, 0.85 * (1 - age));
+              ctx.beginPath(); ctx.arc(p.x, p.y, 1.9, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+        }
 
         function resize() {
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3080,6 +3113,7 @@
             ctx.fill();
           }
           ctx.globalAlpha = 1;
+          drawFireworks(performance.now());
         }
         function tick() {
           for (var i = 0; i < flakes.length; i++) {
