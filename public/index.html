@@ -3027,17 +3027,17 @@
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var COUNT = cfg.count || 70;
         var fireworks = [], lastLaunch = 0;
-        var FW_COLORS = ["#f2c14e", "#e8837a", "#ffd8a8", "#ffffff", "#faa2c1"];
+        var FW_COLORS = ["#f2c14e", "#e85d4f", "#faa2c1", "#ffffff"];
         function launchFirework(now) {
           var cx = W * (0.15 + Math.random() * 0.7);
           var cy = H * (0.12 + Math.random() * 0.3);
           var color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
           var parts = [];
-          var n = 34 + Math.floor(Math.random() * 14);
+          var n = 44 + Math.floor(Math.random() * 16);
           for (var i = 0; i < n; i++) {
-            var ang = (i / n) * Math.PI * 2 + Math.random() * 0.15;
-            var sp = 1.1 + Math.random() * 2.0;
-            parts.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1 });
+            var ang = (i / n) * Math.PI * 2 + Math.random() * 0.12;
+            var sp = 1.0 + Math.random() * 1.9;
+            parts.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, trail: [] });
           }
           fireworks.push({ parts: parts, color: color, born: now });
         }
@@ -3046,15 +3046,31 @@
           if (now - lastLaunch > 2600 + Math.random() * 1400) { launchFirework(now); lastLaunch = now; }
           for (var i = fireworks.length - 1; i >= 0; i--) {
             var fw = fireworks[i];
-            var age = (now - fw.born) / 1600;
+            var age = (now - fw.born) / 2800;
             if (age >= 1) { fireworks.splice(i, 1); continue; }
-            ctx.fillStyle = fw.color;
-            ctx.shadowBlur = 8; ctx.shadowColor = fw.color;
+            ctx.shadowBlur = 6; ctx.shadowColor = fw.color;
+            ctx.lineCap = "round";
             for (var j = 0; j < fw.parts.length; j++) {
               var p = fw.parts[j];
-              p.x += p.vx; p.y += p.vy; p.vy += 0.022; p.vx *= 0.985; p.vy *= 0.99;
-              ctx.globalAlpha = Math.max(0, 0.85 * (1 - age));
-              ctx.beginPath(); ctx.arc(p.x, p.y, 1.9, 0, Math.PI * 2); ctx.fill();
+              p.trail.push({ x: p.x, y: p.y });
+              if (p.trail.length > 22) p.trail.shift();
+              p.x += p.vx; p.y += p.vy;
+              p.vy += 0.016 + age * 0.02; p.vx *= 0.982; p.vy *= 0.992;
+              var fade = Math.max(0, 1 - age);
+              // 须须拖尾：从尾巴尖到粒子头，越靠近头越亮越粗，垂下来慢慢消失
+              for (var k = 1; k < p.trail.length; k++) {
+                var t = k / p.trail.length;
+                ctx.globalAlpha = 0.75 * fade * t * t;
+                ctx.strokeStyle = fw.color;
+                ctx.lineWidth = 0.4 + 1.3 * t;
+                ctx.beginPath();
+                ctx.moveTo(p.trail[k - 1].x, p.trail[k - 1].y);
+                ctx.lineTo(p.trail[k].x, p.trail[k].y);
+                ctx.stroke();
+              }
+              ctx.globalAlpha = 0.9 * fade;
+              ctx.fillStyle = fw.color;
+              ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill();
             }
           }
           ctx.globalAlpha = 1; ctx.shadowBlur = 0;
