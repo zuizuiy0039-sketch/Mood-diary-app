@@ -1,5 +1,21 @@
 [
   {
+    "id": "my3x95ez2crq34",
+    "date": "2026-12-26",
+    "mood": "超开心",
+    "weather": "晴天",
+    "sleep": "睡得香",
+    "text": "开心的一天，上完医院的课啦，看打鼓，等等回家啦",
+    "fun": "",
+    "location": "",
+    "photo": "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/my3x919go9mcjo.jpg",
+    "photos": [
+      "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/my3x919go9mcjo.jpg",
+      "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/my3x93e5hqtb4f.jpg"
+    ],
+    "videoUrl": ""
+  },
+  {
     "id": "my2urjz44wo6fg",
     "date": "2026-12-25",
     "mood": "超开心",
