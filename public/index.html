@@ -304,6 +304,10 @@
       .tag.w { background: var(--sun-soft); }
       .tag.s { background: var(--sky-soft); }
       .tag.m { background: var(--mint-soft); }
+      @media (max-width: 600px) {
+        .share-entry .meta > span:first-child { flex: 0 0 100%; }
+        .share-entry .meta .tag { white-space: nowrap; }
+      }
       .entry .text { margin: 7px 0 0; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
       .entry .photo { margin-top: 10px; }
       .entry .photo img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; display: block; }
