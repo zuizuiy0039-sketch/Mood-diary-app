@@ -1,5 +1,20 @@
 [
   {
+    "id": "myczxlj6hk8p56",
+    "date": "2027-01-01",
+    "mood": "超开心",
+    "weather": "晴天",
+    "sleep": "睡得香",
+    "text": "今天超级开心的，去神社和涉谷。",
+    "fun": "",
+    "location": "",
+    "photo": "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/myczxjazawx524.jpg",
+    "photos": [
+      "https://raw.githubusercontent.com/zuizuiy0039-sketch/Mood-diary-app/main/photos/myczxjazawx524.jpg"
+    ],
+    "videoUrl": ""
+  },
+  {
     "id": "myau3old7esisz",
     "date": "2026-12-31",
     "mood": "超开心",
