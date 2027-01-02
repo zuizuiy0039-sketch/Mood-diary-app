@@ -1,21 +1,9 @@
 {
-  "at": "2027-01-01T12:56:01.708Z",
+  "at": "2027-01-02T14:48:04.375Z",
   "label": "心情",
-  "attempted": 13,
-  "ok": 12,
+  "attempted": 12,
+  "ok": 7,
   "results": [
-    {
-      "ok": true,
-      "status": 201
-    },
-    {
-      "ok": true,
-      "status": 201
-    },
-    {
-      "ok": true,
-      "status": 201
-    },
     {
       "ok": true,
       "status": 201
@@ -25,12 +13,20 @@
       "status": 410
     },
     {
-      "ok": true,
-      "status": 201
+      "ok": false,
+      "status": 410
     },
     {
-      "ok": true,
-      "status": 201
+      "ok": false,
+      "status": 410
+    },
+    {
+      "ok": false,
+      "status": 410
+    },
+    {
+      "ok": false,
+      "status": 410
     },
     {
       "ok": true,
